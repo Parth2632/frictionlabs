@@ -1,0 +1,399 @@
+"""The agent loop as a LangGraph state machine.
+
+    plan -> perceive -> handle_blockers -> decide -> act -> reflect --(not finished)--> perceive
+                              \\--(CAPTCHA / login wall)--> END          \\--(finished)--> END
+
+Every cycle is one "step". The graph itself knows nothing about databases or the CLI: it talks
+to the outside world only through AgentDeps (page, llm, a record_step callback), which keeps it
+easy to test with a scripted fake LLM.
+
+Cookie banners are dismissed at the start of perceive; CAPTCHAs and login walls end the run as
+"blocked" in handle_blockers. We never try to get past either.
+"""
+
+import base64
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from playwright.async_api import Page
+
+from app.agent import prompts
+from app.agent.actions import ActionResult, execute
+from app.agent.blockers import detect_blocker, dismiss_overlay
+from app.agent.memory import Memory
+from app.agent.perception import Observation, perceive
+from app.core.config import Settings
+from app.llm.client import LLMClient, LLMError, LLMResponse, LLMValidationError
+from app.schemas.actions import (
+    Action,
+    Click,
+    Decision,
+    Done,
+    GiveUp,
+    GoBack,
+    Plan,
+    Scroll,
+    Type,
+    Wait,
+)
+from app.schemas.persona import PersonaSpec
+
+MAX_OVERLAYS = 3
+
+
+@dataclass
+class StepRecord:
+    """Everything we keep about one step. Mirrors the `steps` table."""
+
+    idx: int
+    url: str
+    observation_summary: str
+    subgoal: str | None
+    intent: str | None
+    action: dict
+    outcome: str
+    confusion: int
+    confusion_reason: str | None
+    screenshot_path: str | None
+    tokens: int
+    latency_ms: int
+    signals: dict | None = None
+
+
+@dataclass
+class AgentDeps:
+    page: Page
+    llm: LLMClient
+    settings: Settings
+    spec: PersonaSpec
+    goal: str
+    strategy: str  # "persona_rules" | "baseline"
+    step_budget: int
+    record_step: Callable[[StepRecord], None]
+    screenshot_dir: Path | None = None
+    vision: bool = False  # send the screenshot to a multimodal model with every decision
+    started: float = 0.0  # time.monotonic() at run start, for the wall-clock budget
+
+
+class AgentState(TypedDict, total=False):
+    subgoals: list[str]
+    memory: Memory
+    observation: Observation
+    screenshot_path: str | None
+    decision: Decision | None
+    decision_error: str | None
+    result: ActionResult | None
+    step_count: int
+    tokens: int  # whole run, including planning
+    cycle_tokens: int  # this step only
+    cycle_start: float
+    replans: int
+    done_reason: str | None  # done | give_up | blocked | budget_exceeded
+    overlays: int  # cookie banners dismissed so far (capped, so a stubborn banner can't loop)
+    dismissed_overlay: str | None
+    final_reason: str
+
+
+def describe_action(action: Action, obs: Observation) -> str:
+    """Human-readable action used in memory and logs. Names the element, not just its id,
+    because ids change on every page and are meaningless a step later."""
+
+    def label(element_id: int) -> str:
+        el = obs.element(element_id)
+        return el.label() if el else f"[{element_id}] (not on page)"
+
+    if isinstance(action, Click):
+        return f"click {label(action.id)}"
+    if isinstance(action, Type):
+        return f'type "{action.text}" into {label(action.id)}'
+    if isinstance(action, Scroll):
+        return f"scroll {action.direction}"
+    if isinstance(action, GoBack):
+        return "go back"
+    if isinstance(action, Wait):
+        return "wait"
+    if isinstance(action, Done):
+        return f"done: {action.reason}"
+    if isinstance(action, GiveUp):
+        return f"give up: {action.reason}"
+    raise AssertionError(action)
+
+
+def _accessibility_block(
+    action: Action, obs: Observation, spec: PersonaSpec
+) -> ActionResult | None:
+    """Trait -> behaviour, enforced in code: a screen-reader persona cannot operate a control that
+    has no accessible name, whatever the model decides. The failure is itself evidence."""
+    if spec.traits.accessibility_needs != "screen_reader" or not isinstance(action, Click | Type):
+        return None
+    el = obs.element(action.id)
+    if el is not None and not el.name:
+        return ActionResult(
+            False,
+            f"As a screen-reader user you cannot tell what [{action.id}] ({el.role}) does: "
+            "it has no name, so you cannot use it.",
+        )
+    return None
+
+
+def _field_key(action: Action, obs: Observation) -> str | None:
+    return f"{obs.url}#{action.id}" if isinstance(action, Type) else None
+
+
+def _retype_block(action: Action, obs: Observation, memory: Memory) -> ActionResult | None:
+    key = _field_key(action, obs)
+    if key is None or not memory.overtyped(key):
+        return None
+    return ActionResult(
+        False,
+        f"You have already filled [{action.id}] several times. Leave it as it is: press the "
+        "button that submits the form, or change a DIFFERENT field that may be wrong.",
+    )
+
+
+def _target(decision: Decision | None, obs: Observation):
+    action = decision.action if decision else None
+    return obs.element(action.id) if isinstance(action, Click | Type) else None
+
+
+async def _screenshot_data_url(page: Page, saved_path: str | None) -> str:
+    """The screenshot as a data URL. Reuses the file saved for the step report if there is one."""
+    if saved_path and Path(saved_path).is_file():
+        raw = Path(saved_path).read_bytes()
+    else:
+        raw = await page.screenshot()
+    return "data:image/png;base64," + base64.b64encode(raw).decode()
+
+
+def _tokens(calls: list[LLMResponse]) -> int:
+    return sum(c.total_tokens for c in calls)
+
+
+def build_graph(deps: AgentDeps):
+    persona = prompts.persona_block(deps.spec, deps.strategy)
+
+    async def plan(state: AgentState) -> dict[str, Any]:
+        messages = [
+            {"role": "system", "content": prompts.load("plan_v1", persona_block=persona)},
+            {"role": "user", "content": f"Goal: {deps.goal}"},
+        ]
+        try:
+            result, calls = await deps.llm.complete_structured(messages, Plan, max_tokens=600)
+            subgoals, spent = result.subgoals, _tokens(calls)
+        except LLMValidationError:
+            # A plan is a nicety. If the model can't produce one, the goal itself is the plan.
+            subgoals, spent = [deps.goal], 0
+        return {"subgoals": subgoals, "tokens": state.get("tokens", 0) + spent}
+
+    async def perceive_node(state: AgentState) -> dict[str, Any]:
+        overlays, dismissed = state.get("overlays", 0), None
+        if overlays < MAX_OVERLAYS:
+            dismissed = await dismiss_overlay(deps.page)
+            overlays += 1 if dismissed else 0
+        obs = await perceive(deps.page)
+        state["memory"].observe(obs)
+        idx = state["step_count"]
+        shot = None
+        if deps.screenshot_dir is not None:
+            # Taken BEFORE acting: this is what the persona was looking at when it decided.
+            deps.screenshot_dir.mkdir(parents=True, exist_ok=True)
+            path = deps.screenshot_dir / f"{idx:03d}.png"
+            await deps.page.screenshot(path=str(path))
+            shot = str(path)
+        return {
+            "observation": obs,
+            "screenshot_path": shot,
+            "cycle_start": time.monotonic(),
+            "cycle_tokens": 0,
+            "overlays": overlays,
+            "dismissed_overlay": dismissed,
+        }
+
+    async def handle_blockers(state: AgentState) -> dict[str, Any]:
+        blocker = detect_blocker(state["observation"], deps.goal)
+        if blocker is None:
+            return {}
+        obs, idx = state["observation"], state["step_count"]
+        signals = obs.signals() | {"blocker": blocker.kind}
+        deps.record_step(
+            StepRecord(
+                idx=idx, url=obs.url, observation_summary=obs.summary(), subgoal=None,
+                intent=None, action={"type": "blocked", "kind": blocker.kind},
+                outcome=f"blocked: {blocker.reason}", confusion=0, confusion_reason=None,
+                screenshot_path=state.get("screenshot_path"), tokens=0,
+                latency_ms=int((time.monotonic() - state["cycle_start"]) * 1000),
+                signals=signals,
+            )
+        )
+        return {"step_count": idx + 1, "done_reason": "blocked", "final_reason": blocker.reason}
+
+    async def decide(state: AgentState) -> dict[str, Any]:
+        user = (
+            f"GOAL: {deps.goal}\n"
+            f"YOUR PLAN: {' -> '.join(state['subgoals'])}\n\n"
+            f"WHAT YOU HAVE DONE SO FAR:\n{state['memory'].summary()}\n\n"
+            f"CURRENT PAGE:\n{state['observation'].render()}\n\n"
+            "Choose your next action. JSON only."
+        )
+        vision_block = prompts.load("vision_v1") if deps.vision else ""
+        user_content: str | list = user
+        extra: dict[str, Any] = {}
+        if deps.vision:
+            image = await _screenshot_data_url(deps.page, state.get("screenshot_path"))
+            user_content = [{"type": "text", "text": user},
+                            {"type": "image_url", "image_url": {"url": image}}]
+            extra = {"model": deps.settings.vision_model}
+        messages = [
+            {"role": "system", "content": prompts.load(
+                "decide_v1", persona_block=persona, vision_block=vision_block)},
+            {"role": "user", "content": user_content},
+        ]
+        try:
+            decision, calls = await deps.llm.complete_structured(
+                messages, Decision, temperature=0.3, max_tokens=1600 if deps.vision else 1000,
+                **extra,
+            )
+            error = None
+        except LLMValidationError as e:
+            # Invalid output even after the client's one retry: count it as a failed step.
+            decision, calls, error = None, [], str(e)
+        # (Provider outages are LLMError but not LLMValidationError: they propagate and the
+        # runner marks the whole run failed, since no persona can continue without a model.)
+        spent = _tokens(calls)
+        return {
+            "decision": decision,
+            "decision_error": error,
+            "tokens": state["tokens"] + spent,
+            "cycle_tokens": state["cycle_tokens"] + spent,
+        }
+
+    async def act(state: AgentState) -> dict[str, Any]:
+        decision = state["decision"]
+        if decision is None:
+            return {"result": ActionResult(False, "Your reply was not a valid action.")}
+        blocked = _accessibility_block(
+            decision.action, state["observation"], deps.spec
+        ) or _retype_block(decision.action, state["observation"], state["memory"])
+        result = blocked or await execute(deps.page, decision.action, deps.settings)
+        update: dict[str, Any] = {"result": result}
+        if isinstance(decision.action, Done):
+            update.update(done_reason="done", final_reason=decision.action.reason)
+        elif isinstance(decision.action, GiveUp):
+            update.update(done_reason="give_up", final_reason=decision.action.reason)
+        return update
+
+    async def reflect(state: AgentState) -> dict[str, Any]:
+        memory, obs = state["memory"], state["observation"]
+        decision, result = state["decision"], state["result"]
+        idx = state["step_count"]
+        update: dict[str, Any] = {"step_count": idx + 1}
+
+        action_text = describe_action(decision.action, obs) if decision else "invalid reply"
+        field_key = _field_key(decision.action, obs) if decision else None
+        memory.record(idx, obs.url, action_text, result.ok, result.message, field_key)
+
+        done_reason = state.get("done_reason")
+        if not done_reason:
+            done_reason, final_reason = _budget_hit(state, deps, idx + 1)
+            if done_reason:
+                update.update(done_reason=done_reason, final_reason=final_reason)
+
+        replan_tokens = 0
+        if not done_reason:
+            stuck = memory.stuck_reason()
+            if stuck and state["replans"] < deps.spec.max_replans():
+                subgoals, replan_tokens = await _replan(state, deps, persona, stuck)
+                update.update(
+                    subgoals=subgoals,
+                    replans=state["replans"] + 1,
+                    tokens=state["tokens"] + replan_tokens,
+                )
+                memory.clear_stuck()
+            elif stuck:
+                update.update(
+                    done_reason="give_up", final_reason=f"Stuck: {stuck}; out of patience."
+                )
+
+        tokens_this_cycle = state["cycle_tokens"] + replan_tokens
+        deps.record_step(
+            StepRecord(
+                idx=idx,
+                url=obs.url,
+                observation_summary=obs.summary(),
+                subgoal=decision.subgoal if decision else None,
+                intent=decision.intent if decision else None,
+                action=decision.action.model_dump() if decision else {"type": "invalid"},
+                outcome=("ok: " if result.ok else "failed: ") + result.message
+                if decision
+                else f"failed: {state['decision_error']}",
+                confusion=decision.confusion if decision else 0,
+                confusion_reason=decision.confusion_reason if decision else None,
+                screenshot_path=state.get("screenshot_path"),
+                tokens=tokens_this_cycle,
+                latency_ms=int((time.monotonic() - state["cycle_start"]) * 1000),
+                signals=obs.signals(_target(decision, obs))
+                | {"dismissed_overlay": state.get("dismissed_overlay")}
+                | ({"visual_issues": [v.model_dump() for v in decision.visual_issues]}
+                   if decision and decision.visual_issues else {}),
+            )
+        )
+        return update
+
+    def route(state: AgentState) -> str:
+        return END if state.get("done_reason") else "perceive"
+
+    def after_blockers(state: AgentState) -> str:
+        return END if state.get("done_reason") else "decide"
+
+    graph = StateGraph(AgentState)
+    graph.add_node("plan", plan)
+    graph.add_node("perceive", perceive_node)
+    graph.add_node("handle_blockers", handle_blockers)
+    graph.add_node("decide", decide)
+    graph.add_node("act", act)
+    graph.add_node("reflect", reflect)
+    graph.add_edge(START, "plan")
+    graph.add_edge("plan", "perceive")
+    graph.add_edge("perceive", "handle_blockers")
+    graph.add_conditional_edges("handle_blockers", after_blockers, {"decide": "decide", END: END})
+    graph.add_edge("decide", "act")
+    graph.add_edge("act", "reflect")
+    graph.add_conditional_edges("reflect", route, {"perceive": "perceive", END: END})
+    return graph.compile()
+
+
+def _budget_hit(state: AgentState, deps: AgentDeps, steps_done: int) -> tuple[str | None, str]:
+    if steps_done >= deps.step_budget:
+        return "budget_exceeded", f"Used all {deps.step_budget} steps this persona will spend."
+    if state["tokens"] >= deps.settings.max_tokens_per_run:
+        return "budget_exceeded", "Token budget for the run is used up."
+    if time.monotonic() - deps.started >= deps.settings.max_run_seconds:
+        return "budget_exceeded", "Wall-clock budget for the run is used up."
+    return None, ""
+
+
+async def _replan(
+    state: AgentState, deps: AgentDeps, persona: str, stuck: str
+) -> tuple[list[str], int]:
+    """Ask for a different route. Returns (subgoals, tokens spent). If replanning fails the old
+    plan is kept; the stuck detector will fire again and eventually the persona gives up."""
+    user = (
+        f"GOAL: {deps.goal}\nOLD PLAN: {' -> '.join(state['subgoals'])}\n"
+        f"PROBLEM: you {stuck}.\n\nWHAT YOU HAVE DONE:\n{state['memory'].summary()}\n\n"
+        f"CURRENT PAGE:\n{state['observation'].render()}"
+    )
+    messages = [
+        {"role": "system", "content": prompts.load("replan_v1", persona_block=persona)},
+        {"role": "user", "content": user},
+    ]
+    subgoals, spent = state["subgoals"], 0
+    try:
+        plan, calls = await deps.llm.complete_structured(messages, Plan, max_tokens=600)
+        subgoals, spent = plan.subgoals, _tokens(calls)
+    except LLMError:
+        pass
+    return subgoals, spent

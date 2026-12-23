@@ -1,0 +1,31 @@
+{
+  "suite": "real",
+  "site": "gov-uk",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 53,
+  "seconds": 89,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 12708,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 12708,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": []
+}

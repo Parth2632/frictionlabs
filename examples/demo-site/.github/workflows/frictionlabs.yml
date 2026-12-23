@@ -1,0 +1,26 @@
+name: Usability check
+on: pull_request
+
+jobs:
+  frictionlabs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # to post the report comment
+    steps:
+      - uses: actions/checkout@v4
+
+      # A real project would use its preview deployment URL here. For this example we just
+      # serve the static folder on the runner.
+      - name: Serve the site
+        run: |
+          python -m http.server 8080 --directory site &
+          sleep 2
+
+      - uses: Parth2632/frictionlabs@main
+        with:
+          url: http://localhost:8080/
+          goal: Send a message asking about a custom birthday cake, using made-up details.
+          audience: Local customers of all ages, many ordering from their phones, some with low vision.
+          groq-api-key: ${{ secrets.GROQ_API_KEY }}
+          fail-on: "3"

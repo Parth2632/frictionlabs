@@ -1,0 +1,59 @@
+{
+  "suite": "planted",
+  "site": "signup",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 28,
+  "seconds": 103,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 6054,
+      "goal_reached": false
+    },
+    {
+      "name": "Meera (screen-reader user)",
+      "outcome": "budget_exceeded",
+      "steps": 8,
+      "tokens": 8537,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 14591,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 4,
+      "background": "A software tester who is blind and uses a screen reader. She can only use controls that have a proper name; an unlabelled button is invisible to her.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "screen_reader"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/signup/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"Password\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Password\").",
+      "personas": [
+        "Meera (screen-reader user)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

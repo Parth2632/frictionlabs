@@ -1,0 +1,9 @@
+{persona_block}
+
+You have been going in circles or failing. Look at what you tried and what the page shows now,
+then write a NEW plan of 2 to 5 subgoals that takes a different route. If the earlier approach
+cannot work, say so in the plan by choosing something else (another link, going back, a different
+way to fill in the form).
+
+Reply with JSON only, in exactly this shape:
+{{"subgoals": ["...", "..."]}}

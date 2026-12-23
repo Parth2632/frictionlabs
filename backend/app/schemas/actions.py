@@ -1,0 +1,73 @@
+"""What the LLM is allowed to answer. Every model reply is validated against `Decision`;
+anything else is rejected (and retried once, see LLMClient.complete_structured).
+
+A closed action set is what keeps the agent site-agnostic: the model never writes selectors or
+code, it only picks an element id from the current observation.
+"""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field
+
+
+class Click(BaseModel):
+    type: Literal["click"]
+    id: int
+
+
+class Type(BaseModel):
+    type: Literal["type"]
+    id: int
+    text: str = Field(max_length=200)
+
+
+class Scroll(BaseModel):
+    type: Literal["scroll"]
+    direction: Literal["up", "down"]
+
+
+class GoBack(BaseModel):
+    type: Literal["go_back"]
+
+
+class Wait(BaseModel):
+    type: Literal["wait"]
+
+
+class Done(BaseModel):
+    type: Literal["done"]
+    reason: str
+
+
+class GiveUp(BaseModel):
+    type: Literal["give_up"]
+    reason: str
+
+
+# The "type" field tells Pydantic which class to build, so errors say "bad click" not "no
+# union member matched".
+Action = Annotated[
+    Click | Type | Scroll | GoBack | Wait | Done | GiveUp, Field(discriminator="type")
+]
+
+
+class VisualIssue(BaseModel):
+    """A problem the persona SAW in the screenshot (vision runs only)."""
+
+    kind: Literal["low_contrast", "obscured_element", "fake_affordance", "layout_overflow",
+                  "small_target"]
+    element: str = Field(max_length=300)
+    description: str = Field(max_length=600)
+
+
+class Decision(BaseModel):
+    subgoal: str  # which part of the plan this step serves
+    intent: str  # what the persona is trying to do, in their own words
+    action: Action
+    confusion: int = Field(ge=0, le=3)  # 0 clear .. 3 completely lost
+    confusion_reason: str = ""
+    visual_issues: list[VisualIssue] = Field(default_factory=list, max_length=3)
+
+
+class Plan(BaseModel):
+    subgoals: list[str] = Field(min_length=1, max_length=6)

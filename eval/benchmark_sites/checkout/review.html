@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review order - ShopMini</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<header class="site"><a href="/checkout/">ShopMini</a></header>
+<main>
+  <h1>Review your order</h1>
+  <p><strong id="items"></strong></p>
+  <p>Total: <strong id="total"></strong> (free delivery)</p>
+  <p>Payment: Cash on delivery</p>
+
+  <h2>Deliver to</h2>
+  <p id="address"></p>
+  <!-- checkout-05: the shipping form does not reload saved values, so this link shows an empty form. -->
+  <p><a href="/checkout/shipping.html" id="edit-shipping" data-bug-id="checkout-05">Edit shipping</a></p>
+
+  <div class="actions"><button type="button" id="place">Place order</button></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ship = JSON.parse(sessionStorage.getItem('fl_ship') || 'null');
+  if (!ship) {
+    location.replace('/checkout/shipping.html');
+  } else {
+    const qty = Number(sessionStorage.getItem('fl_qty') || 1);
+    $('items').textContent = qty + ' \u00d7 USB-C Hub (7-in-1)';
+    $('total').textContent = '\u20B9' + (1499 * qty).toLocaleString('en-IN');
+    $('address').textContent = ship.name + ', ' + ship.address + ', ' + ship.city + ' ' + ship.pin +
+      ' - ' + ship.slot;
+    $('place').addEventListener('click', () => { location.href = '/checkout/confirmation.html'; });
+  }
+</script>
+</body></html>

@@ -1,0 +1,127 @@
+import { useState } from 'react'
+import { API, type Friction, type Report, type TimelineStep } from '../api'
+import { Card, OutcomeBadge, SeverityBadge, label } from './ui'
+
+function Shot({ url, caption }: { url: string | null; caption?: string }) {
+  const [open, setOpen] = useState(false)
+  if (!url) return null
+  return (
+    <>
+      <img src={API + url} alt={caption ?? 'screenshot'} loading="lazy" onClick={() => setOpen(true)}
+        className="h-28 w-44 cursor-zoom-in rounded border border-slate-200 object-cover object-top"
+        // Screenshots can be gone (cleaned up, or taken on another machine): hide, don't break.
+        onError={(e) => { e.currentTarget.style.display = 'none' }} />
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6" onClick={() => setOpen(false)}>
+          <img src={API + url} alt={caption ?? 'screenshot'} className="max-h-full max-w-full rounded shadow-xl" />
+        </div>
+      )}
+    </>
+  )
+}
+
+function FrictionCard({ f, total }: { f: Friction; total: number }) {
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center gap-2">
+        <SeverityBadge level={f.severity} />
+        <span className="font-semibold capitalize">{label(f.category)}</span>
+        <span className="text-sm text-slate-500">on <code>{f.page}</code></span>
+        {f.judged_by_model && (
+          <span className="rounded-full border border-dashed border-slate-400 px-2.5 py-0.5 text-xs text-slate-600"
+            title="A model judged this from what it read or saw. It is wrong more often than the rule-based findings.">
+            Model’s judgement: check this
+          </span>
+        )}
+        <span className="ml-auto rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+          hit {f.persona_hits} of {total} personas
+        </span>
+      </div>
+      <p className="mt-2 text-sm"><b>Where:</b> {f.element}</p>
+      <p className="mt-1 text-sm text-slate-700">{f.description}</p>
+      <p className="mt-1 text-xs text-slate-500">
+        {f.personas.join(', ')}{f.audience_note ? ` · ${f.audience_note}` : ''}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        {f.evidence.map((e) => (
+          <figure key={e.step_id} className="text-xs text-slate-500">
+            <Shot url={e.screenshot_url} caption={`${e.persona} step ${e.step_number}`} />
+            <figcaption className="mt-1 max-w-44">{e.persona}, step {e.step_number}: {e.action.type}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+function Timeline({ name, steps }: { name: string; steps: TimelineStep[] }) {
+  return (
+    <details className="rounded-lg border border-slate-200 bg-white">
+      <summary className="cursor-pointer px-4 py-3 font-medium">{name} <span className="text-sm font-normal text-slate-500">· {steps.length} steps</span></summary>
+      <ol className="divide-y divide-slate-100 border-t border-slate-100">
+        {steps.map((s) => (
+          <li key={s.step_id} className="flex gap-3 px-4 py-3 text-sm">
+            <span className="w-6 shrink-0 text-slate-400">{s.step}</span>
+            <div className="min-w-0 flex-1">
+              <p>{s.intent ?? String(s.action.type)} <span className="text-slate-400">({String(s.action.type)})</span></p>
+              <p className={s.outcome?.startsWith('ok') ? 'text-slate-500' : 'text-red-600'}>{s.outcome}</p>
+              <p className="truncate text-xs text-slate-400">{s.url}</p>
+            </div>
+            <Shot url={s.screenshot_url} caption={`${name} step ${s.step}`} />
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
+
+export default function ReportView({ report }: { report: Report }) {
+  const s = report.summary
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-4">
+        {[
+          ['Completed the goal', `${s.completed}/${s.personas}`],
+          ['Friction points', String(s.friction_points)],
+          ['Blockers + major', String((s.by_severity['4'] ?? 0) + (s.by_severity['3'] ?? 0))],
+          ['Avg steps', String(s.avg_steps)],
+        ].map(([k, v]) => (
+          <Card key={k}><p className="text-sm text-slate-500">{k}</p><p className="text-3xl font-bold">{v}</p></Card>
+        ))}
+      </div>
+
+      <div>
+        <h2 className="mb-2 text-lg font-semibold">Personas</h2>
+        <div className="flex flex-wrap gap-2">
+          {report.personas.map((p) => (
+            <span key={p.name} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm">
+              {p.name} <OutcomeBadge outcome={p.outcome} /> <span className="text-slate-400">{p.steps} steps</span>
+            </span>
+          ))}
+        </div>
+        {report.personas.some((p) => p.stuck_note) && (
+          <ul className="mt-3 space-y-1 text-sm text-slate-700">
+            {report.personas.filter((p) => p.stuck_note).map((p) => (
+              <li key={p.name}><b>{p.name}:</b> {p.stuck_note}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-lg font-semibold">Friction points, worst first</h2>
+        <div className="space-y-3">
+          {report.friction.length === 0 && <Card>No friction found. Either the site is clean, or the personas did not get far enough to see its problems.</Card>}
+          {report.friction.map((f) => <FrictionCard key={f.id} f={f} total={s.personas} />)}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-lg font-semibold">Step-by-step timelines</h2>
+        <div className="space-y-2">
+          {Object.entries(report.timeline).map(([name, steps]) => <Timeline key={name} name={name} steps={steps} />)}
+        </div>
+      </div>
+    </div>
+  )
+}

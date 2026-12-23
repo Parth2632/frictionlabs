@@ -1,0 +1,96 @@
+{
+  "suite": "personalization",
+  "site": "checkout-novice",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 39,
+  "seconds": 269,
+  "personas": [
+    {
+      "name": "Emily (first-time shopper)",
+      "outcome": "budget_exceeded",
+      "steps": 5,
+      "tokens": 6751,
+      "goal_reached": false
+    },
+    {
+      "name": "Khaled (tech-phobic)",
+      "outcome": "budget_exceeded",
+      "steps": 8,
+      "tokens": 9329,
+      "goal_reached": false
+    },
+    {
+      "name": "Maria (screen reader user)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 7158,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 23238,
+  "traits": [
+    {
+      "tech_literacy": "low",
+      "patience": 2,
+      "device": "desktop",
+      "reading_style": "skims",
+      "accessibility_needs": "none",
+      "language_comfort": "limited",
+      "background": "Emily is a 65-year-old retired teacher who has never shopped online before. She's excited to explore the internet but feels a bit overwhelmed by the technology."
+    },
+    {
+      "tech_literacy": "low",
+      "patience": 4,
+      "device": "desktop",
+      "reading_style": "reads_carefully",
+      "accessibility_needs": "none",
+      "language_comfort": "native",
+      "background": "Khaled is a 70-year-old retired mechanic who has never been comfortable with technology. He's hesitant to try online shopping, but wants to find a better deal on a new pair of shoes."
+    },
+    {
+      "tech_literacy": "medium",
+      "patience": 3,
+      "device": "mobile",
+      "reading_style": "reads_carefully",
+      "accessibility_needs": "screen_reader",
+      "language_comfort": "native",
+      "background": "Maria is a 68-year-old widow who uses a screen reader to navigate the internet. She's eager to shop online, but worries about the complexity of the process."
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkout/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"+\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"+\").",
+      "personas": [
+        "Maria (screen reader user)",
+        "Khaled (tech-phobic)",
+        "Emily (first-time shopper)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/",
+      "category": "broken_navigation",
+      "element": "browser Back",
+      "description": "Going back leads nowhere: the page replaced its history entry.",
+      "personas": [
+        "Khaled (tech-phobic)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/checkout/",
+      "category": "small_target",
+      "element": "tap targets \"ShopMini\", \"Decrease quantity\", \"Increase quantity\"",
+      "description": "Several controls (\"ShopMini\", \"Decrease quantity\", \"Increase quantity\") are smaller than 32px, too small to tap reliably with a thumb.",
+      "personas": [
+        "Maria (screen reader user)"
+      ],
+      "severity": 3
+    }
+  ]
+}

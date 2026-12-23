@@ -1,0 +1,263 @@
+"""Runs personas on a site and records everything in Postgres.
+
+This is the glue between the (database-free) graph and the tables:
+  create_test_run  -> project + test_run rows
+  run_persona      -> one persona_run row, one `steps` row per step, final outcome
+  finish_test_run  -> totals and status
+  run_test         -> all of the above for several personas, then friction aggregation
+Personas run one after another, not in parallel: the free LLM tier is rate-limited, and a
+single browser at a time also keeps us polite to the site under test.
+"""
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.agent.browser import BrowserSession
+from app.agent.graph import AgentDeps, StepRecord, build_graph
+from app.agent.memory import Memory
+from app.core.config import Settings
+from app.llm.client import LLMClient
+from app.models import (
+    Persona,
+    PersonaOutcome,
+    PersonaRun,
+    PersonaSource,
+    Project,
+    RunStatus,
+    Step,
+    TestRun,
+)
+from app.schemas.persona import PersonaSpec, PersonaTraits
+
+_OUTCOME = {
+    "done": PersonaOutcome.completed,
+    "give_up": PersonaOutcome.gave_up,
+    "blocked": PersonaOutcome.blocked,
+    "budget_exceeded": PersonaOutcome.budget_exceeded,
+}
+
+
+@dataclass
+class RunResult:
+    test_run_id: int
+    persona_run_id: int
+    persona_name: str
+    outcome: PersonaOutcome
+    reason: str
+    steps: int
+    tokens: int
+    final_url: str
+    final_text: str  # visible text of the last page, used to check a goal's success condition
+
+
+def spec_of(persona: Persona) -> PersonaSpec:
+    return PersonaSpec(name=persona.name, traits=PersonaTraits(**persona.traits))
+
+
+def get_or_create_project(
+    db: Session, url: str, goal: str, name: str | None = None, audience: str | None = None
+) -> Project:
+    project = db.scalar(select(Project).where(Project.base_url == url))
+    if project is None:
+        project = Project(
+            name=name or urlsplit(url).netloc,
+            base_url=url,
+            audience_description=audience or f"(CLI run) {goal}",
+        )
+        db.add(project)
+        db.flush()
+    return project
+
+
+def get_or_create_preset(db: Session, spec: PersonaSpec) -> Persona:
+    persona = db.scalar(
+        select(Persona).where(
+            Persona.name == spec.name,
+            Persona.source == PersonaSource.preset,
+            Persona.project_id.is_(None),
+        )
+    )
+    if persona is None:
+        persona = Persona(
+            name=spec.name, source=PersonaSource.preset, traits=spec.traits.model_dump()
+        )
+        db.add(persona)
+        db.flush()
+    return persona
+
+
+def save_generated(db: Session, project: Project, specs: list[PersonaSpec]) -> list[Persona]:
+    rows = [
+        Persona(
+            project_id=project.id,
+            name=s.name,
+            source=PersonaSource.generated,
+            traits=s.traits.model_dump(),
+        )
+        for s in specs
+    ]
+    db.add_all(rows)
+    db.flush()
+    return rows
+
+
+def create_test_run(
+    db: Session, project: Project, goal: str, llm: LLMClient, strategy: str = "persona_rules"
+) -> TestRun:
+    test_run = TestRun(
+        project_id=project.id,
+        goal=goal,
+        model=llm.primary_model,
+        prompt_strategy=strategy,
+        status=RunStatus.running,
+        started_at=datetime.now(UTC),
+    )
+    db.add(test_run)
+    db.commit()
+    return test_run
+
+
+def finish_test_run(db: Session, test_run: TestRun, status: RunStatus = RunStatus.done) -> None:
+    runs = db.scalars(select(PersonaRun).where(PersonaRun.test_run_id == test_run.id)).all()
+    test_run.total_tokens = sum(r.tokens for r in runs)
+    test_run.status = status
+    test_run.finished_at = datetime.now(UTC)
+    db.commit()
+
+
+async def run_persona(
+    db: Session,
+    llm: LLMClient,
+    settings: Settings,
+    test_run: TestRun,
+    persona: Persona,
+    *,
+    url: str,
+    strategy: str = "persona_rules",
+    headless: bool = True,
+    max_steps: int | None = None,
+    on_step: Callable[[StepRecord], None] | None = None,
+    vision: bool = False,
+) -> RunResult:
+    spec = spec_of(persona)
+    persona_run = PersonaRun(test_run_id=test_run.id, persona_id=persona.id)
+    db.add(persona_run)
+    db.commit()
+
+    def record_step(rec: StepRecord) -> None:
+        # Commit per step so progress is visible to other processes while the run is live
+        # (Phase 6's SSE stream reads these rows).
+        db.add(Step(persona_run_id=persona_run.id, **rec.__dict__))
+        persona_run.steps_count = rec.idx + 1
+        db.commit()
+        if on_step:
+            on_step(rec)
+
+    step_budget = spec.step_budget(max_steps or settings.max_steps_per_persona)
+    deps = AgentDeps(
+        page=None,  # type: ignore[arg-type]  # set once the browser is open, just below
+        llm=llm,
+        settings=settings,
+        spec=spec,
+        goal=test_run.goal,
+        strategy=strategy,
+        vision=vision,
+        step_budget=step_budget,
+        record_step=record_step,
+        screenshot_dir=Path(settings.screenshot_dir) / str(test_run.id) / str(persona_run.id),
+        started=time.monotonic(),
+    )
+
+    # A fresh, isolated browser per persona; phone personas get a phone-sized touch screen.
+    async with BrowserSession(headless=headless, device=spec.traits.device) as browser:
+        deps.page = browser.page
+        await browser.open(url)
+        graph = build_graph(deps)
+        state = await graph.ainvoke(
+            {
+                "subgoals": [],
+                "memory": Memory(),
+                "step_count": 0,
+                "tokens": 0,
+                "cycle_tokens": 0,
+                "replans": 0,
+                "overlays": 0,
+                "done_reason": None,
+            },
+            # Each step is up to 5 graph nodes; LangGraph's default limit (25) would cut a run short.
+            {"recursion_limit": step_budget * 5 + 20},
+        )
+        final_url = browser.page.url
+        final_text = await browser.page.inner_text("body")
+
+    outcome = _OUTCOME[state["done_reason"]]
+    persona_run.outcome = outcome
+    persona_run.tokens = state["tokens"]
+    db.commit()
+    return RunResult(
+        test_run_id=test_run.id,
+        persona_run_id=persona_run.id,
+        persona_name=persona.name,
+        outcome=outcome,
+        reason=state.get("final_reason", ""),
+        steps=state["step_count"],
+        tokens=state["tokens"],
+        final_url=final_url,
+        final_text=final_text,
+    )
+
+
+async def run_test(
+    db: Session,
+    llm: LLMClient,
+    settings: Settings,
+    project: Project,
+    personas: list[Persona],
+    *,
+    url: str,
+    goal: str,
+    strategy: str = "persona_rules",
+    headless: bool = True,
+    max_steps: int | None = None,
+    on_step: Callable[[StepRecord], None] | None = None,
+    on_persona_done: Callable[[RunResult], None] | None = None,
+    use_analyst: bool = True,
+    test_run: TestRun | None = None,
+    vision: bool = False,
+) -> tuple[TestRun, list[RunResult]]:
+    """All personas on one site, then friction aggregation. A persona that crashes marks the
+    whole run failed (and re-raises): partial reports would silently skew persona_hits."""
+    from app.analysis.aggregator import aggregate  # local imports: analysis depends on models only
+    from app.analysis.analyst import llm_findings
+
+    if test_run is None:
+        test_run = create_test_run(db, project, goal, llm, strategy)
+    else:  # queued by the API: the worker picks it up and starts it now
+        test_run.status = RunStatus.running
+        test_run.started_at = datetime.now(UTC)
+        test_run.model = llm.primary_model
+        db.commit()
+    results: list[RunResult] = []
+    try:
+        for persona in personas:
+            result = await run_persona(
+                db, llm, settings, test_run, persona, url=url, strategy=strategy,
+                headless=headless, max_steps=max_steps, on_step=on_step, vision=vision,
+            )
+            results.append(result)
+            if on_persona_done:
+                on_persona_done(result)
+        extra = await llm_findings(db, llm, test_run.id) if use_analyst else []
+        aggregate(db, test_run.id, extra=extra)
+    except BaseException:
+        finish_test_run(db, test_run, RunStatus.failed)
+        raise
+    finish_test_run(db, test_run)
+    return test_run, results

@@ -1,0 +1,31 @@
+{
+  "suite": "real",
+  "site": "books-toscrape",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 111,
+  "seconds": 94,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 13745,
+      "goal_reached": true
+    }
+  ],
+  "tokens": 13745,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": []
+}

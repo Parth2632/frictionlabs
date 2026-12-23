@@ -1,0 +1,41 @@
+{
+  "site": "mobile",
+  "version": 2,
+  "device": "mobile",
+  "start_path": "/mobile/",
+  "goal": "Order a medium coffee for delivery to a made-up address and place the order.",
+  "audience": "Young adults who do everything on their phones.",
+  "success": { "url_contains": "/mobile/done.html" },
+  "bugs": [
+    {
+      "id": "mobile-01",
+      "page": "/mobile/index.html",
+      "element": "the hamburger menu button that hides the navigation on small screens",
+      "element_keywords": ["menu", "hamburger", "icon", "button", "navigation", "nav", "no name", "unlabelled", "toggle"],
+      "category": "unlabelled_control",
+      "severity": 3,
+      "description": "On a phone the main navigation (including the only link to Delivery) is hidden behind an icon-only button with no accessible name.",
+      "trigger": "Load the page at a phone-sized viewport."
+    },
+    {
+      "id": "mobile-02",
+      "page": "/mobile/delivery.html",
+      "element": "the order summary row with the 'Place order' button",
+      "element_keywords": ["place order", "button", "wider", "overflow", "cut off", "sideways", "scroll", "screen", "edge", "summary"],
+      "category": "layout_overflow",
+      "severity": 4,
+      "description": "A fixed 560px-wide row makes the page wider than a phone screen, so the Place order button sits off-screen to the right.",
+      "trigger": "Open the Delivery page at a phone-sized viewport."
+    },
+    {
+      "id": "mobile-03",
+      "page": "/mobile/delivery.html",
+      "element": "the 'change', 'remove' and 'edit' links next to the order line",
+      "element_keywords": ["change", "remove", "edit", "links", "tap", "small", "tiny", "target", "touch", "thumb"],
+      "category": "small_target",
+      "severity": 2,
+      "description": "The links are 10px text with no padding, far below a comfortable tap size on a phone.",
+      "trigger": "Open the Delivery page at a phone-sized viewport."
+    }
+  ]
+}

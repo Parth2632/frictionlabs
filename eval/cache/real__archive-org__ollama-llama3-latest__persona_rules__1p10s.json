@@ -1,0 +1,62 @@
+{
+  "suite": "real",
+  "site": "archive-org",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 56,
+  "seconds": 67,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 5552,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 5552,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/",
+      "category": "misleading_label",
+      "element": "the 'go_back' control",
+      "description": "the control promises to go back, but there is no previous page to go back to",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/",
+      "category": "dead_end",
+      "element": "page with no links, buttons or fields",
+      "description": "The page has no links, buttons or fields, so there is no way forward or out except the browser's Back button.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/",
+      "category": "broken_navigation",
+      "element": "browser Back",
+      "description": "Going back leads nowhere: the page replaced its history entry.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    }
+  ]
+}

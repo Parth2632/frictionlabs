@@ -1,0 +1,120 @@
+{
+  "suite": "planted",
+  "site": "checkout",
+  "model": "groq:openai/gpt-oss-120b",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 97,
+  "seconds": 272,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 16127,
+      "goal_reached": true
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 29555,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 45682,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkout/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"+\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"+\").",
+      "personas": [
+        "Priya (first-year student)",
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "misleading_label",
+      "element": "button \"Continue to review\"",
+      "description": "The button label promises moving to the review page, but the next page text is still the shipping page, so no navigation occurred.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/review.html",
+      "category": "misleading_label",
+      "element": "button \"Place order\"",
+      "description": "The button label promises that the order is placed and a confirmation should appear, yet the next page text is empty, providing no confirmation.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "misleading_label",
+      "element": "link \"Check delivery options\"",
+      "description": "The link label promises to display delivery options, but the next page text is empty, showing no options.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/gift.html",
+      "category": "dead_end",
+      "element": "page with no links, buttons or fields",
+      "description": "The page has no links, buttons or fields, so there is no way forward or out except the browser's Back button.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/gift.html",
+      "category": "data_loss",
+      "element": "control",
+      "description": "Text typed into \"City\" was lost after using control; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Please choose a delivery slot.\"",
+      "description": "The error \"Please choose a delivery slot.\" mentions slot, which is not visible anywhere on the page.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

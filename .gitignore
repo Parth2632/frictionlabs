@@ -1,0 +1,24 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+data/
+node_modules/
+dist/
+review/video/.venv/
+review/video/build/
+
+# Local logs, superseded eval runs and large videos (link the demo from the README instead)
+*.log
+eval/cache_stale/
+review_run_checkout.txt
+*.mp4
+
+# Working files for making screenshots and videos
+review/
+!docs/demo.mp4
+# Unchanged template text from the frontend scaffold
+frontend/README.md

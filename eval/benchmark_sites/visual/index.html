@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a studio session - Loop Studio</title>
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* v2 SITE: every bug here is purely VISUAL. The HTML is semantically fine (real labels, real
+     buttons), so a text-only reader sees nothing wrong; a screenshot shows the problem. */
+  .faint { color: #e4e4e4; }                                  /* visual-01: ~1.2:1 contrast */
+  .promo { position: fixed; left: 0; right: 0; bottom: 0; height: 120px; background: #ffd23f;
+           display: flex; align-items: center; justify-content: center; font-weight: 700;
+           font-size: 1.2rem; z-index: 10; }                  /* visual-02: sits on top of Next */
+  .spacer { height: 340px; }
+</style></head>
+<body>
+<header class="site"><a href="/visual/">Loop Studio</a></header>
+<main>
+  <h1>Book a studio session</h1>
+  <p>Tell us who you are and pick a time. Takes about a minute.</p>
+  <form id="book" novalidate>
+    <label for="name">Full name</label>
+    <input id="name" type="text" autocomplete="off">
+    <label for="email" class="faint" data-bug-id="visual-01">Email address</label>
+    <input id="email" type="email" autocomplete="off">
+    <p>We use your details only to confirm the booking.</p>
+    <div class="spacer"></div>
+    <div class="actions"><button type="submit" id="next" data-bug-id="visual-02">Next</button></div>
+    <div id="msg" class="error hidden" role="alert"></div>
+  </form>
+</main>
+<div class="promo" role="complementary">Summer sale: 20% off all weekday sessions!</div>
+<script>
+  document.getElementById('book').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('msg');
+    if (!document.getElementById('name').value.trim() || !document.getElementById('email').value.includes('@')) {
+      msg.textContent = 'Enter your full name and an email address like name@example.com.';
+      msg.classList.remove('hidden');
+      return;
+    }
+    location.href = '/visual/choose.html';
+  });
+</script>
+</body></html>

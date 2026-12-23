@@ -1,0 +1,47 @@
+{
+  "suite": "planted",
+  "site": "control",
+  "model": "ollama:llama3:latest",
+  "strategy": "baseline",
+  "vision": false,
+  "test_run_id": 35,
+  "seconds": 134,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 5589,
+      "goal_reached": true
+    },
+    {
+      "name": "Meera (screen-reader user)",
+      "outcome": "budget_exceeded",
+      "steps": 8,
+      "tokens": 7480,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 13069,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 4,
+      "background": "A software tester who is blind and uses a screen reader. She can only use controls that have a proper name; an unlabelled button is invisible to her.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "screen_reader"
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "real",
+  "site": "automationexercise",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "error": "RobotsDisallowed: robots.txt disallows https://automationexercise.com/",
+  "personas": [],
+  "issues": [],
+  "tokens": 0
+}

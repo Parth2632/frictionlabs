@@ -1,0 +1,99 @@
+{
+  "suite": "personalization",
+  "site": "checkout-novice",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 130,
+  "seconds": 275,
+  "personas": [
+    {
+      "name": "Anita (first-time shopper)",
+      "outcome": "budget_exceeded",
+      "steps": 7,
+      "tokens": 9278,
+      "goal_reached": false
+    },
+    {
+      "name": "Jose (online newbie)",
+      "outcome": "budget_exceeded",
+      "steps": 5,
+      "tokens": 6839,
+      "goal_reached": false
+    },
+    {
+      "name": "Maurice (tech-savvy)",
+      "outcome": "budget_exceeded",
+      "steps": 12,
+      "tokens": 15800,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 31917,
+  "traits": [
+    {
+      "tech_literacy": "low",
+      "patience": 3,
+      "device": "desktop",
+      "reading_style": "skims",
+      "accessibility_needs": "none",
+      "language_comfort": "native",
+      "curiosity": "focused",
+      "background": "Anita is a retired librarian who rarely uses the internet. She feels uncomfortable with technology and gets easily confused."
+    },
+    {
+      "tech_literacy": "low",
+      "patience": 2,
+      "device": "mobile",
+      "reading_style": "skims",
+      "accessibility_needs": "none",
+      "language_comfort": "limited",
+      "curiosity": "focused",
+      "background": "Jose moved to the US a few years ago and is still learning English. He uses his smartphone to browse the web but finds it challenging."
+    },
+    {
+      "tech_literacy": "high",
+      "patience": 5,
+      "device": "desktop",
+      "reading_style": "reads_carefully",
+      "accessibility_needs": "none",
+      "language_comfort": "native",
+      "curiosity": "focused",
+      "background": "Maurice is a former IT professional who enjoys exploring new websites and technologies. He is patient and detail-oriented."
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkout/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"+\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"+\").",
+      "personas": [
+        "Jose (online newbie)",
+        "Maurice (tech-savvy)",
+        "Anita (first-time shopper)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "vague_error",
+      "element": "error message \"Invalid input.\"",
+      "description": "The page says only \"Invalid input.\": it does not say which field is wrong or why.",
+      "personas": [
+        "Maurice (tech-savvy)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/",
+      "category": "small_target",
+      "element": "tap targets \"ShopMini\", \"Decrease quantity\", \"Increase quantity\"",
+      "description": "Several controls (\"ShopMini\", \"Decrease quantity\", \"Increase quantity\") are smaller than 32px, too small to tap reliably with a thumb.",
+      "personas": [
+        "Jose (online newbie)"
+      ],
+      "severity": 3
+    }
+  ]
+}

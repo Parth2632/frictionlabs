@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery - Bean There</title>
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* mobile-02: a summary row with a fixed 560px width pushes the page (and the Place order
+     button inside it) past the right edge of a phone screen. Fine on a laptop. */
+  .summary { display: flex; justify-content: space-between; align-items: center; width: 560px;
+             border-top: 1px solid #ddd; padding: 14px 0; margin-top: 18px; }
+  main { overflow: visible; max-width: 560px; }
+  /* mobile-03: the "change" links are tiny at phone size. */
+  .tiny a { font-size: 10px; padding: 0; display: inline-block; line-height: 14px; margin-right: 6px; }
+  @media (min-width: 601px) { .tiny a { font-size: 1rem; line-height: 1.5; } }
+</style></head>
+<body>
+<header class="site"><a href="/mobile/">Bean There</a></header>
+<main>
+  <h1>Delivery details</h1>
+  <label for="addr">Delivery address</label>
+  <input id="addr" type="text" autocomplete="off">
+  <p class="tiny" data-bug-id="mobile-03">Order: 1 x Medium coffee
+    <a href="/mobile/">change</a><a href="/mobile/">remove</a><a href="/mobile/">edit</a></p>
+  <div class="summary" data-bug-id="mobile-02">
+    <span>Total: $4.50. Pay on delivery.</span>
+    <button type="button" id="place">Place order</button>
+  </div>
+</main>
+<script>
+  document.getElementById('place').addEventListener('click', () => {
+    if (document.getElementById('addr').value.trim().length < 5) {
+      alert('x');  // never reached in the benchmark flow: the persona fills the address first
+    }
+    location.href = '/mobile/done.html';
+  });
+</script>
+</body></html>

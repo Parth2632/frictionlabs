@@ -1,0 +1,68 @@
+"""Browser lifecycle + the robots.txt check."""
+
+import asyncio
+from urllib.parse import urlsplit
+from urllib.robotparser import RobotFileParser
+
+from playwright.async_api import Browser, BrowserContext, Page, Playwright, async_playwright
+
+USER_AGENT_TOKEN = "FrictionLabs"
+VIEWPORT = {"width": 1280, "height": 800}
+# A mid-size Android phone. Playwright's own device descriptor sets the viewport, touch, the
+# pixel ratio and a mobile user agent, so sites' responsive CSS and JS behave as on a phone.
+MOBILE_DEVICE = "Pixel 7"
+
+
+class RobotsDisallowed(Exception):
+    pass
+
+
+def _robots_allows_sync(url: str) -> bool:
+    parts = urlsplit(url)
+    parser = RobotFileParser(f"{parts.scheme}://{parts.netloc}/robots.txt")
+    try:
+        parser.read()  # blocking network call, so we run it in a thread below
+    except OSError:
+        return True  # robots.txt unreachable: the standard says treat the site as allowed
+    return parser.can_fetch(USER_AGENT_TOKEN, url)
+
+
+async def robots_allows(url: str) -> bool:
+    return await asyncio.to_thread(_robots_allows_sync, url)
+
+
+class BrowserSession:
+    """One isolated browser context per persona run: no cookies or storage shared between
+    personas, so one persona's signup never affects the next."""
+
+    def __init__(self, headless: bool = True, device: str = "desktop"):
+        self._headless = headless
+        self._device = device
+        self._pw: Playwright | None = None
+        self._browser: Browser | None = None
+        self._context: BrowserContext | None = None
+        self.page: Page
+
+    async def __aenter__(self) -> "BrowserSession":
+        self._pw = await async_playwright().start()
+        self._browser = await self._pw.chromium.launch(headless=self._headless)
+        if self._device == "mobile":
+            context_args = self._pw.devices[MOBILE_DEVICE]
+        else:
+            context_args = {"viewport": VIEWPORT}
+        self._context = await self._browser.new_context(**context_args)
+        self.page = await self._context.new_page()
+        return self
+
+    async def __aexit__(self, *exc) -> None:
+        if self._context:
+            await self._context.close()
+        if self._browser:
+            await self._browser.close()
+        if self._pw:
+            await self._pw.stop()
+
+    async def open(self, url: str) -> None:
+        if not await robots_allows(url):
+            raise RobotsDisallowed(f"robots.txt disallows {url}")
+        await self.page.goto(url, wait_until="domcontentloaded")

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account settings - Acme Account</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<header class="site"><a href="/settings/">Acme Account</a></header>
+<main>
+  <h1>Account settings</h1>
+
+  <!-- settings-05: tabs push history entries but nothing listens for "back", so the URL
+       changes while the content stays put. -->
+  <div role="tablist" class="tabs" id="tabs" data-bug-id="settings-05">
+    <button type="button" role="tab" id="tab-profile" aria-selected="true" data-tab="profile">Profile</button>
+    <button type="button" role="tab" id="tab-notifications" aria-selected="false" data-tab="notifications">Notifications</button>
+    <button type="button" role="tab" id="tab-data" aria-selected="false" data-tab="data">Your data</button>
+  </div>
+
+  <section id="panel-profile">
+    <!-- settings-04: switching tabs silently resets this form, discarding unsaved edits. -->
+    <form id="profile-form" data-bug-id="settings-04" novalidate>
+      <label for="display-name">Display name (max 20 characters)</label>
+      <input id="display-name" type="text" value="Alex Morgan" autocomplete="off">
+      <label for="email">Email address</label>
+      <input id="email" type="email" value="alex@example.com" autocomplete="off">
+      <!-- settings-03: any validation failure shows this code and nothing else. -->
+      <div id="save-error" class="error hidden" role="alert" data-bug-id="settings-03"></div>
+      <div id="save-ok" class="ok hidden" role="status">Your changes have been saved.</div>
+      <div class="actions"><button type="submit">Save changes</button></div>
+    </form>
+  </section>
+
+  <section id="panel-notifications" class="hidden">
+    <!-- settings-01: the switches have no accessible name; the text beside them is not linked. -->
+    <fieldset data-bug-id="settings-01">
+      <legend>Email alerts</legend>
+      <div class="row"><span class="switch" role="switch" tabindex="0" aria-checked="true"></span><span>Security alerts</span></div>
+      <div class="row"><span class="switch" role="switch" tabindex="0" aria-checked="false"></span><span>Weekly summary</span></div>
+      <div class="row"><span class="switch" role="switch" tabindex="0" aria-checked="true"></span><span>Comments on your notes</span></div>
+    </fieldset>
+
+    <!-- settings-02: the label says opt out, but the status text reports the opposite. -->
+    <label class="check"><input type="checkbox" id="optout" data-bug-id="settings-02"> Opt out of marketing emails</label>
+    <p id="marketing-status" role="status">Marketing emails: disabled</p>
+  </section>
+
+  <section id="panel-data" class="hidden">
+    <p>Download a copy of everything stored in your account.</p>
+    <!-- settings-06: leads to a page that says "preparing" forever and has no way out. -->
+    <a class="btn" href="/settings/export.html" data-bug-id="settings-06">Export my data</a>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const tabs = ['profile', 'notifications', 'data'];
+
+  function showTab(name) {
+    tabs.forEach((t) => {
+      $('panel-' + t).classList.toggle('hidden', t !== name);
+      $('tab-' + t).setAttribute('aria-selected', String(t === name));
+    });
+  }
+
+  $('tabs').addEventListener('click', (e) => {
+    const name = e.target.dataset.tab;
+    if (!name) return;
+    // settings-04: reset() throws away whatever was typed and not yet saved.
+    $('profile-form').reset();
+    $('save-error').classList.add('hidden');
+    $('save-ok').classList.add('hidden');
+    showTab(name);
+    // settings-05: pushState without a popstate handler.
+    history.pushState({}, '', '#' + name);
+  });
+
+  $('profile-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('save-error').classList.add('hidden');
+    $('save-ok').classList.add('hidden');
+    const nameOk = $('display-name').value.trim().length > 0 && $('display-name').value.length <= 20;
+    const emailOk = /^\S+@\S+\.\S+$/.test($('email').value.trim());
+    if (!nameOk || !emailOk) {
+      $('save-error').textContent = 'Error 422';
+      $('save-error').classList.remove('hidden');
+      return;
+    }
+    $('save-ok').classList.remove('hidden');
+  });
+
+  document.querySelectorAll('.switch').forEach((sw) => {
+    const toggle = () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+    sw.addEventListener('click', toggle);
+    sw.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+  });
+
+  $('optout').addEventListener('change', () => {
+    // settings-02: inverted. Opting out reports "enabled".
+    $('marketing-status').textContent = 'Marketing emails: ' + ($('optout').checked ? 'enabled' : 'disabled');
+  });
+</script>
+</body></html>

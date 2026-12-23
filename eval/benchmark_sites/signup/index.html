@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up - Acme Notes</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<header class="site"><a href="/signup/">Acme Notes</a></header>
+<main>
+  <h1>Create your Acme Notes account</h1>
+  <p>Step 1 of 2: your login details.</p>
+
+  <!-- signup-06: the step transition uses location.replace, so "back" skips this page. -->
+  <form id="step1" data-bug-id="signup-06" novalidate>
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="off">
+    <div id="step1-error" class="error hidden" role="alert"></div>
+
+    <label for="password">Password</label>
+    <div class="row">
+      <input id="password" type="password" autocomplete="off">
+      <!-- signup-01: icon-only button, no text, no aria-label. -->
+      <button type="button" id="toggle-pw" class="icon-btn" data-bug-id="signup-01">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" aria-hidden="true" focusable="false">
+          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="actions">
+      <!-- signup-04: says "Create account" but the account is only created on step 2. -->
+      <button type="submit" data-bug-id="signup-04">Create account</button>
+    </div>
+  </form>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $('toggle-pw').addEventListener('click', () => {
+    const pw = $('password');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+
+  $('step1').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = $('email').value.trim();
+    const err = $('step1-error');
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      err.textContent = 'Enter a valid email address, for example name@example.com.';
+      err.classList.remove('hidden');
+      return;
+    }
+    if (!$('password').value) {
+      err.textContent = 'Enter a password.';
+      err.classList.remove('hidden');
+      return;
+    }
+    sessionStorage.setItem('fl_signup', JSON.stringify({ email, password: $('password').value }));
+    location.replace('/signup/profile.html');
+  });
+</script>
+</body></html>

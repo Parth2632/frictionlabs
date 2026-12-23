@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your cart - ShopMini</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<header class="site"><a href="/checkout/">ShopMini</a></header>
+<main>
+  <h1>Your cart</h1>
+
+  <div id="cart">
+    <div class="item">
+      <div><strong>USB-C Hub (7-in-1)</strong><br>&#8377;1,499 each</div>
+      <div class="row">
+        <button type="button" class="icon-btn" id="dec" aria-label="Decrease quantity">&minus;</button>
+        <span id="qty" aria-live="polite">1</span>
+        <button type="button" class="icon-btn" id="inc" aria-label="Increase quantity">+</button>
+        <!-- checkout-01: icon-only remove button, no text, no aria-label. -->
+        <button type="button" class="icon-btn" id="remove" data-bug-id="checkout-01">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <p><strong>Total: <span id="total">&#8377;1,499</span></strong></p>
+    <div class="actions">
+      <!-- checkout-02: "Save for later" does not save anything; it deletes the item. -->
+      <button type="button" class="secondary" id="save-later" data-bug-id="checkout-02">Save for later</button>
+      <a class="btn" id="proceed" href="/checkout/shipping.html">Proceed to checkout</a>
+    </div>
+  </div>
+
+  <div id="empty" class="hidden">
+    <p>Your cart is empty.</p>
+    <a class="btn" href="/checkout/">Continue shopping</a>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const PRICE = 1499;
+  let qty = 1;
+
+  function render() {
+    if (qty < 1) {
+      $('cart').classList.add('hidden');
+      $('empty').classList.remove('hidden');
+      return;
+    }
+    $('qty').textContent = qty;
+    $('total').textContent = '\u20B9' + (PRICE * qty).toLocaleString('en-IN');
+  }
+
+  $('inc').addEventListener('click', () => { qty++; render(); });
+  $('dec').addEventListener('click', () => { qty = Math.max(1, qty - 1); render(); });
+  $('remove').addEventListener('click', () => { qty = 0; render(); });
+  $('save-later').addEventListener('click', () => { qty = 0; render(); });
+  $('proceed').addEventListener('click', () => sessionStorage.setItem('fl_qty', String(qty)));
+</script>
+</body></html>

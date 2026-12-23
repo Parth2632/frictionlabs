@@ -1,0 +1,42 @@
+{
+  "suite": "real",
+  "site": "archive-org",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 126,
+  "seconds": 54,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 7211,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 7211,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/",
+      "category": "dead_end",
+      "element": "page with no links, buttons or fields",
+      "description": "The page has no links, buttons or fields, so there is no way forward or out except the browser's Back button.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

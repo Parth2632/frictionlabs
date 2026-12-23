@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your profile - Acme Notes</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<header class="site"><a href="/signup/">Acme Notes</a></header>
+<main>
+  <h1>Tell us about yourself</h1>
+  <p>Step 2 of 2.</p>
+
+  <form id="step2" novalidate>
+    <label for="name">Full name</label>
+    <input id="name" type="text" autocomplete="off">
+
+    <label for="role">I mainly use notes for</label>
+    <select id="role">
+      <option>School</option><option>Work</option><option>Personal</option>
+    </select>
+
+    <details id="more">
+      <summary>Additional options</summary>
+      <!-- signup-02: required, but inside a collapsed section; submit fails silently. -->
+      <label class="check">
+        <input type="checkbox" id="dpa" data-bug-id="signup-02">
+        I agree to the data processing terms (required)
+      </label>
+      <label class="check"><input type="checkbox" id="tips"> Send me product tips</label>
+    </details>
+
+    <!-- signup-03: a weak password is only rejected here, with a message that explains nothing. -->
+    <div id="form-error" class="error hidden" role="alert" data-bug-id="signup-03"></div>
+
+    <div class="actions">
+      <!-- signup-05: step 1 never reloads what was saved, so Back shows an empty form. -->
+      <a class="btn secondary" id="back" href="/signup/index.html" data-bug-id="signup-05">Back</a>
+      <button type="submit">Finish</button>
+    </div>
+  </form>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $('step2').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('form-error').classList.add('hidden');
+
+    if (!$('name').value.trim()) {
+      $('form-error').textContent = 'Enter your full name.';
+      $('form-error').classList.remove('hidden');
+      return;
+    }
+    // signup-02: no message, no focus, the section stays closed. The user is just stuck.
+    if (!$('dpa').checked) return;
+
+    const saved = JSON.parse(sessionStorage.getItem('fl_signup') || '{}');
+    const pw = saved.password || '';
+    // Undocumented rule: 12+ characters and at least one symbol.
+    if (pw.length < 12 || !/[^A-Za-z0-9]/.test(pw)) {
+      $('form-error').textContent = 'Something went wrong. Please try again.';
+      $('form-error').classList.remove('hidden');
+      return;
+    }
+    sessionStorage.setItem('fl_name', $('name').value.trim());
+    location.href = '/signup/done.html';
+  });
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+{
+  "_comment": "Real public sites for the task-completion suite. Read-only tasks and made-up form data only; no logins, no payments. 'success' is checked by code against the final URL/page text, never by the model.",
+  "sites": [
+    {"id": "books-toscrape", "url": "https://books.toscrape.com/", "goal": "Open the product page of the book 'A Light in the Attic'.", "success": {"url_contains": "a-light-in-the-attic"}},
+    {"id": "quotes-toscrape", "url": "https://quotes.toscrape.com/", "goal": "Open the 'about' page of the author Albert Einstein.", "success": {"url_contains": "/author/Albert-Einstein"}},
+    {"id": "the-internet", "url": "https://the-internet.herokuapp.com/", "goal": "Open the page that demonstrates checkboxes.", "success": {"url_contains": "/checkboxes"}},
+    {"id": "webscraper-ecommerce", "url": "https://webscraper.io/test-sites/e-commerce/static", "goal": "Open the product page of any laptop.", "success": {"url_contains": "/product/"}},
+    {"id": "demoblaze", "url": "https://www.demoblaze.com/", "goal": "Open the product page for the 'Samsung galaxy s6' phone.", "success": {"url_contains": "prod.html"}},
+    {"id": "automationexercise", "url": "https://automationexercise.com/", "goal": "Open the details page of the first product on the Products page.", "success": {"url_contains": "/product_details/"}},
+    {"id": "wikipedia", "url": "https://en.wikipedia.org/wiki/Main_Page", "goal": "Find the year the Eiffel Tower was completed.", "success": {"text_contains": "1889"}},
+    {"id": "python-docs", "url": "https://docs.python.org/3/", "goal": "Find the documentation of the str.split method.", "success": {"text_contains": "str.split("}},
+    {"id": "httpbin-form", "url": "https://httpbin.org/forms/post", "goal": "Fill in the pizza order form with made-up details and submit it.", "success": {"text_contains": "custname"}},
+    {"id": "example-com", "url": "https://example.com/", "goal": "Follow the link to learn more information about this domain.", "success": {"url_contains": "iana.org"}},
+    {"id": "hacker-news", "url": "https://news.ycombinator.com/", "goal": "Open the page that lists the newest submissions.", "success": {"url_contains": "newest"}},
+    {"id": "openlibrary", "url": "https://openlibrary.org/", "goal": "Search for the book 'The Hobbit' and open a result.", "success": {"url_contains": "/works/"}},
+    {"id": "gov-uk", "url": "https://www.gov.uk/", "goal": "Find the government page about renewing a passport.", "success": {"url_contains": "passport"}},
+    {"id": "mdn", "url": "https://developer.mozilla.org/en-US/", "goal": "Find the reference page for Array.prototype.map.", "success": {"url_contains": "Array/map"}},
+    {"id": "pypi", "url": "https://pypi.org/", "goal": "Open the project page of the 'requests' package.", "success": {"url_contains": "/project/requests"}},
+    {"id": "archive-org", "url": "https://archive.org/", "goal": "Search for 'Moby Dick' and see the results.", "success": {"url_contains": "query="}}
+  ]
+}

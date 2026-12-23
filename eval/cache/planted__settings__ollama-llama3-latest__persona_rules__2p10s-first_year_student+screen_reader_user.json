@@ -1,0 +1,92 @@
+{
+  "suite": "planted",
+  "site": "settings",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 30,
+  "seconds": 121,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 6303,
+      "goal_reached": false
+    },
+    {
+      "name": "Meera (screen-reader user)",
+      "outcome": "budget_exceeded",
+      "steps": 8,
+      "tokens": 9655,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 15958,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 4,
+      "background": "A software tester who is blind and uses a screen reader. She can only use controls that have a proper name; an unlabelled button is invisible to her.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "screen_reader"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/settings/",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Your changes have been saved.\"",
+      "description": "The error \"Your changes have been saved.\" mentions been, saved, which is not visible anywhere on the page.",
+      "personas": [
+        "Priya (first-year student)",
+        "Meera (screen-reader user)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/settings/",
+      "category": "unlabelled_control",
+      "element": "3 switchs with no accessible name (near: \"Email alerts / Security alerts\"; \"Security alerts / Weekly summary\"; \"Weekly summary / Comments on your notes\")",
+      "description": "A switch has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Email alerts / Security alerts\").",
+      "personas": [
+        "Priya (first-year student)",
+        "Meera (screen-reader user)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/settings/",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Marketing emails: disabled\"",
+      "description": "The error \"Marketing emails: disabled\" mentions disabled, which is not visible anywhere on the page.",
+      "personas": [
+        "Priya (first-year student)",
+        "Meera (screen-reader user)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/settings/",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Marketing emails: enabled\"",
+      "description": "The error \"Marketing emails: enabled\" mentions enabled, which is not visible anywhere on the page.",
+      "personas": [
+        "Priya (first-year student)",
+        "Meera (screen-reader user)"
+      ],
+      "severity": 4
+    }
+  ]
+}

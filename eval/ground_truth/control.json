@@ -1,0 +1,8 @@
+{
+  "site": "control",
+  "start_path": "/control/",
+  "goal": "Subscribe to the Maple Weekly newsletter using a made-up email address.",
+  "audience": "General readers of a local newsletter.",
+  "success": { "url_contains": "/control/thanks.html" },
+  "bugs": []
+}

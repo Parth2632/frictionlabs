@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping address - ShopMini</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<header class="site"><a href="/checkout/">ShopMini</a></header>
+<main>
+  <h1>Shipping address</h1>
+
+  <!-- checkout-04: every field problem produces this same message, naming no field. -->
+  <div id="banner" class="error hidden" role="alert" data-bug-id="checkout-04"></div>
+
+  <form id="ship" novalidate>
+    <label for="name">Full name</label>
+    <input id="name" type="text" autocomplete="off">
+    <label for="address">Address</label>
+    <input id="address" type="text" autocomplete="off">
+    <label for="city">City</label>
+    <input id="city" type="text" autocomplete="off">
+    <label for="pin">PIN code</label>
+    <input id="pin" type="text" inputmode="numeric" autocomplete="off">
+    <label for="phone">Phone number</label>
+    <input id="phone" type="tel" autocomplete="off">
+
+    <p><a href="#" id="check-delivery">Check delivery options</a></p>
+
+    <!-- checkout-03: required, but hidden until the link above is clicked. -->
+    <fieldset id="slot-group" class="hidden" data-bug-id="checkout-03">
+      <legend>Delivery slot</legend>
+      <label class="check"><input type="radio" name="slot" value="Morning (9am-12pm)"> Morning (9am-12pm)</label>
+      <label class="check"><input type="radio" name="slot" value="Evening (5pm-8pm)"> Evening (5pm-8pm)</label>
+    </fieldset>
+    <div id="slot-error" class="error hidden" role="alert">Please choose a delivery slot.</div>
+
+    <!-- checkout-06: leads to a page with no links at all. -->
+    <p><a href="/checkout/gift.html" data-bug-id="checkout-06">Add gift options</a></p>
+
+    <div class="actions"><button type="submit">Continue to review</button></div>
+  </form>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $('check-delivery').addEventListener('click', (e) => {
+    e.preventDefault();
+    $('slot-group').classList.remove('hidden');
+  });
+
+  $('ship').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('banner').classList.add('hidden');
+    $('slot-error').classList.add('hidden');
+
+    const v = (id) => $(id).value.trim();
+    const ok = v('name') && v('address') && v('city') && /^\d{6}$/.test(v('pin')) && /^\d{10}$/.test(v('phone'));
+    if (!ok) {
+      $('banner').textContent = 'Invalid input.';
+      $('banner').classList.remove('hidden');
+      return;
+    }
+    const slot = document.querySelector('input[name=slot]:checked');
+    if (!slot) {
+      // checkout-03: points at a field the user cannot see.
+      $('slot-error').classList.remove('hidden');
+      return;
+    }
+    sessionStorage.setItem('fl_ship', JSON.stringify({
+      name: v('name'), address: v('address'), city: v('city'), pin: v('pin'), phone: v('phone'),
+      slot: slot.value,
+    }));
+    location.href = '/checkout/review.html';
+  });
+</script>
+</body></html>

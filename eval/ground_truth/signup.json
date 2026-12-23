@@ -1,0 +1,69 @@
+{
+  "site": "signup",
+  "start_path": "/signup/",
+  "goal": "Create a new Acme Notes account using made-up test details.",
+  "audience": "College students, many of them using a notes app for the first time.",
+  "success": { "url_contains": "/signup/done.html" },
+  "bugs": [
+    {
+      "id": "signup-01",
+      "page": "/signup/index.html",
+      "element": "show/hide password button next to the password field",
+      "element_keywords": ["password", "toggle", "show", "hide", "eye", "icon", "button"],
+      "category": "unlabelled_control",
+      "severity": 2,
+      "description": "Icon-only button with no text and no aria-label, so its purpose is unknown to screen readers and to a text-only reader.",
+      "trigger": "Visible on load of step 1."
+    },
+    {
+      "id": "signup-02",
+      "page": "/signup/profile.html",
+      "element": "required 'data processing terms' checkbox inside the collapsed 'Additional options' section",
+      "element_keywords": ["data processing", "terms", "checkbox", "additional options", "required", "agree"],
+      "category": "hidden_required_field",
+      "severity": 4,
+      "description": "A required checkbox is hidden in a collapsed section. Pressing Finish without it does nothing: no message, no focus change, no hint.",
+      "trigger": "Fill in the name and press Finish without opening 'Additional options'."
+    },
+    {
+      "id": "signup-03",
+      "page": "/signup/profile.html",
+      "element": "error message shown after pressing Finish with a weak password",
+      "element_keywords": ["error", "something went wrong", "try again", "password", "message"],
+      "category": "vague_error",
+      "severity": 3,
+      "description": "The password rule (12+ characters and a symbol) is never shown. A weak password is rejected on step 2 with 'Something went wrong', far from the password field and with no cause.",
+      "trigger": "Use a password shorter than 12 characters or without a symbol, tick the required checkbox, press Finish."
+    },
+    {
+      "id": "signup-04",
+      "page": "/signup/index.html",
+      "element": "'Create account' button on step 1",
+      "element_keywords": ["create account", "button", "step 1", "submit"],
+      "category": "misleading_label",
+      "severity": 2,
+      "description": "The button says 'Create account' but only moves to step 2. The account is not created until 'Finish'.",
+      "trigger": "Press 'Create account' on step 1."
+    },
+    {
+      "id": "signup-05",
+      "page": "/signup/profile.html",
+      "element": "'Back' button on step 2",
+      "element_keywords": ["back", "button", "step 2", "email", "password", "empty", "lost"],
+      "category": "data_loss",
+      "severity": 3,
+      "description": "Going back to step 1 shows an empty form; the email and password just entered are gone.",
+      "trigger": "Press 'Back' on step 2."
+    },
+    {
+      "id": "signup-06",
+      "page": "/signup/index.html",
+      "element": "step 1 to step 2 transition (browser Back after continuing)",
+      "element_keywords": ["back", "browser back", "history", "step 1", "navigation", "go back"],
+      "category": "broken_navigation",
+      "severity": 2,
+      "description": "Step 2 replaces step 1 in the browser history, so the browser Back button does not return to step 1.",
+      "trigger": "Continue to step 2, then use the browser's back action."
+    }
+  ]
+}

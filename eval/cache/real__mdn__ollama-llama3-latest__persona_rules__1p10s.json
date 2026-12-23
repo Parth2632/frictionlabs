@@ -1,0 +1,52 @@
+{
+  "suite": "real",
+  "site": "mdn",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 54,
+  "seconds": 82,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 15763,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 15763,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/en-US/",
+      "category": "data_loss",
+      "element": "button \"HTML\"",
+      "description": "Text typed into \"CSS\" was lost after using button \"HTML\"; the persona had to type it again.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/en-US/",
+      "category": "data_loss",
+      "element": "link \"Skip to search\"",
+      "description": "Text typed into \"Skip to search\" was lost after using link \"Skip to search\"; the persona had to type it again.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

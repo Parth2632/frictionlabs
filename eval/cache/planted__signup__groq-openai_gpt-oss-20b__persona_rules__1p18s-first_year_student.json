@@ -1,0 +1,72 @@
+{
+  "suite": "planted",
+  "site": "signup",
+  "model": "groq:openai/gpt-oss-20b",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 64,
+  "seconds": 65,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 14888,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 14888,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/signup/profile.html",
+      "category": "misleading_label",
+      "element": "Finish button",
+      "description": "Button labeled 'Finish' but clicking it did not advance the signup process; the page remained the same.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/signup/profile.html",
+      "category": "hidden_required_field",
+      "element": "\"Finish\" button",
+      "description": "Pressing \"Finish\" did nothing and showed no message. A collapsed section on the page may hide a required field.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/signup/profile.html",
+      "category": "data_loss",
+      "element": "link \"Back\"",
+      "description": "Text typed into \"Email address\" was lost after using link \"Back\"; the persona had to type it again.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/signup/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"Password\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Password\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    }
+  ]
+}

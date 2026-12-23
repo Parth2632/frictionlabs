@@ -1,0 +1,42 @@
+{
+  "suite": "real",
+  "site": "httpbin-form",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 119,
+  "seconds": 58,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 7942,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 7942,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/forms/post",
+      "category": "misleading_label",
+      "element": "the radio button 'Large'",
+      "description": "The label 'Large' was clicked three times, but the pizza size did not change and remained unselected.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

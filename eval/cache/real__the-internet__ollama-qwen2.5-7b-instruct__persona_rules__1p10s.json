@@ -1,0 +1,52 @@
+{
+  "suite": "real",
+  "site": "the-internet",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 113,
+  "seconds": 78,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 8785,
+      "goal_reached": true
+    }
+  ],
+  "tokens": 8785,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkboxes",
+      "category": "misleading_label",
+      "element": "checkbox",
+      "description": "The checkbox was clicked, but the page did not update to show the selection.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkboxes",
+      "category": "unlabelled_control",
+      "element": "checkbox with no accessible name near \"Checkboxes\"",
+      "description": "A checkbox has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Checkboxes\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    }
+  ]
+}

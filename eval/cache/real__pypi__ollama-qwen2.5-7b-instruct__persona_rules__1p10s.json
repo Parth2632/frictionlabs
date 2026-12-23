@@ -1,0 +1,42 @@
+{
+  "suite": "real",
+  "site": "pypi",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 125,
+  "seconds": 64,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "blocked",
+      "steps": 6,
+      "tokens": 11916,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 11916,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/search/",
+      "category": "access_barrier",
+      "element": "captcha on /search/",
+      "description": "The page asks to prove you are human (CAPTCHA).",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

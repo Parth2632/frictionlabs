@@ -1,0 +1,99 @@
+{
+  "suite": "planted",
+  "site": "settings",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 96,
+  "seconds": 271,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 13702,
+      "goal_reached": false
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 26747,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 40449,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/settings/",
+      "category": "vague_error",
+      "element": "error message \"Error 422\"",
+      "description": "The page says only \"Error 422\": it does not say which field is wrong or why.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/settings/",
+      "category": "data_loss",
+      "element": "button \"Save changes\"",
+      "description": "Text typed into \"Email address\" was lost after using button \"Save changes\"; the persona had to type it again.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/settings/",
+      "category": "data_loss",
+      "element": "textbox \"Email address\"",
+      "description": "Text typed into \"Display name (max 20 characters)\" was lost after using textbox \"Email address\"; the persona had to type it again.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/settings/",
+      "category": "unlabelled_control",
+      "element": "3 switchs with no accessible name (near: \"Email alerts / Security alerts\"; \"Security alerts / Weekly summary\"; \"Weekly summary / Comments on your notes\")",
+      "description": "A switch has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Email alerts / Security alerts\").",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/settings/",
+      "category": "broken_navigation",
+      "element": "browser Back and tabs",
+      "description": "Going back changed the address but not the content on screen.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 3
+    }
+  ]
+}

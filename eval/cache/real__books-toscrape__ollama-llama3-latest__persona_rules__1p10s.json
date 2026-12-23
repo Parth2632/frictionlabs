@@ -1,0 +1,62 @@
+{
+  "suite": "real",
+  "site": "books-toscrape",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 41,
+  "seconds": 93,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 10132,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 10132,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Warning! This is a demo website for web scraping purposes. Prices and ratings here were randomly assigned and have no real meaning.\"",
+      "description": "The error \"Warning! This is a demo website for web scraping purposes. Prices and ratings here were randomly assigned and have no real meaning.\" mentions assigned, demo, here, meaning, prices, purposes, randomly, ratings, real, scraping, warning, web, website, which is not visible anywhere on the page.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/catalogue/a-light-in-the-attic_1000/",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Warning! This is a demo website for web scraping purposes. Prices and ratings here were randomly assigned and have no real meaning.\"",
+      "description": "The error \"Warning! This is a demo website for web scraping purposes. Prices and ratings here were randomly assigned and have no real meaning.\" mentions assigned, demo, meaning, prices, purposes, randomly, ratings, real, scraping, warning, web, website, which is not visible anywhere on the page.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/catalogue/category/books_1/",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Warning! This is a demo website for web scraping purposes. Prices and ratings here were randomly assigned and have no real meaning.\"",
+      "description": "The error \"Warning! This is a demo website for web scraping purposes. Prices and ratings here were randomly assigned and have no real meaning.\" mentions assigned, demo, here, meaning, prices, purposes, randomly, ratings, real, scraping, warning, web, website, which is not visible anywhere on the page.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

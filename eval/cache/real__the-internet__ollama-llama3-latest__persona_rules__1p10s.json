@@ -1,0 +1,52 @@
+{
+  "suite": "real",
+  "site": "the-internet",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 43,
+  "seconds": 76,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 7780,
+      "goal_reached": true
+    }
+  ],
+  "tokens": 7780,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/",
+      "category": "data_loss",
+      "element": "link \"Checkboxes\"",
+      "description": "Text typed into \"Elemental Selenium\" was lost after using link \"Checkboxes\"; the persona had to type it again.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkboxes",
+      "category": "unlabelled_control",
+      "element": "checkbox with no accessible name near \"Checkboxes\"",
+      "description": "A checkbox has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Checkboxes\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    }
+  ]
+}

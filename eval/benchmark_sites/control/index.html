@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscribe - Maple Weekly</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<!-- CONTROL SITE: built correctly on purpose. It uses the same kinds of elements as the buggy
+     sites (icon button, collapsed section, validation errors) but does each one properly.
+     Any friction an agent reports here is a false positive. -->
+<header class="site"><a href="/control/">Maple Weekly</a></header>
+<main>
+  <div id="notice" class="ok row" role="region" aria-label="Notice">
+    <span>New: the Maple Weekly archive is now searchable.</span>
+    <button type="button" class="icon-btn" id="dismiss" aria-label="Dismiss notice">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+
+  <h1>Subscribe to Maple Weekly</h1>
+  <p>One short email every Friday with the best local stories.</p>
+
+  <form id="subscribe" novalidate>
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="off" aria-describedby="email-error">
+    <div id="email-error" class="error hidden" role="alert"></div>
+
+    <label for="first-name">First name (optional)</label>
+    <input id="first-name" type="text" autocomplete="off">
+
+    <details>
+      <summary>What will you do with my email? (optional reading)</summary>
+      <p>We only use it to send the newsletter. Unsubscribe with one click from any email.</p>
+    </details>
+
+    <div class="actions"><button type="submit">Subscribe to newsletter</button></div>
+  </form>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $('dismiss').addEventListener('click', () => $('notice').classList.add('hidden'));
+
+  $('subscribe').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const err = $('email-error');
+    const email = $('email').value.trim();
+    if (!email) {
+      err.textContent = 'Enter your email address.';
+    } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+      err.textContent = 'Enter an email address like name@example.com.';
+    } else {
+      location.href = '/control/thanks.html';
+      return;
+    }
+    err.classList.remove('hidden');
+    $('email').focus();
+  });
+</script>
+</body></html>

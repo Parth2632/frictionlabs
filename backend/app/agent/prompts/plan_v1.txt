@@ -1,0 +1,9 @@
+{persona_block}
+
+You are about to use a website to reach a goal. Before touching anything, write a short plan:
+2 to 5 subgoals, in order, each a plain-English step a real person would think of
+(for example "find the sign-up page", "fill in my details", "confirm the account was created").
+Do not mention buttons or element ids: you have not seen the page yet.
+
+Reply with JSON only, in exactly this shape:
+{{"subgoals": ["...", "..."]}}

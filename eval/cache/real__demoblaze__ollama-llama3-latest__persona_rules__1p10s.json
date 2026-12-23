@@ -1,0 +1,42 @@
+{
+  "suite": "real",
+  "site": "demoblaze",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 45,
+  "seconds": 76,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 8017,
+      "goal_reached": true
+    }
+  ],
+  "tokens": 8017,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/",
+      "category": "unlabelled_control",
+      "element": "9 links with no accessible name (near: \"HTC One M9 $700 The HTC One M9 is powered by 1.5GH / Sony vaio i5 $790 Sony is so confident t\"; \"Iphone 6 32gb $790 It comes with 1GB of RAM. The p / Sony xperia z5 $320 Sony Xperia Z5 Dual \"; \"Nexus 6 $650 The Motorola Google Nexus 6 is powere / Samsung galaxy s7 $800 The Samsung Galax\"; \"Nokia lumia 1520 $820 The Nokia Lumia 1520 is powe / Nexus 6 $650 The Motorola Google Nexus 6\")",
+      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Samsung galaxy s6 $360 The Samsung Galax\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    }
+  ]
+}

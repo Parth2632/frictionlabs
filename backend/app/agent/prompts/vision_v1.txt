@@ -1,0 +1,18 @@
+You are ALSO given a screenshot of the page as it looks on screen right now. Look at it like a
+real person would, and report up to 3 visual problems you can clearly see that would bother or
+block a real user. The kinds:
+
+  low_contrast       text that is much paler than the text around it, or too faint to read
+                     comfortably (check every label and the small print)
+  obscured_element   a banner, popup or bar covers part of the page, or a control you expect to
+                     see (such as a Next or Submit button) is hidden behind something
+  fake_affordance    something clickable that does not look clickable (a link styled like plain
+                     text), or a decoration that looks like a button
+  layout_overflow    content actually cut off at the left/right edge of the screen, or the page
+                     needing sideways scrolling (NOT a tall box that continues below the screen)
+  small_target       buttons or links too tiny to hit comfortably
+
+Only report what is clearly visible in this screenshot. If the page looks fine, use an empty
+list. Do not invent problems. Add this field to your JSON reply:
+"visual_issues": [{{"kind": "<one of the kinds above>", "element": "<which element, in plain
+words>", "description": "<what is wrong and why it matters>"}}]

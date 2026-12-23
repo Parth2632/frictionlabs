@@ -1,0 +1,86 @@
+{
+  "suite": "personalization",
+  "site": "checkout-expert",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 40,
+  "seconds": 231,
+  "personas": [
+    {
+      "name": "Alex (seasoned shopper)",
+      "outcome": "budget_exceeded",
+      "steps": 5,
+      "tokens": 5262,
+      "goal_reached": false
+    },
+    {
+      "name": "Fatima (screen reader user)",
+      "outcome": "budget_exceeded",
+      "steps": 8,
+      "tokens": 9795,
+      "goal_reached": false
+    },
+    {
+      "name": "Ryan (impulsive shopper)",
+      "outcome": "budget_exceeded",
+      "steps": 5,
+      "tokens": 5350,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 20407,
+  "traits": [
+    {
+      "tech_literacy": "high",
+      "patience": 1,
+      "device": "desktop",
+      "reading_style": "reads_carefully",
+      "accessibility_needs": "none",
+      "language_comfort": "native",
+      "background": "Alex is a marketing manager who shops online frequently to keep up with the latest trends. She gets frustrated when websites don't load quickly or have confusing navigation."
+    },
+    {
+      "tech_literacy": "medium",
+      "patience": 4,
+      "device": "mobile",
+      "reading_style": "reads_carefully",
+      "accessibility_needs": "screen_reader",
+      "language_comfort": "comfortable",
+      "background": "Fatima is a busy entrepreneur who relies on her screen reader to navigate the web. She's used to dealing with occasional tech issues, but values ease of use and clear instructions."
+    },
+    {
+      "tech_literacy": "high",
+      "patience": 2,
+      "device": "desktop",
+      "reading_style": "skims",
+      "accessibility_needs": "none",
+      "language_comfort": "native",
+      "background": "Ryan is a sales executive who shops online during his lunch breaks. He's always on the lookout for great deals and is willing to take risks to get what he wants."
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkout/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"+\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"+\").",
+      "personas": [
+        "Fatima (screen reader user)",
+        "Alex (seasoned shopper)",
+        "Ryan (impulsive shopper)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/",
+      "category": "small_target",
+      "element": "tap targets \"ShopMini\", \"Decrease quantity\", \"Increase quantity\"",
+      "description": "Several controls (\"ShopMini\", \"Decrease quantity\", \"Increase quantity\") are smaller than 32px, too small to tap reliably with a thumb.",
+      "personas": [
+        "Fatima (screen reader user)"
+      ],
+      "severity": 3
+    }
+  ]
+}

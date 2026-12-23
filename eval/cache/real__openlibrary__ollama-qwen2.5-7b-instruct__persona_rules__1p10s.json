@@ -1,0 +1,52 @@
+{
+  "suite": "real",
+  "site": "openlibrary",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 122,
+  "seconds": 98,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 16131,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 16131,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/",
+      "category": "obscured_element",
+      "element": "button \"Search\"",
+      "description": "The button \"Search\" could not be clicked because another element is on top of it (<ol-search-modal open=\"\"></ol-search-modal>).",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/",
+      "category": "unlabelled_control",
+      "element": "link with no accessible name near \"Donate\"",
+      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Donate\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    }
+  ]
+}

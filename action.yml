@@ -1,0 +1,152 @@
+name: FrictionLabs usability check
+description: >
+  Sends AI personas through your PR preview URL in a real browser, posts the friction report
+  as a PR comment, and fails the check if friction at or above a severity threshold is found.
+branding:
+  icon: users
+  color: purple
+
+inputs:
+  url:
+    description: The preview URL to test (must be reachable from the GitHub runner).
+    required: true
+  goal:
+    description: What a visitor should accomplish, in plain English.
+    required: true
+  audience:
+    description: Who your users are. Personas are generated to match.
+    required: true
+  groq-api-key:
+    description: Groq API key (free tier works). Store it as a repository secret.
+    required: true
+  fail-on:
+    description: "Fail the check at this severity or above: 1 cosmetic, 2 minor, 3 major, 4 blocker. 0 = never fail."
+    default: "3"
+  personas:
+    description: Number of personas to generate (3-5).
+    default: "3"
+  max-steps:
+    description: Step cap per persona.
+    default: "15"
+  comment:
+    description: Post the report as a PR comment ("true"/"false").
+    default: "true"
+  github-token:
+    description: Token used to post the PR comment.
+    default: ${{ github.token }}
+
+outputs:
+  report-path:
+    description: Path of the markdown report on the runner.
+    value: ${{ steps.run.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: pip
+        cache-dependency-path: ${{ github.action_path }}/backend/pyproject.toml
+
+    - name: Install FrictionLabs and Chromium
+      shell: bash
+      working-directory: ${{ github.action_path }}/backend
+      run: |
+        pip install -e .
+        python -m playwright install --with-deps chromium
+
+    # The tool stores runs in Postgres (same code as the hosted app), so the action starts a
+    # throwaway one in Docker on the runner.
+    - name: Start a throwaway Postgres
+      shell: bash
+      working-directory: ${{ github.action_path }}/backend
+      env:
+        DATABASE_URL: postgresql+psycopg://frictionlabs:frictionlabs@localhost:5433/frictionlabs
+      run: |
+        docker run -d --name fl-db -p 5433:5432 \
+          -e POSTGRES_USER=frictionlabs -e POSTGRES_PASSWORD=frictionlabs -e POSTGRES_DB=frictionlabs \
+          postgres:16
+        for i in $(seq 1 30); do
+          docker exec fl-db pg_isready -U frictionlabs && break
+          sleep 1
+        done
+        alembic upgrade head
+
+    - name: Run personas
+      id: run
+      shell: bash
+      working-directory: ${{ github.action_path }}/backend
+      env:
+        DATABASE_URL: postgresql+psycopg://frictionlabs:frictionlabs@localhost:5433/frictionlabs
+        GROQ_API_KEY: ${{ inputs.groq-api-key }}
+        ALLOW_PRIVATE_TARGETS: "true"
+        SCREENSHOT_DIR: ${{ runner.temp }}/frictionlabs/screenshots
+        URL: ${{ inputs.url }}
+        GOAL: ${{ inputs.goal }}
+        AUDIENCE: ${{ inputs.audience }}
+        PERSONAS: ${{ inputs.personas }}
+        MAX_STEPS: ${{ inputs.max-steps }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/frictionlabs"
+        echo "report=$RUNNER_TEMP/frictionlabs/report.md" >> "$GITHUB_OUTPUT"
+        set +e
+        python -m app.cli run --url "$URL" --goal "$GOAL" --audience "$AUDIENCE" \
+          --personas generate --count "$PERSONAS" --max-steps "$MAX_STEPS" --fail-on "$FAIL_ON" \
+          --output "$RUNNER_TEMP/frictionlabs/report.md" \
+          --json-output "$RUNNER_TEMP/frictionlabs/report.json"
+        code=$?
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        # Exit code 3 means "found friction over the threshold": handled after the comment.
+        if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
+
+    - name: Upload report and screenshots
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: frictionlabs-report
+        path: ${{ runner.temp }}/frictionlabs
+        if-no-files-found: ignore
+
+    - name: Comment on the pull request
+      if: ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' && hashFiles(format('{0}/frictionlabs/report.md', runner.temp)) != '' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        {
+          echo "<!-- frictionlabs-report -->"
+          echo "## FrictionLabs usability report"
+          echo
+          cat "$RUNNER_TEMP/frictionlabs/report.md"
+          echo
+          echo "_Screenshots for every step are in the [run artifacts]($RUN_URL)._"
+        } > "$RUNNER_TEMP/frictionlabs/comment.md"
+        # Update our previous comment if there is one, instead of adding a new one per push.
+        existing=$(gh api "repos/$REPO/issues/$PR/comments" --jq '[.[] | select(.body | startswith("<!-- frictionlabs-report -->"))][0].id // empty')
+        if [ -n "$existing" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$existing" -F body=@"$RUNNER_TEMP/frictionlabs/comment.md" > /dev/null
+        else
+          gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/frictionlabs/comment.md"
+        fi
+
+    - name: Apply the severity threshold
+      if: always()
+      shell: bash
+      env:
+        CODE: ${{ steps.run.outputs.exit_code }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        if [ "$CODE" = "3" ]; then
+          echo "::error::FrictionLabs found friction at severity $FAIL_ON or above. See the PR comment."
+          exit 1
+        fi
+
+    - name: Stop Postgres
+      if: always()
+      shell: bash
+      run: docker rm -f fl-db || true

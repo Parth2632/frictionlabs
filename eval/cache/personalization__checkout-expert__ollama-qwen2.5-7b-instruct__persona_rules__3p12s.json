@@ -1,0 +1,110 @@
+{
+  "suite": "personalization",
+  "site": "checkout-expert",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 131,
+  "seconds": 319,
+  "personas": [
+    {
+      "name": "Mark (tech-savvy)",
+      "outcome": "budget_exceeded",
+      "steps": 12,
+      "tokens": 15919,
+      "goal_reached": false
+    },
+    {
+      "name": "Linda (moderate user)",
+      "outcome": "budget_exceeded",
+      "steps": 10,
+      "tokens": 15093,
+      "goal_reached": false
+    },
+    {
+      "name": "Carlos (screen reader user)",
+      "outcome": "budget_exceeded",
+      "steps": 7,
+      "tokens": 10374,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 41386,
+  "traits": [
+    {
+      "tech_literacy": "high",
+      "patience": 5,
+      "device": "desktop",
+      "reading_style": "reads_carefully",
+      "accessibility_needs": "none",
+      "language_comfort": "native",
+      "curiosity": "focused",
+      "background": "Mark is a software engineer who shops online multiple times a day. He values efficiency and expects a seamless user experience."
+    },
+    {
+      "tech_literacy": "medium",
+      "patience": 4,
+      "device": "desktop",
+      "reading_style": "skims",
+      "accessibility_needs": "none",
+      "language_comfort": "native",
+      "curiosity": "focused",
+      "background": "Linda is a marketing manager who shops online frequently. She is generally confident but can be impatient with slow websites."
+    },
+    {
+      "tech_literacy": "low",
+      "patience": 3,
+      "device": "mobile",
+      "reading_style": "skims",
+      "accessibility_needs": "screen_reader",
+      "language_comfort": "limited",
+      "curiosity": "focused",
+      "background": "Carlos is a graphic designer who uses a screen reader to navigate websites. He is hesitant due to language barriers but is patient and determined."
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkout/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"+\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"+\").",
+      "personas": [
+        "Linda (moderate user)",
+        "Carlos (screen reader user)",
+        "Mark (tech-savvy)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "vague_error",
+      "element": "error message \"Invalid input.\"",
+      "description": "The page says only \"Invalid input.\": it does not say which field is wrong or why.",
+      "personas": [
+        "Linda (moderate user)",
+        "Mark (tech-savvy)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "misleading_label",
+      "element": "button 'Continue to review'",
+      "description": "Clicked the button, but the next page text did not change as expected.",
+      "personas": [
+        "Mark (tech-savvy)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/",
+      "category": "small_target",
+      "element": "tap targets \"ShopMini\", \"Decrease quantity\", \"Increase quantity\"",
+      "description": "Several controls (\"ShopMini\", \"Decrease quantity\", \"Increase quantity\") are smaller than 32px, too small to tap reliably with a thumb.",
+      "personas": [
+        "Carlos (screen reader user)"
+      ],
+      "severity": 3
+    }
+  ]
+}

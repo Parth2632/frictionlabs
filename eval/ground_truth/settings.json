@@ -1,0 +1,69 @@
+{
+  "site": "settings",
+  "start_path": "/settings/",
+  "goal": "Change the display name to 'Sam Test', save it, and make sure marketing emails are switched off.",
+  "audience": "Non-technical adults, some of whom use a screen reader.",
+  "success": { "text_contains": "Your changes have been saved." },
+  "bugs": [
+    {
+      "id": "settings-01",
+      "page": "/settings/index.html",
+      "element": "on/off switches in the 'Email alerts' group on the Notifications tab",
+      "element_keywords": ["switch", "toggle", "email alerts", "notifications", "security alerts", "weekly summary", "unlabelled", "no name"],
+      "category": "unlabelled_control",
+      "severity": 3,
+      "description": "The switches have no accessible name. The words beside them are not linked to the controls, so a screen reader announces three anonymous switches.",
+      "trigger": "Open the Notifications tab."
+    },
+    {
+      "id": "settings-02",
+      "page": "/settings/index.html",
+      "element": "'Opt out of marketing emails' checkbox and its status line",
+      "element_keywords": ["opt out", "marketing emails", "checkbox", "enabled", "disabled", "status", "contradict"],
+      "category": "misleading_label",
+      "severity": 3,
+      "description": "Ticking 'Opt out of marketing emails' changes the status to 'Marketing emails: enabled'. The status text says the opposite of what the label promises.",
+      "trigger": "Tick the opt-out checkbox on the Notifications tab."
+    },
+    {
+      "id": "settings-03",
+      "page": "/settings/index.html",
+      "element": "'Error 422' message after saving the profile",
+      "element_keywords": ["error 422", "422", "save", "error", "display name", "email", "profile"],
+      "category": "vague_error",
+      "severity": 3,
+      "description": "An over-long display name (over 20 characters) or an invalid email shows only 'Error 422': no field, no reason, no fix.",
+      "trigger": "Save the profile with a display name longer than 20 characters or an invalid email."
+    },
+    {
+      "id": "settings-04",
+      "page": "/settings/index.html",
+      "element": "profile form when switching tabs",
+      "element_keywords": ["unsaved", "tab", "profile", "form", "reset", "lost", "display name", "switch tab"],
+      "category": "data_loss",
+      "severity": 3,
+      "description": "Switching to another tab and back silently resets the profile form. Unsaved edits are lost with no warning.",
+      "trigger": "Type a new display name, open another tab, return to Profile."
+    },
+    {
+      "id": "settings-05",
+      "page": "/settings/index.html",
+      "element": "settings tabs and the browser Back button",
+      "element_keywords": ["tab", "tabs", "back", "history", "url", "hash", "navigation", "go back"],
+      "category": "broken_navigation",
+      "severity": 2,
+      "description": "Each tab click adds a history entry and changes the URL, but going back changes only the URL; the tab content does not follow.",
+      "trigger": "Open the Notifications tab, then use the browser's back action."
+    },
+    {
+      "id": "settings-06",
+      "page": "/settings/index.html",
+      "element": "'Export my data' button and the page it opens",
+      "element_keywords": ["export my data", "export", "preparing", "wait", "dead end", "never finishes"],
+      "category": "dead_end",
+      "severity": 3,
+      "description": "The export page says 'Preparing your export...' and never completes. It has no link, no cancel and no way back except the browser Back button.",
+      "trigger": "Open 'Your data' tab and press 'Export my data'."
+    }
+  ]
+}

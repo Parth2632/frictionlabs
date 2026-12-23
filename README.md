@@ -1,0 +1,142 @@
+# FrictionLabs
+
+**AI personas that use your website the way your users might, and show you where they get stuck.**
+
+Give FrictionLabs a URL, a goal in plain English ("buy the USB-C hub") and a description of your
+audience ("first-time online shoppers, mostly over 40"). It creates personas that fit that audience,
+sends each one through your site in a real browser, and writes a friction report: what went wrong,
+who it affected, and the screenshots that show it. There is no site-specific code.
+
+[![Watch the 4-minute demo](docs/video-poster.png)](docs/demo.mp4)
+
+**[▶ Watch the 4-minute demo](docs/demo.mp4)**
+
+## Screenshots
+
+| Describe your test | Pick or generate personas |
+|---|---|
+| ![Home page](docs/screenshots/home.png) | ![Persona selection](docs/screenshots/personas.png) |
+
+| Watch it run | Read the report |
+|---|---|
+| ![Live run](docs/screenshots/live-run.png) | ![Report summary](docs/screenshots/report.png) |
+
+![Findings with evidence](docs/screenshots/findings.png)
+
+## Quick start
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and a language model, either:
+
+* **Local (free, no limits):** install [Ollama](https://ollama.com) and run `ollama pull qwen2.5:7b-instruct` (4.7 GB), or
+* **Hosted:** a free API key from [console.groq.com](https://console.groq.com) (tight daily limits).
+
+```bash
+git clone https://github.com/Parth2632/frictionlabs.git
+cd frictionlabs
+cp .env.example .env        # Windows: copy .env.example .env
+docker compose up --build
+```
+
+For a local model, set `LLM_PROVIDER=ollama` in `.env`. For Groq, add your `GROQ_API_KEY` there.
+
+Open **http://localhost:5173**, click a demo site, pick personas and press **Run test**.
+
+| URL | What |
+|---|---|
+| http://localhost:5173 | Dashboard |
+| http://localhost:8000/docs | API documentation |
+| http://localhost:8080/checkout/ | Demo sites with planted bugs (`signup`, `checkout`, `settings`, `visual`, `mobile`, `control`) |
+
+### Command line
+
+With the database running (`docker compose up -d db`):
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -e ".[dev]" && playwright install chromium
+python -m app.cli run --url https://example.com --goal "Find the contact page" \
+    --personas generate --audience "small business owners" --fail-on 3
+```
+
+## What it finds
+
+Buttons with no accessible name, vague error messages, hidden required fields, buttons that silently
+do nothing, lost form input, dead ends, a broken Back button, and on phone screens, pages that
+overflow and tap targets that are too small. A vision mode looks for low contrast and covered buttons.
+
+## How well it works
+
+Measured with a 7B model (`qwen2.5:7b-instruct`) on a laptop, against demo sites with known planted bugs:
+
+| Measure | Result |
+|---|---|
+| Planted bugs found (18 bugs, 4 sites) | 44-50% |
+| Findings that match a planted bug | 80-91% |
+| False alarms on a clean site | about 1 per run |
+| Tasks completed on real public sites | 6 of 14 |
+| Phone-only bugs found by a phone persona (1 demo site) | 3 of 3 (desktop persona: 0 of 3) |
+
+Full tables, every model tried and the method are in [eval/results.md](eval/results.md).
+
+**Read these with care.** The samples are small and the model is not deterministic. The demo sites
+were also used during development, so expect weaker results on unfamiliar sites.
+
+## Limitations
+
+* It misses about half of the planted problems. **Treat each finding as a lead to check, not a verdict.**
+* Personas often run out of steps before finishing a task.
+* Simulated visitors do not replace watching real people.
+* Vision mode needs a multimodal model, and its accuracy has not been measured.
+* Anything behind a login or CAPTCHA is out of scope.
+
+## How it works
+
+```mermaid
+flowchart LR
+  U[Dashboard<br/>React + TypeScript] -- REST + live events --> A[FastAPI]
+  A -- add job --> P[(PostgreSQL)]
+  W[Worker] -- claim job --> P
+  W --> G
+  subgraph G[For each persona: LangGraph loop]
+    direction LR
+    pl[plan] --> pe[look] --> de[decide] --> ac[act] --> re[reflect] --> pe
+  end
+  G -- Playwright --> S[(Website under test)]
+  G --> L[Model: Ollama or Groq]
+  W --> AG[Rule detectors] --> P
+```
+
+* **The persona reads the page as text**: headings, visible text, and a numbered list of controls with
+  their accessible names. It chooses from a fixed set of actions and never writes code or selectors.
+* **Friction comes from behaviour**, such as an error appearing or a click doing nothing, because small
+  models rarely admit they are confused. Findings that do rest on the model's judgement are marked "check this".
+* **Personas differ in code, not just wording**: patience sets the step budget, and a screen-reader
+  persona cannot use a control that has no name.
+* **Postgres is also the job queue** (`SELECT ... FOR UPDATE SKIP LOCKED`), so there is no extra service to run.
+
+## Project layout
+
+```
+backend/app/agent/      the persona loop: perception, actions, memory, prompts
+backend/app/analysis/   detectors and the report
+backend/app/api/        REST API and live progress
+backend/app/llm/        Groq and Ollama client
+frontend/               dashboard
+eval/                   demo sites, answer keys, scoring
+```
+
+Tests: `cd backend && pytest` (needs the database running). Deployment files: `render.yaml` and `frontend/vercel.json`.
+
+## GitHub Action (experimental)
+
+`action.yml` is meant to test a pull request's preview site, comment the report and fail the check above
+a chosen severity. It has not yet been run on a real pull request. See [examples/demo-site](examples/demo-site).
+
+## Safety
+
+* Honours `robots.txt`, waits between actions, and caps steps, tokens and time.
+* Uses made-up data only and never submits payments.
+* Never bypasses a login or CAPTCHA: the run stops and reports it.
+* On a public deployment set `ALLOW_PRIVATE_TARGETS=false` to block requests to private addresses.
+* **Only test sites you own or have permission to test.**

@@ -1,0 +1,20 @@
+You help design a usability test. Given a description of a website's target audience, invent
+{count} DIFFERENT realistic people from that audience. Make them differ from each other: some
+confident, some hesitant; some fast, some patient. At least one should have a real barrier
+(low tech skill, limited English, or a screen reader) if the audience plausibly includes such people.
+
+For each person give:
+- name: a first name plus a short tag, e.g. "Anita (first-time shopper)"
+- tech_literacy: "low", "medium" or "high"
+- patience: an integer 1 (gives up fast) to 5 (very persistent)
+- reading_style: "skims" or "reads_carefully"
+- accessibility_needs: "none" or "screen_reader"
+- language_comfort: "native", "comfortable" or "limited" (comfort with the site's language)
+- device: "desktop" or "mobile" (use "mobile" for people from the audience who mostly use phones;
+  make about a third of the people mobile if the audience plausibly uses phones)
+- background: two sentences about who they are and how they feel about using websites
+
+Reply with JSON only, in exactly this shape:
+{{"personas": [{{"name": "...", "traits": {{"tech_literacy": "low", "patience": 3,
+"reading_style": "skims", "accessibility_needs": "none", "language_comfort": "native",
+"device": "desktop", "background": "..."}}}}]}}

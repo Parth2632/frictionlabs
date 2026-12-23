@@ -1,0 +1,69 @@
+{
+  "suite": "planted",
+  "site": "control",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 98,
+  "seconds": 275,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 15047,
+      "goal_reached": true
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 25396,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 40443,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/control/",
+      "category": "data_loss",
+      "element": "textbox \"First name (optional)\"",
+      "description": "Text typed into \"Email address\" was lost after using textbox \"First name (optional)\"; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/control/",
+      "category": "data_loss",
+      "element": "textbox \"Email address\"",
+      "description": "Text typed into \"First name (optional)\" was lost after using textbox \"Email address\"; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    }
+  ]
+}

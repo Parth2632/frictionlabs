@@ -1,0 +1,90 @@
+import { useEffect, useState } from 'react'
+import { API, api, type LiveStep, type PersonaProgress, type Report } from '../api'
+import ReportView from '../components/Report'
+import { Card, ErrorNote, OutcomeBadge } from '../components/ui'
+
+export default function RunPage({ id }: { id: number }) {
+  const [status, setStatus] = useState('queued')
+  const [goal, setGoal] = useState('')
+  const [personas, setPersonas] = useState<PersonaProgress[]>([])
+  const [steps, setSteps] = useState<LiveStep[]>([])
+  const [report, setReport] = useState<Report | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [missing, setMissing] = useState(false)
+
+  useEffect(() => {
+    api.run(id).then((r) => { setGoal(r.goal); setStatus(r.status); setPersonas(r.personas) })
+      .catch((e: Error) => { setError(e.message); setMissing(true) })
+    // Server-sent events: the API pushes each step the moment the worker commits it.
+    const es = new EventSource(`${API}/test-runs/${id}/stream`)
+    es.addEventListener('step', (e) => setSteps((prev) => [...prev, JSON.parse((e as MessageEvent).data)]))
+    es.addEventListener('progress', (e) => {
+      const d = JSON.parse((e as MessageEvent).data)
+      setStatus(d.status); setPersonas(d.personas)
+    })
+    es.addEventListener('end', async (e) => {
+      es.close()
+      setStatus(JSON.parse((e as MessageEvent).data).status)
+      try { setReport(await api.report(id)) } catch (err) { setError((err as Error).message) }
+    })
+    es.onerror = () => { if (es.readyState === EventSource.CLOSED) es.close() }
+    return () => es.close()
+  }, [id])
+
+  // A run that could not be loaded must not sit there looking "queued" forever.
+  if (missing) {
+    return (
+      <div className="space-y-3">
+        <a href="#/" className="text-sm text-indigo-600 hover:underline">← New test</a>
+        <ErrorNote message={error} />
+      </div>
+    )
+  }
+
+  const live = status === 'queued' || status === 'running'
+  return (
+    <div className="space-y-6">
+      <div>
+        <a href="#/" className="text-sm text-indigo-600 hover:underline">← New test</a>
+        <h1 className="mt-1 text-2xl font-bold">Run #{id}</h1>
+        <p className="text-slate-600">{goal}</p>
+      </div>
+      <ErrorNote message={error} />
+      {status === 'failed' && <ErrorNote message="This run failed (the model may have been unavailable). Partial steps are shown below." />}
+
+      <Card>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${live ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'}`}>
+            {live && <span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-sky-500" />}{status}
+          </span>
+          {personas.map((p) => (
+            <span key={p.persona_run_id} className="flex items-center gap-2 text-sm">
+              {p.name} <span className="text-slate-400">
+                {live && !p.outcome && p.step_limit ? `step ${p.steps} of up to ${p.step_limit}` : `${p.steps} steps`}
+              </span> <OutcomeBadge outcome={p.outcome} />
+            </span>
+          ))}
+        </div>
+      </Card>
+
+      {report ? <ReportView report={report} /> : (
+        <div>
+          <h2 className="mb-3 text-lg font-semibold">Live steps</h2>
+          {steps.length === 0 && <p className="text-sm text-slate-500">{live ? 'Waiting for the worker to pick this up…' : 'No steps recorded.'}</p>}
+          <ol className="space-y-2">
+            {[...steps].reverse().map((s) => (
+              <li key={s.id} className="flex gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+                {s.screenshot_url && <img src={API + s.screenshot_url} alt="" className="h-16 w-28 rounded border object-cover object-top" />}
+                <div className="min-w-0">
+                  <p><b>{s.persona}</b> · step {s.step} · {s.action.type} {s.confusion > 0 && <span className="text-amber-600">(confused: {s.confusion}/3)</span>}</p>
+                  <p className="text-slate-600">{s.intent}</p>
+                  <p className={s.outcome?.startsWith('ok') ? 'text-slate-400' : 'text-red-600'}>{s.outcome}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  )
+}

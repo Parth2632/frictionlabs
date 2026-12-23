@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Maple Bakery: contact us</title></head>
+<body>
+  <main>
+    <h1>Contact Maple Bakery</h1>
+    <p>Questions about custom cakes? Send us a message and we will reply within a day.</p>
+    <form id="f" onsubmit="event.preventDefault(); document.getElementById('msg').textContent = document.getElementById('email').value.includes('@') ? 'Thanks, we will be in touch!' : 'Invalid input.';">
+      <div><label for="name">Your name</label><input id="name"></div>
+      <div><label for="email">Email</label><input id="email"></div>
+      <div><label for="body">Message</label><textarea id="body"></textarea></div>
+      <!-- Planted problems: an unlabelled icon button and a vague error message. -->
+      <button type="button" style="font-size:18px">&#128206;</button>
+      <button type="submit">Send</button>
+      <p id="msg" role="alert"></p>
+    </form>
+  </main>
+</body>
+</html>

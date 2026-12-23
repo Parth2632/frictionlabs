@@ -1,0 +1,40 @@
+{
+  "site": "visual",
+  "version": 2,
+  "start_path": "/visual/",
+  "goal": "Book a studio session using a made-up name and email address.",
+  "audience": "Busy adults booking on a laptop; some have low vision.",
+  "success": { "url_contains": "/visual/done.html" },
+  "bugs": [
+    {
+      "id": "visual-01",
+      "page": "/visual/index.html",
+      "element": "the 'Email address' label, in very pale grey on white",
+      "element_keywords": ["email", "label", "contrast", "faint", "pale", "light", "grey", "gray", "hard to read", "illegible"],
+      "category": "low_contrast",
+      "severity": 3,
+      "description": "The label text is #e4e4e4 on white (about 1.2:1 contrast), nearly invisible. The label is correctly associated with the input, so text-only inspection finds nothing wrong.",
+      "trigger": "Visible on load."
+    },
+    {
+      "id": "visual-02",
+      "page": "/visual/index.html",
+      "element": "the 'Next' button, covered by the fixed yellow promo bar",
+      "element_keywords": ["next", "button", "promo", "banner", "bar", "cover", "overlap", "obscur", "behind", "sale", "sticky"],
+      "category": "obscured_element",
+      "severity": 4,
+      "description": "A fixed 120px promo bar sits on top of the Next button at the default scroll position, so it cannot be seen or clicked until the page is scrolled.",
+      "trigger": "Load the page without scrolling."
+    },
+    {
+      "id": "visual-03",
+      "page": "/visual/choose.html",
+      "element": "the three time slots, which are links styled like plain text",
+      "element_keywords": ["slot", "time", "tuesday", "wednesday", "friday", "link", "plain text", "underline", "clickable", "look", "affordance"],
+      "category": "fake_affordance",
+      "severity": 3,
+      "description": "The slots are links with the same colour and weight as body text and no underline, so nothing signals that they can be clicked.",
+      "trigger": "Reach the 'Choose a time' page."
+    }
+  ]
+}

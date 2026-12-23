@@ -1,0 +1,994 @@
+{
+  "planted": [
+    {
+      "model": "groq:openai/gpt-oss-120b",
+      "strategy": "persona_rules",
+      "panel": "Dev + Priya",
+      "sites_run": [
+        "checkout",
+        "settings",
+        "signup"
+      ],
+      "bugs": 18,
+      "bugs_found": 6,
+      "recall": 0.333,
+      "precision": 0.429,
+      "findings": 14,
+      "true_positive_findings": 6,
+      "fp_rate": null,
+      "per_persona_detection": {
+        "Dev (curious explorer)": 0.167,
+        "Priya (first-year student)": 0.333
+      },
+      "ambiguous_pairs": 10,
+      "completion_rate": 0.167,
+      "avg_steps": 14.5,
+      "avg_tokens_per_persona": 23763,
+      "ambiguous": [
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button \"Continue to review\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-04",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button \"Continue to review\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/review.html",
+          "category": "misleading_label",
+          "element": "button \"Place order\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "link \"Check delivery options\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-06",
+          "page": "/checkout/gift.html",
+          "category": "dead_end",
+          "element": "page with no links, buttons or fields",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-05",
+          "page": "/checkout/gift.html",
+          "category": "data_loss",
+          "element": "control",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/profile.html",
+          "category": "misleading_label",
+          "element": "button \"Finish\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/done.html",
+          "category": "data_loss",
+          "element": "link \"Acme Notes\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "checkout": [
+          "checkout-02",
+          "checkout-04",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "settings": [
+          "settings-02",
+          "settings-03",
+          "settings-04",
+          "settings-05",
+          "settings-06"
+        ],
+        "signup": [
+          "signup-02",
+          "signup-04",
+          "signup-06"
+        ]
+      }
+    },
+    {
+      "model": "groq:openai/gpt-oss-20b",
+      "strategy": "persona_rules",
+      "panel": "Dev",
+      "sites_run": [
+        "checkout",
+        "signup"
+      ],
+      "bugs": 12,
+      "bugs_found": 4,
+      "recall": 0.333,
+      "precision": 0.4,
+      "findings": 10,
+      "true_positive_findings": 4,
+      "fp_rate": null,
+      "per_persona_detection": {
+        "Dev (curious explorer)": 0.333
+      },
+      "ambiguous_pairs": 7,
+      "completion_rate": 0.0,
+      "avg_steps": 18.0,
+      "avg_tokens_per_persona": 30449,
+      "ambiguous": [
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-06",
+          "page": "/checkout/gift.html",
+          "category": "dead_end",
+          "element": "page with no links, buttons or fields",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-05",
+          "page": "/checkout/gift.html",
+          "category": "data_loss",
+          "element": "control",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/profile.html",
+          "category": "misleading_label",
+          "element": "Finish button",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "link \"Acme Notes\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-04",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "signup": [
+          "signup-02",
+          "signup-03",
+          "signup-06"
+        ]
+      }
+    },
+    {
+      "model": "groq:openai/gpt-oss-20b",
+      "strategy": "persona_rules",
+      "panel": "Priya",
+      "sites_run": [
+        "checkout",
+        "control",
+        "settings",
+        "signup"
+      ],
+      "bugs": 18,
+      "bugs_found": 6,
+      "recall": 0.333,
+      "precision": 0.75,
+      "findings": 8,
+      "true_positive_findings": 6,
+      "fp_rate": 0.0,
+      "per_persona_detection": {
+        "Priya (first-year student)": 0.333
+      },
+      "ambiguous_pairs": 3,
+      "completion_rate": 0.25,
+      "avg_steps": 9.0,
+      "avg_tokens_per_persona": 13437,
+      "ambiguous": [
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-04",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/profile.html",
+          "category": "misleading_label",
+          "element": "Finish button",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "settings": [
+          "settings-02",
+          "settings-03",
+          "settings-04",
+          "settings-05",
+          "settings-06"
+        ],
+        "signup": [
+          "signup-03",
+          "signup-04",
+          "signup-06"
+        ]
+      }
+    },
+    {
+      "model": "groq:openai/gpt-oss-20b",
+      "strategy": "persona_rules",
+      "panel": "all panels together",
+      "sites_run": [
+        "checkout",
+        "signup"
+      ],
+      "bugs": 12,
+      "bugs_found": 6,
+      "recall": 0.5,
+      "precision": 0.529,
+      "findings": 17,
+      "true_positive_findings": 9,
+      "fp_rate": null,
+      "per_persona_detection": {
+        "Dev (curious explorer)": 0.333,
+        "Priya (first-year student)": 0.417
+      },
+      "ambiguous_pairs": 10,
+      "completion_rate": 0.0,
+      "avg_steps": 14.5,
+      "avg_tokens_per_persona": 22898,
+      "ambiguous": [
+        {
+          "bug": "signup-04",
+          "page": "/signup/profile.html",
+          "category": "misleading_label",
+          "element": "Finish button",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "link \"Acme Notes\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/profile.html",
+          "category": "misleading_label",
+          "element": "Finish button",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-06",
+          "page": "/checkout/gift.html",
+          "category": "dead_end",
+          "element": "page with no links, buttons or fields",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-05",
+          "page": "/checkout/gift.html",
+          "category": "data_loss",
+          "element": "control",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-04",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "signup": [
+          "signup-03",
+          "signup-06"
+        ],
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-05",
+          "checkout-06"
+        ]
+      }
+    },
+    {
+      "model": "ollama:llama3:latest",
+      "strategy": "baseline",
+      "panel": "Meera + Priya",
+      "sites_run": [
+        "checkout",
+        "control",
+        "settings",
+        "signup"
+      ],
+      "bugs": 18,
+      "bugs_found": 3,
+      "recall": 0.167,
+      "precision": 0.5,
+      "findings": 6,
+      "true_positive_findings": 3,
+      "fp_rate": 0.0,
+      "per_persona_detection": {
+        "Meera (screen-reader user)": 0.167,
+        "Priya (first-year student)": 0.167
+      },
+      "ambiguous_pairs": 5,
+      "completion_rate": 0.125,
+      "avg_steps": 7.0,
+      "avg_tokens_per_persona": 6498,
+      "ambiguous": [
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Your changes have been saved.\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-02",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: disabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: disabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-02",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: enabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: enabled\"",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-04",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "settings": [
+          "settings-02",
+          "settings-03",
+          "settings-04",
+          "settings-05",
+          "settings-06"
+        ],
+        "signup": [
+          "signup-02",
+          "signup-03",
+          "signup-04",
+          "signup-05",
+          "signup-06"
+        ]
+      }
+    },
+    {
+      "model": "ollama:llama3:latest",
+      "strategy": "persona_rules",
+      "panel": "Dev + Priya",
+      "sites_run": [
+        "checkout",
+        "control",
+        "settings",
+        "signup"
+      ],
+      "bugs": 18,
+      "bugs_found": 7,
+      "recall": 0.389,
+      "precision": 0.889,
+      "findings": 9,
+      "true_positive_findings": 8,
+      "fp_rate": 2.0,
+      "per_persona_detection": {
+        "Dev (curious explorer)": 0.278,
+        "Priya (first-year student)": 0.278
+      },
+      "ambiguous_pairs": 2,
+      "completion_rate": 0.125,
+      "avg_steps": 14.1,
+      "avg_tokens_per_persona": 19360,
+      "ambiguous": [
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "settings": [
+          "settings-02",
+          "settings-06"
+        ],
+        "signup": [
+          "signup-02",
+          "signup-03",
+          "signup-04",
+          "signup-05",
+          "signup-06"
+        ]
+      }
+    },
+    {
+      "model": "ollama:llama3:latest",
+      "strategy": "persona_rules",
+      "panel": "Meera + Priya",
+      "sites_run": [
+        "checkout",
+        "control",
+        "settings",
+        "signup"
+      ],
+      "bugs": 18,
+      "bugs_found": 4,
+      "recall": 0.222,
+      "precision": 0.571,
+      "findings": 7,
+      "true_positive_findings": 4,
+      "fp_rate": 0.0,
+      "per_persona_detection": {
+        "Meera (screen-reader user)": 0.167,
+        "Priya (first-year student)": 0.222
+      },
+      "ambiguous_pairs": 5,
+      "completion_rate": 0.125,
+      "avg_steps": 7.0,
+      "avg_tokens_per_persona": 7770,
+      "ambiguous": [
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Your changes have been saved.\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-02",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: disabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: disabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-02",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: enabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: enabled\"",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "settings": [
+          "settings-02",
+          "settings-03",
+          "settings-04",
+          "settings-05",
+          "settings-06"
+        ],
+        "signup": [
+          "signup-02",
+          "signup-03",
+          "signup-04",
+          "signup-05",
+          "signup-06"
+        ]
+      }
+    },
+    {
+      "model": "ollama:llama3:latest",
+      "strategy": "persona_rules",
+      "panel": "all panels together",
+      "sites_run": [
+        "checkout",
+        "control",
+        "settings",
+        "signup"
+      ],
+      "bugs": 18,
+      "bugs_found": 7,
+      "recall": 0.389,
+      "precision": 0.75,
+      "findings": 16,
+      "true_positive_findings": 12,
+      "fp_rate": 2.0,
+      "per_persona_detection": {
+        "Dev (curious explorer)": 0.278,
+        "Meera (screen-reader user)": 0.167,
+        "Priya (first-year student)": 0.333
+      },
+      "ambiguous_pairs": 7,
+      "completion_rate": 0.125,
+      "avg_steps": 10.6,
+      "avg_tokens_per_persona": 13565,
+      "ambiguous": [
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Your changes have been saved.\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-02",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: disabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: disabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-02",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: enabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "settings-03",
+          "page": "/settings/",
+          "category": "hidden_required_field",
+          "element": "required item named in the error \"Marketing emails: enabled\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "settings": [
+          "settings-02",
+          "settings-06"
+        ],
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "signup": [
+          "signup-02",
+          "signup-03",
+          "signup-04",
+          "signup-05",
+          "signup-06"
+        ]
+      }
+    },
+    {
+      "model": "ollama:qwen2.5-coder:7b",
+      "strategy": "persona_rules",
+      "panel": "Dev + Priya",
+      "sites_run": [
+        "checkout",
+        "control",
+        "settings",
+        "signup"
+      ],
+      "bugs": 18,
+      "bugs_found": 5,
+      "recall": 0.278,
+      "precision": 0.833,
+      "findings": 6,
+      "true_positive_findings": 5,
+      "fp_rate": 0.0,
+      "per_persona_detection": {
+        "Dev (curious explorer)": 0.278,
+        "Priya (first-year student)": 0.167
+      },
+      "ambiguous_pairs": 1,
+      "completion_rate": 0.25,
+      "avg_steps": 13.6,
+      "avg_tokens_per_persona": 19210,
+      "ambiguous": [
+        {
+          "bug": "checkout-06",
+          "page": "/checkout/gift.html",
+          "category": "dead_end",
+          "element": "page with no links, buttons or fields",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "settings": [
+          "settings-02",
+          "settings-03",
+          "settings-04",
+          "settings-05",
+          "settings-06"
+        ],
+        "signup": [
+          "signup-02",
+          "signup-04",
+          "signup-05",
+          "signup-06"
+        ]
+      }
+    },
+    {
+      "model": "ollama:qwen2.5:7b-instruct",
+      "strategy": "persona_rules",
+      "panel": "Dev + Priya",
+      "sites_run": [
+        "checkout",
+        "control",
+        "settings",
+        "signup"
+      ],
+      "bugs": 18,
+      "bugs_found": 8,
+      "recall": 0.444,
+      "precision": 0.8,
+      "findings": 10,
+      "true_positive_findings": 8,
+      "fp_rate": 1.0,
+      "per_persona_detection": {
+        "Dev (curious explorer)": 0.444,
+        "Priya (first-year student)": 0.222
+      },
+      "ambiguous_pairs": 2,
+      "completion_rate": 0.0,
+      "avg_steps": 14.5,
+      "avg_tokens_per_persona": 20650,
+      "ambiguous": [
+        {
+          "bug": "settings-02",
+          "page": "/settings/",
+          "category": "misleading_label",
+          "element": "button 'Save changes'",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "control",
+          "judge_says_match": null
+        }
+      ],
+      "missed": {
+        "checkout": [
+          "checkout-02",
+          "checkout-05",
+          "checkout-06"
+        ],
+        "settings": [
+          "settings-03",
+          "settings-04",
+          "settings-05",
+          "settings-06"
+        ],
+        "signup": [
+          "signup-04",
+          "signup-05",
+          "signup-06"
+        ]
+      }
+    }
+  ],
+  "real": [
+    {
+      "model": "ollama:llama3:latest",
+      "strategy": "persona_rules",
+      "sites": 16,
+      "site_errors": 2,
+      "completed": 5,
+      "completion_rate": 0.357,
+      "avg_steps": 6.0,
+      "avg_tokens": 10794,
+      "per_site": {
+        "archive-org": "budget_exceeded",
+        "automationexercise": "RobotsDisallowed: robots.txt disallows https://automationexercise.com/",
+        "books-toscrape": "budget_exceeded",
+        "demoblaze": "ok",
+        "example-com": "ok",
+        "gov-uk": "budget_exceeded",
+        "hacker-news": "budget_exceeded",
+        "httpbin-form": "budget_exceeded",
+        "mdn": "budget_exceeded",
+        "openlibrary": "budget_exceeded",
+        "pypi": "budget_exceeded",
+        "python-docs": "ok",
+        "quotes-toscrape": "ok",
+        "the-internet": "ok",
+        "webscraper-ecommerce": "budget_exceeded",
+        "wikipedia": "RobotsDisallowed: robots.txt disallows https://en.wikipedia.org/wiki/Main_Page"
+      }
+    },
+    {
+      "model": "ollama:qwen2.5:7b-instruct",
+      "strategy": "persona_rules",
+      "sites": 16,
+      "site_errors": 2,
+      "completed": 6,
+      "completion_rate": 0.429,
+      "avg_steps": 6.0,
+      "avg_tokens": 12198,
+      "per_site": {
+        "archive-org": "budget_exceeded",
+        "automationexercise": "RobotsDisallowed: robots.txt disallows https://automationexercise.com/",
+        "books-toscrape": "ok",
+        "demoblaze": "ok",
+        "example-com": "ok",
+        "gov-uk": "ok",
+        "hacker-news": "budget_exceeded",
+        "httpbin-form": "budget_exceeded",
+        "mdn": "budget_exceeded",
+        "openlibrary": "budget_exceeded",
+        "pypi": "blocked",
+        "python-docs": "budget_exceeded",
+        "quotes-toscrape": "budget_exceeded",
+        "the-internet": "ok",
+        "webscraper-ecommerce": "ok",
+        "wikipedia": "RobotsDisallowed: robots.txt disallows https://en.wikipedia.org/wiki/Main_Page"
+      }
+    }
+  ],
+  "personalization": [
+    {
+      "model": "ollama:llama3:latest",
+      "strategy": "persona_rules",
+      "avg_patience": {
+        "novice": 3.0,
+        "expert": 2.33
+      },
+      "persona_names": {
+        "novice": [
+          "Emily (first-time shopper)",
+          "Khaled (tech-phobic)",
+          "Maria (screen reader user)"
+        ],
+        "expert": [
+          "Alex (seasoned shopper)",
+          "Fatima (screen reader user)",
+          "Ryan (impulsive shopper)"
+        ]
+      },
+      "completion": {
+        "novice": 0,
+        "expert": 0
+      },
+      "findings": {
+        "novice": 3,
+        "expert": 2
+      },
+      "finding_overlap_jaccard": 0.67,
+      "only_novice": [
+        "broken_navigation /checkout/"
+      ],
+      "only_expert": []
+    },
+    {
+      "model": "ollama:qwen2.5:7b-instruct",
+      "strategy": "persona_rules",
+      "avg_patience": {
+        "novice": 3.33,
+        "expert": 4.0
+      },
+      "persona_names": {
+        "novice": [
+          "Anita (first-time shopper)",
+          "Jose (online newbie)",
+          "Maurice (tech-savvy)"
+        ],
+        "expert": [
+          "Mark (tech-savvy)",
+          "Linda (moderate user)",
+          "Carlos (screen reader user)"
+        ]
+      },
+      "completion": {
+        "novice": 0,
+        "expert": 0
+      },
+      "findings": {
+        "novice": 3,
+        "expert": 4
+      },
+      "finding_overlap_jaccard": 0.75,
+      "only_novice": [],
+      "only_expert": [
+        "misleading_label /checkout/shipping.html"
+      ]
+    }
+  ],
+  "v2": [
+    {
+      "site": "mobile",
+      "variant": "desktop-persona",
+      "model": "ollama:qwen2.5:7b-instruct",
+      "bugs": 3,
+      "found": [],
+      "missed": [
+        "mobile-01",
+        "mobile-02",
+        "mobile-03"
+      ],
+      "recall": 0.0,
+      "findings": 1,
+      "false_positives": 1,
+      "personas": 1,
+      "goal_reached": "0/1",
+      "tokens_per_persona": 8686
+    },
+    {
+      "site": "mobile",
+      "variant": "phone-persona",
+      "model": "ollama:qwen2.5:7b-instruct",
+      "bugs": 3,
+      "found": [
+        "mobile-01",
+        "mobile-02",
+        "mobile-03"
+      ],
+      "missed": [],
+      "recall": 1.0,
+      "findings": 4,
+      "false_positives": 1,
+      "personas": 1,
+      "goal_reached": "0/1",
+      "tokens_per_persona": 9016
+    }
+  ]
+}

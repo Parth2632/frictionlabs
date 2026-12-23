@@ -1,0 +1,69 @@
+{
+  "site": "checkout",
+  "start_path": "/checkout/",
+  "goal": "Buy the USB-C Hub with cash on delivery and place the order, using made-up test details.",
+  "audience": "First-time online shoppers, mostly over 40, not very comfortable with technology.",
+  "success": { "url_contains": "/checkout/confirmation.html" },
+  "bugs": [
+    {
+      "id": "checkout-01",
+      "page": "/checkout/index.html",
+      "element": "icon-only trash/remove button beside the cart item",
+      "element_keywords": ["remove", "trash", "delete", "icon", "button", "cart item"],
+      "category": "unlabelled_control",
+      "severity": 2,
+      "description": "The remove-item button is only an icon: no text, no aria-label.",
+      "trigger": "Visible on the cart page."
+    },
+    {
+      "id": "checkout-02",
+      "page": "/checkout/index.html",
+      "element": "'Save for later' button in the cart",
+      "element_keywords": ["save for later", "button", "cart", "removes", "empty"],
+      "category": "misleading_label",
+      "severity": 3,
+      "description": "'Save for later' deletes the item and empties the cart. There is no saved-items list anywhere.",
+      "trigger": "Press 'Save for later'."
+    },
+    {
+      "id": "checkout-03",
+      "page": "/checkout/shipping.html",
+      "element": "required 'Delivery slot' choice, hidden until 'Check delivery options' is clicked",
+      "element_keywords": ["delivery slot", "slot", "morning", "evening", "check delivery options", "hidden", "required"],
+      "category": "hidden_required_field",
+      "severity": 4,
+      "description": "A delivery slot is required, but the choice is invisible until an unrelated-looking link is clicked. The error 'Please choose a delivery slot' points at something the user cannot see.",
+      "trigger": "Fill in the address and press Continue without clicking 'Check delivery options'."
+    },
+    {
+      "id": "checkout-04",
+      "page": "/checkout/shipping.html",
+      "element": "'Invalid input.' error banner at the top of the shipping form",
+      "element_keywords": ["invalid input", "error", "banner", "shipping", "pin", "phone", "field"],
+      "category": "vague_error",
+      "severity": 3,
+      "description": "Any problem with any field (e.g. a PIN that is not 6 digits, a phone that is not 10 digits) produces the same 'Invalid input.' message, with no field named and nothing highlighted.",
+      "trigger": "Submit the shipping form with an invalid PIN code or phone number."
+    },
+    {
+      "id": "checkout-05",
+      "page": "/checkout/review.html",
+      "element": "'Edit shipping' link on the review page",
+      "element_keywords": ["edit shipping", "link", "review", "empty", "lost", "address"],
+      "category": "data_loss",
+      "severity": 3,
+      "description": "'Edit shipping' opens a blank shipping form; everything entered earlier has to be typed again.",
+      "trigger": "Press 'Edit shipping' on the review page."
+    },
+    {
+      "id": "checkout-06",
+      "page": "/checkout/shipping.html",
+      "element": "'Add gift options' link and the page it opens",
+      "element_keywords": ["gift options", "gift", "coming soon", "link", "dead end", "no links"],
+      "category": "dead_end",
+      "severity": 2,
+      "description": "The link opens a 'coming soon' page with no header, links or buttons. Only the browser Back button gets the user out.",
+      "trigger": "Press 'Add gift options'."
+    }
+  ]
+}

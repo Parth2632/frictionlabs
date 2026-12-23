@@ -1,0 +1,72 @@
+{
+  "suite": "v2",
+  "site": "mobile-phone-persona",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 129,
+  "seconds": 54,
+  "personas": [
+    {
+      "name": "Anika (phone-only commuter)",
+      "outcome": "budget_exceeded",
+      "steps": 7,
+      "tokens": 9016,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 9016,
+  "traits": [
+    {
+      "device": "mobile",
+      "patience": 3,
+      "background": "A 24-year-old who does everything on her phone, usually one-handed on the bus. She will not zoom or scroll sideways to find something.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/mobile/delivery.html",
+      "category": "misleading_label",
+      "element": "link 'change'",
+      "description": "The link 'change' was clicked, but the page navigated back to the 'Order a coffee' page instead of showing the delivery address to change.",
+      "personas": [
+        "Anika (phone-only commuter)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/mobile/delivery.html",
+      "category": "layout_overflow",
+      "element": "page wider than the phone screen",
+      "description": "Content is wider than the screen, so the page needs sideways scrolling and controls can be cut off.",
+      "personas": [
+        "Anika (phone-only commuter)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/mobile/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"Bean There\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Bean There\").",
+      "personas": [
+        "Anika (phone-only commuter)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/mobile/delivery.html",
+      "category": "small_target",
+      "element": "tap targets \"change\", \"remove\", \"edit\"",
+      "description": "Several controls (\"change\", \"remove\", \"edit\") are smaller than 32px, too small to tap reliably with a thumb.",
+      "personas": [
+        "Anika (phone-only commuter)"
+      ],
+      "severity": 3
+    }
+  ]
+}

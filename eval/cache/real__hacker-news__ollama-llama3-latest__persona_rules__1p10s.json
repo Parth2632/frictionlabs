@@ -1,0 +1,52 @@
+{
+  "suite": "real",
+  "site": "hacker-news",
+  "model": "ollama:llama3:latest",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 51,
+  "seconds": 139,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 14882,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 14882,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/",
+      "category": "unlabelled_control",
+      "element": "13 links with no accessible name (near: \"1.\"; \"10.\"; \"11.\"; \"12.\")",
+      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"unknown position\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/news",
+      "category": "unlabelled_control",
+      "element": "13 links with no accessible name (near: \"1.\"; \"10.\"; \"11.\"; \"12.\")",
+      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"unknown position\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    }
+  ]
+}

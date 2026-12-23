@@ -1,0 +1,10 @@
+{
+  "suite": "real",
+  "site": "wikipedia",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "error": "RobotsDisallowed: robots.txt disallows https://en.wikipedia.org/wiki/Main_Page",
+  "personas": [],
+  "issues": [],
+  "tokens": 0
+}
