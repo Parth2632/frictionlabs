@@ -246,7 +246,7 @@ def build_graph(deps: AgentDeps):
             image = await _screenshot_data_url(deps.page, state.get("screenshot_path"))
             user_content = [{"type": "text", "text": user},
                             {"type": "image_url", "image_url": {"url": image}}]
-            extra = {"model": deps.settings.vision_model}
+            extra = {"model": deps.settings.active_vision_model}
         messages = [
             {"role": "system", "content": prompts.load(
                 "decide_v1", persona_block=persona, vision_block=vision_block)},

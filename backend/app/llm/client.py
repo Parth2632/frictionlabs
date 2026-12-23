@@ -168,13 +168,18 @@ class GroqProvider:
         )
 
 
-def _text_only(messages):
-    """Ollama's local text models cannot take images: keep the words, drop the pictures."""
+def _ollama_messages(messages, keep_images: bool):
+    """Ollama wants plain-text content, with pictures as bare base64 in a separate `images` list.
+    Text-only models cannot take pictures, so for them the pictures are dropped."""
     out = []
     for m in messages:
         if isinstance(m["content"], list):
             text = "\n".join(part["text"] for part in m["content"] if part.get("type") == "text")
+            images = [part["image_url"]["url"].split(",", 1)[-1]  # strip "data:image/png;base64,"
+                      for part in m["content"] if part.get("type") == "image_url"]
             m = {**m, "content": text}
+            if keep_images and images:
+                m["images"] = images
         out.append(m)
     return out
 
@@ -187,16 +192,21 @@ class OllamaProvider:
         self._base_url = settings.ollama_base_url.rstrip("/")
         self._timeout = settings.ollama_timeout_seconds  # local models are slow on CPU
         self.default_model = settings.ollama_model
+        self._vision_model = settings.ollama_vision_model
 
     async def chat(self, messages, *, model, temperature, max_tokens, json_mode) -> LLMResponse:
         body: dict = {
             "model": model,
-            "messages": _text_only(messages),
+            "messages": _ollama_messages(messages, keep_images=model == self._vision_model),
             "stream": False,  # one JSON reply instead of a token stream
             "options": {"temperature": temperature, "num_predict": max_tokens},
         }
         if json_mode:
             body["format"] = "json"
+        if any("images" in m for m in body["messages"]):
+            # A screenshot costs a few thousand tokens. In Ollama's small default window the
+            # prompt would be silently cut off.
+            body["options"]["num_ctx"] = 8192
 
         start = time.perf_counter()
         data = await _post_json(

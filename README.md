@@ -40,6 +40,8 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and a language model, either:
 
 * **Local (free, no limits):** install [Ollama](https://ollama.com) and run `ollama pull qwen2.5:7b-instruct` (4.7 GB), or
+
+  For vision mode, also run `ollama pull qwen2.5vl:3b` (about 3 GB).
 * **Hosted:** a free API key from [console.groq.com](https://console.groq.com) (tight daily limits).
 
 ```bash
@@ -75,7 +77,7 @@ python -m app.cli run --url https://example.com --goal "Find the contact page" \
 
 Buttons with no accessible name, vague error messages, hidden required fields, buttons that silently
 do nothing, lost form input, dead ends, a broken Back button, and on phone screens, pages that
-overflow and tap targets that are too small. A vision mode looks for low contrast and covered buttons.
+overflow and tap targets that are too small. An experimental vision mode also sends screenshots to the model (see [Limitations](#limitations)).
 
 ## How well it works
 
@@ -99,7 +101,9 @@ were also used during development, so expect weaker results on unfamiliar sites.
 * It misses about half of the planted problems. **Treat each finding as a lead to check, not a verdict.**
 * Personas often run out of steps before finishing a task.
 * Simulated visitors do not replace watching real people.
-* Vision mode needs a multimodal model, and its accuracy has not been measured.
+* Vision mode has not yet shown a benefit. With the local `qwen2.5vl:3b` on the visual demo site (one run,
+  3 planted bugs), it found 1 bug with screenshots and the same 1 without, using over twice the tokens.
+  Larger vision models have not been measured.
 * Anything behind a login or CAPTCHA is out of scope.
 
 ## How it works

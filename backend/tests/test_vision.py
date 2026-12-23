@@ -8,19 +8,22 @@ from app.agent.runner import (
     run_persona,
 )
 from app.analysis.aggregator import aggregate
-from app.llm.client import _text_only
+from app.llm.client import _ollama_messages
 from app.models import FrictionPoint
 from app.personas.presets import PRESETS
 from app.schemas.actions import Click, Decision, VisualIssue
 from tests.fakes import FakeLLM, _find, give_up
 
 
-def test_ollama_gets_the_words_but_not_the_pictures():
+def test_ollama_message_format_keeps_pictures_only_for_the_vision_model():
     msgs = [{"role": "system", "content": "sys"},
             {"role": "user", "content": [{"type": "text", "text": "look"},
-                                         {"type": "image_url", "image_url": {"url": "data:x"}}]}]
-    assert _text_only(msgs) == [{"role": "system", "content": "sys"},
-                                {"role": "user", "content": "look"}]
+                                         {"type": "image_url",
+                                          "image_url": {"url": "data:image/png;base64,QUJD"}}]}]
+    system = {"role": "system", "content": "sys"}
+    assert _ollama_messages(msgs, keep_images=False) == [system, {"role": "user", "content": "look"}]
+    assert _ollama_messages(msgs, keep_images=True) == [
+        system, {"role": "user", "content": "look", "images": ["QUJD"]}]
 
 
 async def test_vision_run_sends_the_screenshot_and_records_what_the_persona_saw(
@@ -45,7 +48,7 @@ async def test_vision_run_sends_the_screenshot_and_records_what_the_persona_saw(
     parts = messages[-1]["content"]
     assert [p["type"] for p in parts] == ["text", "image_url"]
     assert parts[1]["image_url"]["url"].startswith("data:image/png;base64,")
-    assert kwargs["model"] == agent_settings.vision_model
+    assert kwargs["model"] == agent_settings.active_vision_model
     assert "screenshot" in messages[0]["content"]
 
     aggregate(db, run.id)

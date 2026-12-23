@@ -28,7 +28,7 @@ Per-persona detection rate: {'Dev (curious explorer)': 0.333}
 **groq:openai/gpt-oss-20b / persona_rules / Priya** missed bugs: checkout: checkout-02, checkout-03, checkout-05, checkout-06, settings: settings-02, settings-03, settings-04, settings-05, settings-06, signup: signup-03, signup-04, signup-06. Ambiguous matches (logged, not counted without a judge): 3.
 Per-persona detection rate: {'Priya (first-year student)': 0.333}
 
-**groq:openai/gpt-oss-20b / persona_rules / all panels together** missed bugs: signup: signup-03, signup-06, checkout: checkout-02, checkout-03, checkout-05, checkout-06. Ambiguous matches (logged, not counted without a judge): 10.
+**groq:openai/gpt-oss-20b / persona_rules / all panels together** missed bugs: checkout: checkout-02, checkout-03, checkout-05, checkout-06, signup: signup-03, signup-06. Ambiguous matches (logged, not counted without a judge): 10.
 Per-persona detection rate: {'Dev (curious explorer)': 0.333, 'Priya (first-year student)': 0.417}
 
 **ollama:llama3:latest / baseline / Meera + Priya** missed bugs: checkout: checkout-02, checkout-03, checkout-04, checkout-05, checkout-06, settings: settings-02, settings-03, settings-04, settings-05, settings-06, signup: signup-02, signup-03, signup-04, signup-05, signup-06. Ambiguous matches (logged, not counted without a judge): 5.
@@ -91,3 +91,5 @@ Same site, same model; only the capability changes. Visual and phone-only bugs a
 |---|---|---|---|---|---|---|---|---|---|
 | mobile | desktop-persona | ollama:qwen2.5:7b-instruct | 1 | 0/3 | 0% | 1 | 1 | 0/1 | 8686 |
 | mobile | phone-persona | ollama:qwen2.5:7b-instruct | 1 | 3/3 | 100% | 4 | 1 | 0/1 | 9016 |
+| visual | text-only | ollama:qwen2.5vl:3b | 2 | 1/3 | 33% | 1 | 0 | 0/2 | 9624 |
+| visual | vision | ollama:qwen2.5vl:3b | 2 | 1/3 | 33% | 1 | 0 | 0/2 | 21226 |

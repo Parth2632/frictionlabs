@@ -172,8 +172,9 @@ def run_v2(args, model_spec, strategy):
     for site in args.v2_sites.split(","):
         gt = json.loads((EVAL / "ground_truth" / f"{site}.json").read_text(encoding="utf-8"))
         for variant, vision, persona_keys in variants[site]:
-            if vision and model_spec.startswith("ollama:"):
-                print(f"[v2] {site} / {variant} | skipped: local Ollama text models cannot see images")
+            if (vision and model_spec.startswith("ollama:")
+                    and model_spec != f"ollama:{get_settings().ollama_vision_model}"):
+                print(f"[v2] {site} / {variant} | skipped: this local model cannot see images")
                 continue
             path = cache_path("v2", f"{site}-{variant}", model_spec, strategy,
                               f"{len(persona_keys)}p{args.max_steps}s-{'+'.join(persona_keys)}")

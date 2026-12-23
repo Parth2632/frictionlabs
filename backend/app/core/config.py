@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: float = 120.0
     # Used only for runs with vision on: a multimodal model that accepts screenshots.
     vision_model: str = "qwen/qwen3.8-27b"
+    ollama_vision_model: str = "qwen2.5vl:3b"  # the same, when Ollama is the provider
+
+    @property
+    def active_vision_model(self) -> str:
+        return self.ollama_vision_model if self.llm_provider == "ollama" else self.vision_model
 
     # --- Hard budgets (enforced by the agent loop from Phase 3 on) ---
     max_steps_per_persona: int = 25

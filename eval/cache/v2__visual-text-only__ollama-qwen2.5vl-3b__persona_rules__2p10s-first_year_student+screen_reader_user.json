@@ -1,0 +1,59 @@
+{
+  "suite": "v2",
+  "site": "visual-text-only",
+  "model": "ollama:qwen2.5vl:3b",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 134,
+  "seconds": 78,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 6,
+      "tokens": 7614,
+      "goal_reached": false
+    },
+    {
+      "name": "Meera (screen-reader user)",
+      "outcome": "budget_exceeded",
+      "steps": 8,
+      "tokens": 11635,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 19249,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 4,
+      "background": "A software tester who is blind and uses a screen reader. She can only use controls that have a proper name; an unlabelled button is invisible to her.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "screen_reader"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/visual/",
+      "category": "obscured_element",
+      "element": "button \"Next\"",
+      "description": "The button \"Next\" could not be clicked because another element is on top of it (<div class=\"promo\" role=\"complementary\">Summer sale: 20% off all weekday sessions!</div>).",
+      "personas": [
+        "Priya (first-year student)",
+        "Meera (screen-reader user)"
+      ],
+      "severity": 4
+    }
+  ]
+}
