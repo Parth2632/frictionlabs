@@ -40,7 +40,6 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and a language model, either:
 
 * **Local (free, no limits):** install [Ollama](https://ollama.com) and run `ollama pull qwen2.5:7b-instruct` (4.7 GB), or
-
   For vision mode, also run `ollama pull qwen2.5vl:3b` (about 3 GB).
 * **Hosted:** a free API key from [console.groq.com](https://console.groq.com) (tight daily limits).
 
