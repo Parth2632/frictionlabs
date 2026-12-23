@@ -140,3 +140,7 @@ a chosen severity. It has not yet been run on a real pull request. See [examples
 * Never bypasses a login or CAPTCHA: the run stops and reports it.
 * On a public deployment set `ALLOW_PRIVATE_TARGETS=false` to block requests to private addresses.
 * **Only test sites you own or have permission to test.**
+
+## License
+
+[MIT](LICENSE)
