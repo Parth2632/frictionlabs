@@ -1,5 +1,8 @@
 # FrictionLabs
 
+[![CI](https://github.com/Parth2632/frictionlabs/actions/workflows/ci.yml/badge.svg)](https://github.com/Parth2632/frictionlabs/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **AI personas that use your website the way your users might, and show you where they get stuck.**
 
 Give FrictionLabs a URL, a goal in plain English ("buy the USB-C hub") and a description of your
@@ -10,6 +13,15 @@ who it affected, and the screenshots that show it. There is no site-specific cod
 [![Watch the 4-minute demo](docs/video-poster.png)](https://github.com/Parth2632/frictionlabs/raw/main/docs/demo.mp4)
 
 **[▶ Download the 4-minute demo video](https://github.com/Parth2632/frictionlabs/raw/main/docs/demo.mp4)** (5 MB)
+
+## Engineering highlights
+
+* **An agent with guard rails.** A LangGraph loop picks from a closed, validated set of actions. Loop detection is plain code: after a persona retyped one field eleven times with slightly different text, a rule now blocks the third retype.
+* **Evidence over opinion.** Rule-based detectors read what actually happened on each step. Findings that rest on the model's judgement are labelled as such.
+* **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
+* **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
+* **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
+* **Tested.** 114 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
