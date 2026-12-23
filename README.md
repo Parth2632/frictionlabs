@@ -10,9 +10,9 @@ audience ("first-time online shoppers, mostly over 40"). It creates personas tha
 sends each one through your site in a real browser, and writes a friction report: what went wrong,
 who it affected, and the screenshots that show it. There is no site-specific code.
 
-[![Watch the 4-minute demo](docs/video-poster.png)](https://github.com/Parth2632/frictionlabs/raw/main/docs/demo.mp4)
+## Demo (4 minutes)
 
-**[▶ Download the 4-minute demo video](https://github.com/Parth2632/frictionlabs/raw/main/docs/demo.mp4)** (5 MB)
+https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 
 ## Engineering highlights
 
