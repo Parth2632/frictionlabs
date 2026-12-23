@@ -18,6 +18,9 @@ import logging
 import sys
 from pathlib import Path
 
+from playwright.async_api import Error as BrowserError
+
+from app.agent.browser import RobotsDisallowed
 from app.agent.graph import StepRecord
 from app.agent.runner import (
     RunResult,
@@ -111,6 +114,9 @@ async def _run(args: argparse.Namespace) -> int:
                 return EXIT_THRESHOLD
     except LLMError as e:
         print(f"\nRun failed: the language model was unavailable.\n  {e}", file=sys.stderr)
+        return 1
+    except (RobotsDisallowed, BrowserError) as e:
+        print(f"\nRun failed: the site could not be opened.\n  {str(e).splitlines()[0]}", file=sys.stderr)
         return 1
     finally:
         await llm.aclose()

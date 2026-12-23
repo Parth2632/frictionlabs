@@ -80,7 +80,7 @@ export default function NewTest() {
         <div className="flex items-center gap-3">
           <Button onClick={submit} disabled={!ready || busy}>{busy ? 'Creating…' : 'Continue to personas'}</Button>
           <span className="text-xs text-slate-500">
-            Only use sites you own or may test. Runs use fake data, never submit payments, and stop at
+            Only use sites you own or may test. Runs use fake data, and stop at card forms,
             login walls and CAPTCHAs.
           </span>
         </div>

@@ -176,7 +176,8 @@ async def run_persona(
     )
 
     # A fresh, isolated browser per persona; phone personas get a phone-sized touch screen.
-    async with BrowserSession(headless=headless, device=spec.traits.device) as browser:
+    async with BrowserSession(headless=headless, device=spec.traits.device,
+                              allow_private=settings.allow_private_targets) as browser:
         deps.page = browser.page
         await browser.open(url)
         graph = build_graph(deps)

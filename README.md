@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 114 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 118 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -62,14 +62,16 @@ Open **http://localhost:5173**, click a demo site, pick personas and press **Run
 
 ### Command line
 
-With the database running (`docker compose up -d db`):
+You need Python 3.11 or newer and a `.env` file (see Quick start). With the database running
+(`docker compose up -d db`):
 
 ```bash
 cd backend
 python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -e ".[dev]" && playwright install chromium
+alembic upgrade head                                   # create the database tables (first time)
 python -m app.cli run --url https://example.com --goal "Find the contact page" \
-    --personas generate --audience "small business owners" --fail-on 3
+    --personas generate --audience "small business owners" --max-steps 10 --fail-on 3    # exits with code 3 on a major problem
 ```
 
 ## What it finds
@@ -84,8 +86,8 @@ Measured with a 7B model (`qwen2.5:7b-instruct`) on a laptop, against demo sites
 
 | Measure | Result |
 |---|---|
-| Planted bugs found (18 bugs, 4 sites) | 44-50% |
-| Findings that match a planted bug | 80-91% |
+| Planted bugs found (18 bugs, 4 sites) | 8 of 18 (44%) |
+| Findings that match a planted bug | 80% |
 | False alarms on a clean site | about 1 per run |
 | Tasks completed on real public sites | 6 of 14 |
 | Phone-only bugs found by a phone persona (1 demo site) | 3 of 3 (desktop persona: 0 of 3) |
@@ -97,7 +99,7 @@ were also used during development, so expect weaker results on unfamiliar sites.
 
 ## Limitations
 
-* It misses about half of the planted problems. **Treat each finding as a lead to check, not a verdict.**
+* It misses more than half of the planted problems. **Treat each finding as a lead to check, not a verdict.**
 * Personas often run out of steps before finishing a task.
 * Simulated visitors do not replace watching real people.
 * Vision mode has not yet shown a benefit. With the local `qwen2.5vl:3b` on the visual demo site (one run,
@@ -151,9 +153,13 @@ a chosen severity. It has not yet been run on a real pull request. See [examples
 ## Safety
 
 * Honours `robots.txt`, waits between actions, and caps steps, tokens and time.
-* Uses made-up data only and never submits payments.
-* Never bypasses a login or CAPTCHA: the run stops and reports it.
-* On a public deployment set `ALLOW_PRIVATE_TARGETS=false` to block requests to private addresses.
+* Uses made-up data only.
+* A page that asks for bank card details, a CAPTCHA or a login ends the run. This is checked in code
+  before the model sees the page. Card fields inside third-party frames are not read, and the agent
+  cannot type into them.
+* The card check looks at fields, not buttons: do not point it at a site where one click can buy something.
+* On a public deployment set `ALLOW_PRIVATE_TARGETS=false`. The browser then refuses requests to private
+  addresses, redirects included. DNS rebinding is not covered, so block private ranges in the firewall too.
 * **Only test sites you own or have permission to test.**
 
 ## License

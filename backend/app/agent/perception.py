@@ -137,6 +137,14 @@ _COLLECT_JS = """
     return { id: i + 1, role: roleOf(el), name, state: stateOf(el), context: name ? '' : nearText(el) };
   });
 
+  // Fields that ask for bank card details. The run stops there (see blockers.py).
+  const cardField = [...document.querySelectorAll('input:not([type=hidden]),select')].filter(visible).some(el => {
+    if ((el.getAttribute('autocomplete') || '').includes('cc-')) return true;
+    const label = [nameOf(el), el.name, el.id, el.getAttribute('placeholder')].join(' ');
+    if (/gift|loyalty|member|library/i.test(label)) return false;
+    return /card[\\s_-]*(number|num\\b|no\\b)|\\bcc[\\s_-]?num|\\b(cvv|cvc)2?\\b/i.test(label);
+  });
+
   const shown = (sel) => [...document.querySelectorAll(sel)].filter(visible).map(e => clean(e.innerText));
   const lines = (document.body.innerText || '').split('\\n').map(clean).filter(Boolean);
   const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -159,6 +167,7 @@ _COLLECT_JS = """
   }).map(e => e.name || e.role).slice(0, 6);
 
   return {
+    card_field: cardField,
     h_overflow: document.documentElement.scrollWidth > deviceW + 2,
     small_targets: small,
     viewport_w: deviceW,
@@ -205,6 +214,7 @@ class Observation:
     h_overflow: bool = False  # page is wider than the screen (needs sideways scrolling)
     small_targets: list[str] = field(default_factory=list)
     viewport_w: int = 0
+    card_field: bool = False  # the page asks for bank card details
     _by_id: dict[int, Element] = field(default_factory=dict, repr=False)
 
     def __post_init__(self):
@@ -295,4 +305,5 @@ async def perceive(page: Page) -> Observation:
         h_overflow=raw["h_overflow"],
         small_targets=raw["small_targets"],
         viewport_w=raw["viewport_w"],
+        card_field=raw["card_field"],
     )

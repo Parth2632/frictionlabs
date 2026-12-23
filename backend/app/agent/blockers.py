@@ -3,8 +3,9 @@
 - Cookie banners / consent dialogs: dismissed automatically (a real user would click through them
   too, and they would otherwise eat the step budget). Privacy-first: we pick "reject/necessary
   only" when offered, never "accept all" unless that is the only way through.
-- Login walls and CAPTCHAs: we NEVER bypass these. The persona run ends as "blocked" and the wall
-  itself is logged as a friction point.
+- Login walls, CAPTCHAs and bank card forms: we NEVER go past these. The persona run ends as
+  "blocked" and the wall itself is logged as a friction point. This is checked in code, before the
+  model sees the page, so it does not depend on the model obeying a prompt.
 
 Everything here works from the page's own text and roles: no site-specific selectors.
 """
@@ -57,7 +58,7 @@ _OVERLAY_JS = """
 
 @dataclass
 class Blocker:
-    kind: str  # "captcha" | "login_wall"
+    kind: str  # "captcha" | "login_wall" | "payment_form"
     reason: str
 
 
@@ -77,7 +78,10 @@ async def dismiss_overlay(page: Page) -> str | None:
 
 
 def detect_blocker(obs: Observation, goal: str) -> Blocker | None:
-    """A CAPTCHA anywhere, or a login wall when the goal is not itself about logging in."""
+    """A CAPTCHA or card form anywhere, or a login wall when the goal is not about logging in."""
+    if obs.card_field:
+        return Blocker("payment_form", "The page asks for bank card details.")
+
     haystack = " ".join([obs.title, obs.text, *obs.headings, *obs.alerts])
     if _CAPTCHA.search(haystack):
         return Blocker("captcha", "The page asks to prove you are human (CAPTCHA).")

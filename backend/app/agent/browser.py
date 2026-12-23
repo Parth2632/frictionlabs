@@ -6,6 +6,8 @@ from urllib.robotparser import RobotFileParser
 
 from playwright.async_api import Browser, BrowserContext, Page, Playwright, async_playwright
 
+from app.agent.netguard import guard_context
+
 USER_AGENT_TOKEN = "FrictionLabs"
 VIEWPORT = {"width": 1280, "height": 800}
 # A mid-size Android phone. Playwright's own device descriptor sets the viewport, touch, the
@@ -35,7 +37,8 @@ class BrowserSession:
     """One isolated browser context per persona run: no cookies or storage shared between
     personas, so one persona's signup never affects the next."""
 
-    def __init__(self, headless: bool = True, device: str = "desktop"):
+    def __init__(self, headless: bool = True, device: str = "desktop", allow_private: bool = True):
+        self._allow_private = allow_private
         self._headless = headless
         self._device = device
         self._pw: Playwright | None = None
@@ -50,7 +53,12 @@ class BrowserSession:
             context_args = self._pw.devices[MOBILE_DEVICE]
         else:
             context_args = {"viewport": VIEWPORT}
+        if not self._allow_private:
+            # Requests made by a service worker would not pass through the guard.
+            context_args = {**context_args, "service_workers": "block"}
         self._context = await self._browser.new_context(**context_args)
+        if not self._allow_private:
+            await guard_context(self._context)
         self.page = await self._context.new_page()
         return self
 
@@ -66,3 +74,5 @@ class BrowserSession:
         if not await robots_allows(url):
             raise RobotsDisallowed(f"robots.txt disallows {url}")
         await self.page.goto(url, wait_until="domcontentloaded")
+        if not self._allow_private:
+            await self.page.wait_for_load_state("load")  # the guard turns redirects into a reload
