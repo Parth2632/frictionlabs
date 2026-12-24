@@ -54,7 +54,10 @@ def persona_block(spec: PersonaSpec, strategy: str) -> str:
             "scroll sideways. Anything cut off at the screen edge, or too tiny to tap, is a "
             "real problem for you; say so in confusion_reason."
         )
-    rules.append(
+    # Deliberate mistakes and detours find bugs but eat the step budget, so only the explorer
+    # makes them. Everyone else gets on with the task.
+    if t.curiosity == "explorer":
+        rules.append(
         "- You are human and make small slips. Once while filling in a form, do something a real "
         "person might: leave a required field empty, or type a value that is a little too short or "
         "in the wrong format. Read what the page tells you, then fix it using only that message."
@@ -67,7 +70,7 @@ def persona_block(spec: PersonaSpec, strategy: str) -> str:
             "that your input is still there. Spend your steps exploring; say done only after the "
             "goal is complete AND you have tried at least two of these side paths."
         )
-    if t.patience >= 3:
+    if t.curiosity == "explorer" and t.patience >= 3:
         rules.append(
             "- You double-check your work: before the final step that completes the task, press "
             "go_back once to see that what you entered earlier is still there and that going back "

@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 from app.agent.perception import perceive
-from app.analysis.analyst import _is_download, _link_kept_its_promise
+from app.analysis.analyst import _did_click, _is_download, _link_kept_its_promise
 
 
 async def test_names_given_in_less_common_ways_are_found(page):
@@ -37,3 +37,24 @@ async def test_hidden_mouse_only_duplicates_are_not_listed(page):
         '<main><a href="#" aria-hidden="true" tabindex="-1" style="display:block;height:20px"></a>'
         '<a href="#">iPad</a></main>')
     assert [e.name for e in (await perceive(page)).elements] == ["iPad"]
+
+
+def test_only_clicks_that_happened_are_judged():
+    def step(kind, outcome):
+        return SimpleNamespace(action={"type": kind}, outcome=outcome)
+
+    assert _did_click(step("click", "ok: Clicked [3]."))
+    assert not _did_click(step("click", "failed: The browser could not do that"))
+    assert not _did_click(step("go_back", "ok: Went back."))
+
+
+def test_a_link_to_the_page_you_are_on_is_not_misleading():
+    def step(url, name, title):
+        return SimpleNamespace(url=url, signals={"title": title, "words": ["gift", "options"],
+                                                 "target": {"role": "link", "name": name}})
+
+    here = "http://x.test/tools/install"
+    assert _link_kept_its_promise(step(here, "Install", "Install Rust"),
+                                  step(here, "", "Install Rust"))
+    # A link that goes nowhere is still caught: its words are only in the page body.
+    assert not _link_kept_its_promise(step(here, "Gift options", "Cart"), step(here, "", "Cart"))

@@ -86,6 +86,10 @@ async def _execute(page: Page, action: Action) -> ActionResult:
             await loc.fill(action.text, timeout=ACTION_TIMEOUT_MS)
         else:
             return ActionResult(False, f"[{action.id}] is not a text field; you cannot type in it.")
+        if action.enter and tag != "select":
+            await loc.press("Enter", timeout=ACTION_TIMEOUT_MS)
+            await _settle(page)
+            return ActionResult(True, f"Typed into [{action.id}] and pressed Enter.")
         return ActionResult(True, f"Typed into [{action.id}].")
 
     if isinstance(action, Scroll):

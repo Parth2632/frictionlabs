@@ -133,7 +133,12 @@ _COLLECT_JS = """
   // Hidden from screen readers AND from the keyboard on purpose: a mouse-only duplicate of a
   // named control (an invisible overlay on a tile). Listing it would report it as unnamed.
   const duplicate = (el) => el.tabIndex < 0 && el.closest('[aria-hidden="true"]');
-  const found = [...document.querySelectorAll(SELECTOR)].filter(el => visible(el) && !duplicate(el));
+  // Both lists are cut to a limit, so what is on screen or below goes first. Without this,
+  // scrolling a long page shows the same menu again and the persona never sees anything new.
+  const scrolled = window.scrollY > 20;
+  const passed = (el) => scrolled && el.getBoundingClientRect().bottom < 0;
+  const all = [...document.querySelectorAll(SELECTOR)].filter(el => visible(el) && !duplicate(el));
+  const found = [...all.filter(el => !passed(el)), ...all.filter(passed)];
   const elements = found.slice(0, limits.maxElements).map((el, i) => {
     el.setAttribute('data-fl-id', String(i + 1));
     const name = nameOf(el);
@@ -149,7 +154,18 @@ _COLLECT_JS = """
   });
 
   const shown = (sel) => [...document.querySelectorAll(sel)].filter(visible).map(e => clean(e.innerText));
-  const lines = (document.body.innerText || '').split('\\n').map(clean).filter(Boolean);
+  let lines = (document.body.innerText || '').split('\\n').map(clean).filter(Boolean);
+  if (scrolled) {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const ahead = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (clean(n.textContent) && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && visible(el) && !passed(el)) {
+        ahead.push(clean(n.textContent));
+      }
+    }
+    lines = ahead;
+  }
   const maxY = document.documentElement.scrollHeight - window.innerHeight;
   let scroll = 'page fits on screen';
   if (maxY > 20) scroll = window.scrollY < 20 ? 'at top, more below' : window.scrollY >= maxY - 20 ? 'at bottom' : 'in the middle';

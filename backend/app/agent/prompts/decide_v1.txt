@@ -15,6 +15,7 @@ that is.
 Choose exactly ONE action. The ids refer to the CURRENT page only; they change on every page.
   {{"type": "click", "id": 3}}
   {{"type": "type", "id": 5, "text": "hello"}}       (text fields; also picks an option in a dropdown)
+  {{"type": "type", "id": 5, "text": "hello", "enter": true}}   (type, then press Enter: search boxes)
   {{"type": "scroll", "direction": "down"}}
   {{"type": "go_back"}}
   {{"type": "wait"}}
@@ -43,6 +44,6 @@ Rules:
 Rate your confusion this turn: 0 = everything was clear, 1 = slightly unsure, 2 = confused or had
 to guess, 3 = completely lost or misled.
 
-Reply with JSON only, in exactly this shape:
-{{"subgoal": "<which subgoal this serves>", "intent": "<what you are trying to do, in your own words>",
- "action": {{...}}, "confusion": 0, "confusion_reason": "<why, or empty if 0>"}}
+Reply with JSON only, as short as you can, in exactly this shape:
+{{"intent": "<what you are doing, at most 8 words>", "action": {{...}}, "confusion": 0}}
+Add "confusion_reason": "<at most 12 words>" only when confusion is above 0.

@@ -19,6 +19,7 @@ class Type(BaseModel):
     type: Literal["type"]
     id: int
     text: str = Field(max_length=200)
+    enter: bool = False  # press Enter afterwards: many search boxes have no button
 
 
 class Scroll(BaseModel):
@@ -61,7 +62,8 @@ class VisualIssue(BaseModel):
 
 
 class Decision(BaseModel):
-    subgoal: str  # which part of the plan this step serves
+    # Not asked for any more: writing the reply is most of a step's time on a local model.
+    subgoal: str = ""
     intent: str  # what the persona is trying to do, in their own words
     action: Action
     confusion: int = Field(ge=0, le=3)  # 0 clear .. 3 completely lost

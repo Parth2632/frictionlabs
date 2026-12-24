@@ -44,14 +44,26 @@ def _link_kept_its_promise(step: Step, after: Step) -> bool:
     """A link that led to a different page which mentions what the link said did not lie. Small
     models get this wrong, because the top of every page on a site reads the same."""
     target = (step.signals or {}).get("target") or {}
-    if target.get("role") != "link" or norm_page(step.url) == norm_page(after.url):
+    if target.get("role") != "link":
         return False
     signals = after.signals or {}
-    there = words(" ".join([signals.get("title", ""), norm_page(after.url),
-                            signals.get("text_excerpt", ""), *signals.get("words", [])]))
+    seen = [signals.get("title", ""), norm_page(after.url)]
+    # A menu link to the page you are already on stays put. There only the title and address
+    # count: the link's own words are always somewhere in the page it sits on.
+    if norm_page(step.url) != norm_page(after.url):
+        seen += [signals.get("text_excerpt", ""), *signals.get("words", [])]
+    elif (step.signals or {}).get("title") != signals.get("title"):
+        return False  # same address but the page changed: let the model look
+    there = words(" ".join(seen))
     there |= {w.rstrip("s") for w in there}
     promised = words(target.get("name", "")) - _FILLER
     return bool(promised) and all(w in there or w.rstrip("s") in there for w in promised)
+
+
+def _did_click(step: Step) -> bool:
+    """Only a click that happened can have broken a promise. A click the browser could not
+    make, or the persona's own Back and typing, says nothing about a label."""
+    return step.action.get("type") == "click" and not (step.outcome or "").startswith("failed")
 
 
 def _is_download(step: Step) -> bool:
@@ -119,7 +131,7 @@ async def llm_findings(db: Session, llm: LLMClient, test_run_id: int) -> list[Fi
         if (run_id, step.idx) not in followed or (run_id, step.idx) in kept:
             continue
         role = ((step.signals or {}).get("target") or {}).get("role", "")
-        if step.action.get("type") == "type" or role in _NOT_PROMISING:
+        if not _did_click(step) or role in _NOT_PROMISING:
             continue
         findings.append(Finding(run_id, step.id, norm_page(step.url), MISLEADING, f.element,
                                 _without_ids(f.description), f.element.lower()))
