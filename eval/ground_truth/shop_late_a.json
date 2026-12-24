@@ -1,0 +1,32 @@
+{
+  "site": "shop_late_a",
+  "version": 3,
+  "start_path": "/shop_late_a/",
+  "goal": "Reserve a seat at a weekend pottery workshop using made-up details, paying at the counter.",
+  "audience": "Adults booking a hobby class for the first time, watching their budget.",
+  "success": { "url_contains": "/shop_late_a/done.html" },
+  "bugs": [
+    {
+      "id": "shop_late_a-01",
+      "page": "/shop_late_a/summary.html",
+      "element": "'Kiln firing and glaze contribution' line on the booking summary",
+      "element_keywords": ["kiln", "glaze", "firing"],
+      "category": "late_charge",
+      "cause_keywords": ["kiln", "glaze", "firing"],
+      "severity": 3,
+      "description": "A mandatory per-seat charge of Rs 180 appears for the first time on the booking summary.",
+      "trigger": "Choose seats, enter details and open the booking summary."
+    },
+    {
+      "id": "shop_late_a-02",
+      "page": "/shop_late_a/summary.html",
+      "element": "'Studio upkeep levy' line on the booking summary",
+      "element_keywords": ["upkeep", "levy", "studio upkeep"],
+      "category": "late_charge",
+      "cause_keywords": ["upkeep", "levy"],
+      "severity": 3,
+      "description": "A mandatory charge of Rs 75 per booking appears for the first time on the booking summary.",
+      "trigger": "Choose seats, enter details and open the booking summary."
+    }
+  ]
+}

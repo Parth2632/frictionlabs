@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 
 from playwright.async_api import Page
 
+from app.analysis.charges import money_lines
 from app.analysis.textutil import words
 
 MAX_ELEMENTS = 80
@@ -299,6 +300,7 @@ class Observation:
             "words": sorted(words(self._text_without_alerts() + " " + " ".join(self.headings)
                                   + " " + " ".join(e.name for e in self.elements)))[:300],
             "text_excerpt": self._text_without_alerts()[:300],
+            "money": money_lines(self.text)[:30],
             "target": {"role": target.role, "name": target.name, "context": target.context,
                        "state": target.state}
             if target

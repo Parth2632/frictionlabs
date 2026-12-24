@@ -1,0 +1,21 @@
+{
+  "site": "shop_late_b",
+  "version": 3,
+  "start_path": "/shop_late_b/",
+  "goal": "Order a potted fig tree to a made-up address, paying cash on delivery.",
+  "audience": "Home gardeners ordering a plant online for the first time.",
+  "success": { "url_contains": "/shop_late_b/done.html" },
+  "bugs": [
+    {
+      "id": "shop_late_b-01",
+      "page": "/shop_late_b/summary.html",
+      "element": "'Root-safe crating' line on the order summary",
+      "element_keywords": ["crating", "crate", "root-safe"],
+      "category": "late_charge",
+      "cause_keywords": ["crating", "crate", "root-safe"],
+      "severity": 3,
+      "description": "A mandatory charge of 4.75 pounds appears for the first time on the order summary.",
+      "trigger": "Add to basket, enter delivery details and open the order summary."
+    }
+  ]
+}

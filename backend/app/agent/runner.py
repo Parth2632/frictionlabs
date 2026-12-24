@@ -22,9 +22,9 @@ from sqlalchemy.orm import Session
 from app.agent.browser import BrowserSession
 from app.agent.graph import AgentDeps, StepRecord, build_graph
 from app.agent.memory import Memory
+from app.agent.perception import perceive
 from app.agent.prober import probe
 from app.agent.replay import may_replay, replay
-from app.agent.perception import perceive
 from app.core.config import Settings
 from app.llm.client import LLMClient
 from app.models import (

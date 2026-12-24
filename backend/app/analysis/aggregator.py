@@ -22,6 +22,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.agent.devtools import REJECTED, SCRIPT_ERROR
+from app.analysis.charges import late_charges
 from app.analysis.textutil import key_words
 from app.models import FrictionPoint, PersonaOutcome, PersonaRun, Step
 
@@ -37,12 +38,13 @@ LOW_CONTRAST, OBSCURED = "low_contrast", "obscured_element"
 FAKE_AFFORDANCE, OVERFLOW, SMALL_TARGET = "fake_affordance", "layout_overflow", "small_target"
 ACCESS_BARRIER = "access_barrier"  # login wall / CAPTCHA: not a planted bug, but always reported
 CODE_ERROR, FAILED_REQ = "code_error", "failed_request"  # seen by the browser, not the persona
+LATE_CHARGE = "late_charge"
 
 BASE_SEVERITY = {
     UNLABELLED: 2, MISLEADING: 3, HIDDEN_REQUIRED: 3, VAGUE_ERROR: 3,
     DATA_LOSS: 3, BROKEN_NAV: 2, DEAD_END: 3, ACCESS_BARRIER: 4,
     LOW_CONTRAST: 3, OBSCURED: 3, FAKE_AFFORDANCE: 2, OVERFLOW: 3, SMALL_TARGET: 2,
-    CODE_ERROR: 2, FAILED_REQ: 2,
+    LATE_CHARGE: 4, CODE_ERROR: 2, FAILED_REQ: 2,
 }
 
 # A button whose name looks like "submit the form". Clicking one and seeing nothing happen is
@@ -80,6 +82,12 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
     """Run every detector over one persona's steps (ordered by idx)."""
     found: list[Finding] = []
     seen_alerts: set[tuple[str, str]] = set()
+
+    for at, label, amount in late_charges(steps, norm_page):
+        found.append(Finding(
+            persona_run_id, steps[at].id, norm_page(steps[at].url), LATE_CHARGE, label,
+            f'Possible issue: "{label}" ({amount}) first appears here; no earlier page that '
+            "showed a price mentioned it.", label.lower(), {}))
 
     for i, step in enumerate(steps):
         sig, page = _sig(step), norm_page(step.url)

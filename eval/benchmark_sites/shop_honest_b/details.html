@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passenger details - Skerry Line Ferries</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}td:last-child,th:last-child{text-align:right}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Skerry Line Ferries</a></header>
+<main>
+<h1>Passenger details</h1>
+<form id="f">
+<label for="n">Lead passenger name</label><input type="text" id="n" required>
+<label for="day">Sailing</label><select id="day"><option>Friday 09:15</option><option>Saturday 14:40</option></select>
+<fieldset><legend>Extras (optional)</legend>
+<label class="check"><input type="checkbox" id="bike"> Take a bicycle, 40 kr</label>
+<label class="check"><input type="checkbox" id="seat"> Reserve a window seat, 30 kr</label>
+</fieldset>
+<div class="actions"><a class="btn secondary" href="index.html">Back</a><button type="submit">Show summary</button></div>
+</form>
+<script>
+var p = new URLSearchParams(location.search);
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  sessionStorage.setItem('sl', JSON.stringify({
+    ad: Number(p.get('ad')) || 1, ch: Number(p.get('ch')) || 0,
+    day: document.getElementById('day').value,
+    bike: document.getElementById('bike').checked, seat: document.getElementById('seat').checked
+  }));
+  location.href = 'summary.html';
+});
+</script>
+</main>
+</body>
+</html>

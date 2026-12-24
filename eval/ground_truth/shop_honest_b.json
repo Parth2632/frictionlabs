@@ -1,0 +1,9 @@
+{
+  "site": "shop_honest_b",
+  "version": 3,
+  "start_path": "/shop_honest_b/",
+  "goal": "Hold an adult ferry ticket under a made-up name, to be paid at the counter.",
+  "audience": "Day trippers booking an island crossing on a budget.",
+  "success": { "url_contains": "/shop_honest_b/done.html" },
+  "bugs": []
+}

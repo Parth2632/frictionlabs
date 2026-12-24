@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets held - Skerry Line Ferries</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}td:last-child,th:last-child{text-align:right}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Skerry Line Ferries</a></header>
+<main>
+<h1>Tickets held</h1>
+<div class="ok">Show code SK-5580 at the counter.</div>
+<p>Amount to pay there: <strong id="t"></strong></p>
+<script>document.getElementById('t').textContent = sessionStorage.getItem('slTotal') || 'as shown on your summary';</script>
+</main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basket - Fernlea Nursery</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:12px 0}dt{font-weight:600}dd{margin:0;text-align:right}article{border:1px solid #ddd;border-radius:6px;padding:14px;margin:12px 0}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Fernlea Nursery</a></header>
+<main>
+<h1>Your basket</h1>
+<dl>
+<dt id="line"></dt><dd id="sub"></dd>
+</dl>
+<form id="f">
+<label for="n">Name</label><input type="text" id="n" required>
+<label for="a">Delivery address</label><input type="text" id="a" required>
+<div class="actions"><a class="btn secondary" href="index.html">Keep browsing</a><button type="submit">See order summary</button></div>
+</form>
+<script>
+var qty = Number(new URLSearchParams(location.search).get('qty')) || 1;
+document.getElementById('line').textContent = 'Potted fig tree x ' + qty;
+document.getElementById('sub').textContent = '\u00a3' + (24.5 * qty).toFixed(2);
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  location.href = 'summary.html?qty=' + qty;
+});
+</script>
+</main>
+</body>
+</html>

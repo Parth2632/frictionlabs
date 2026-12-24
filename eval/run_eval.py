@@ -53,6 +53,7 @@ V2_SITES = ["visual", "mobile"]  # v2: need screenshots / a phone viewport
 HOLDOUT_SITES = ["holdout_library", "holdout_clinic"]
 # Real network and script failures, each with a fixed twin. Scored apart from the 18 bugs.
 DEVTOOLS_SITES = ["net_events", "net_events_clean", "net_repairs", "net_repairs_clean"]
+SHOP_SITES = ["shop_late_a", "shop_late_b", "shop_honest_a", "shop_honest_b"]
 MOBILE_PERSONA = "mobile_commuter"
 BENCH_BASE = os.getenv("BENCH_BASE", "http://localhost:8080")
 # Two audiences that should lead to visibly different personas and findings.
@@ -477,7 +478,7 @@ def main():
     if args.report_only:
         args.dry_run = True
 
-    every = ["planted", "v2", "real", "personalization", "holdout", "devtools"]
+    every = ["planted", "v2", "real", "personalization", "holdout", "devtools", "shops"]
     suites = every if args.suite == "all" else [args.suite]
     try:
         for model in args.models.split(","):
@@ -485,8 +486,9 @@ def main():
                 for suite in suites:
                     holdout = functools.partial(run_planted, suite="holdout", sites=HOLDOUT_SITES)
                     devtools = functools.partial(run_planted, suite="devtools", sites=DEVTOOLS_SITES)
+                    shops = functools.partial(run_planted, suite="shops", sites=SHOP_SITES)
                     {"planted": run_planted, "v2": run_v2, "real": run_real, "holdout": holdout,
-                     "devtools": devtools,
+                     "devtools": devtools, "shops": shops,
                      "personalization": run_personalization}[suite](args, model, strategy)
     except QuotaExhausted:
         pass
