@@ -23,6 +23,7 @@ from app.agent.browser import BrowserSession
 from app.agent.graph import AgentDeps, StepRecord, build_graph
 from app.agent.memory import Memory
 from app.agent.prober import probe
+from app.agent.replay import may_replay, replay
 from app.core.config import Settings
 from app.llm.client import LLMClient
 from app.models import (
@@ -131,6 +132,41 @@ def finish_test_run(db: Session, test_run: TestRun, status: RunStatus = RunStatu
     test_run.total_tokens = sum(r.tokens for r in runs)
     test_run.status = status
     test_run.finished_at = datetime.now(UTC)
+    db.commit()
+
+
+_REPLAY_NOTE = {
+    "confirmed": " Confirmed by replaying the steps.",
+    "unconfirmed": " Unconfirmed: the steps could not be replayed to the end.",
+}
+
+
+async def replay_verdicts(db: Session, settings: Settings, test_run_id: int, url: str) -> list:
+    """Replay each persona's steps once and give every finding of the run its verdict."""
+    from app.analysis.replay_check import best, judge
+
+    originals, replays, run_of = {}, {}, {}
+    for run_id in db.scalars(select(PersonaRun.id).where(PersonaRun.test_run_id == test_run_id)):
+        steps = list(db.scalars(select(Step).where(Step.persona_run_id == run_id)
+                                .order_by(Step.idx)))
+        originals[run_id], replays[run_id] = steps, await replay(steps, url, settings)
+        run_of.update({s.id: run_id for s in steps})
+    points = db.scalars(select(FrictionPoint).where(FrictionPoint.test_run_id == test_run_id))
+    return [(point, best([judge(originals[run_of[i]], replays[run_of[i]], i, point.page_url,
+                                point.category)
+                          for i in point.evidence_step_ids or [] if i in run_of]))
+            for point in points]
+
+
+async def replay_findings(db: Session, settings: Settings, test_run: TestRun, url: str) -> None:
+    """Confirm, drop or mark every finding."""
+    from app.analysis.replay_check import DROPPED
+
+    for point, verdict in await replay_verdicts(db, settings, test_run.id, url):
+        if verdict == DROPPED:
+            db.delete(point)
+        else:
+            point.description += _REPLAY_NOTE[verdict]
     db.commit()
 
 
@@ -283,6 +319,8 @@ async def run_test(
         if extra is None:
             extra = await llm_findings(db, llm, test_run.id) if use_analyst else []
         aggregate(db, test_run.id, extra=extra)
+        if settings.replay_findings and may_replay(url, settings.replay_safe_hosts):
+            await replay_findings(db, settings, test_run, url)
         if settings.probe_pages:
             await add_probe_findings(db, settings, test_run)
     except BaseException:

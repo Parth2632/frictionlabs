@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     # ALLOW_PRIVATE_TARGETS=false when hosting.
     allow_private_targets: bool = True
     probe_pages: bool = False  # after the personas, try each page they reached (no model)
+    replay_findings: bool = False  # replay the steps and drop what does not happen again
+    replay_safe_hosts: list[str] = []  # besides localhost, hosts whose owner allows replay
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
     # What the dashboard's "try a demo site" buttons point at (differs inside docker).
     benchmark_base_url: str = "http://localhost:8080"
