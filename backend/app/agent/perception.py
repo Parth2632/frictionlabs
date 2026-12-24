@@ -300,7 +300,9 @@ class Observation:
             "words": sorted(words(self._text_without_alerts() + " " + " ".join(self.headings)
                                   + " " + " ".join(e.name for e in self.elements)))[:300],
             "text_excerpt": self._text_without_alerts()[:300],
-            "money": money_lines(self.text)[:30],
+            "money": money_lines(self.text, tuple(
+                e.name for e in self.elements
+                if e.role in ("checkbox", "radio") and "unchecked" in e.state))[:30],
             "target": {"role": target.role, "name": target.name, "context": target.context,
                        "state": target.state}
             if target

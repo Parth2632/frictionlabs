@@ -21,18 +21,49 @@ _FILLER = {"fee", "fees", "charge", "charges", "cost", "costs", "the", "and", "f
 _SAME = ({"tax", "taxes", "vat", "gst"}, {"delivery", "shipping", "postage"})
 
 
-def money_lines(text: str) -> list[list[str]]:
+def money_lines(text: str, offers: tuple[str, ...] = ()) -> list[list[str]]:
     """[label, amount] for every line with an amount. When the amount stands alone, as in a
-    two-column row, its label is the line before."""
+    two-column row, its label is the line before.
+
+    offers: names of unticked boxes and unchosen radio buttons. Their prices are offers the
+    visitor has not taken, not charges."""
+    plain = [" ".join(MONEY.sub(" ", o).split()).lower().strip(" :-–—+()") for o in offers]
     found, previous = [], ""
     for line in (s.strip() for s in text.split("\n")):
-        match = MONEY.search(line)
+        # The last amount is what the line comes to, as in "2 x $5 = $10".
+        match = next(reversed(list(MONEY.finditer(line))), None)
         if match:
             label = MONEY.sub(" ", line).strip(" :-–—+()\t")
             if not re.search(r"[A-Za-z]{2}", label):
                 label = previous
-            found.append([" ".join(label.split())[:80], match.group(0)])
+            label = " ".join(label.split())
+            if not any(o and (label.lower() in o or o in label.lower()) for o in plain):
+                found.append([label[:80], match.group(0)])
         previous = "" if match else line
+    return found
+
+
+def _value(amount: str) -> float:
+    number = re.search(_NUMBER, amount).group(0)
+    number = re.sub(r",(\d{2})$", r".\1", number)  # 4,50 is four and a half
+    return float(number.replace(",", ""))
+
+
+def totals(money: list[list[str]], known: set[float]) -> set[int]:
+    """Lines that are totals however they are worded: they add up the lines above them, they are
+    the last and by far the largest of three or more, or they repeat a total (`known`, which
+    this adds to, so a confirmation page that only repeats the total is recognised)."""
+    found: set[int] = set()
+    above: list[float] = []
+    values = [_value(amount) for _, amount in money]
+    for i, ((label, _), value) in enumerate(zip(money, values, strict=True)):
+        adds_up = len(above) > 1 and abs(sum(above) - value) < 0.01
+        biggest_last = i == len(values) - 1 and i > 1 and value > max(values[:i])
+        if adds_up or biggest_last or round(value, 2) in known:
+            found.add(i)
+            known.add(round(value, 2))
+        elif not _TOTALS.search(label):
+            above.append(value)
     return found
 
 
@@ -57,6 +88,7 @@ def late_charges(steps: list, page_of) -> list[tuple[int, str, str]]:
     seen: set[str] = set()
     priced_pages: set[str] = set()
     reported: set[str] = set()
+    known_totals: set[float] = set()
     found = []
     pending: tuple[str, set[str], bool] = ("", set(), False)  # the page being read
     for i, step in enumerate(steps):
@@ -68,10 +100,11 @@ def late_charges(steps: list, page_of) -> list[tuple[int, str, str]]:
                 priced_pages.add(pending[0])
             pending = (page, set(), False)
         money = sig.get("money", [])
+        summed = totals(money, known_totals)
         if priced_pages - {page}:
-            for label, amount in money:
+            for n, (label, amount) in enumerate(money):
                 key = _key(label)
-                if (not key or _TOTALS.search(label) or _OPTIONAL.search(label)
+                if (n in summed or not key or _TOTALS.search(label) or _OPTIONAL.search(label)
                         or not re.search(r"[1-9]", amount) or "-" + amount in label
                         or _announced(key, seen) or label.lower() in reported):
                     continue

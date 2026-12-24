@@ -33,3 +33,19 @@ def test_totals_discounts_optional_extras_and_a_first_page_charge_are_not_flagge
     assert labels(first) == []
     assert labels(first, step("/cart", "Handling fee $2\nSubtotal $22\nYou save $3\n"
                                        "Optional gift wrap $1\nOrder total $22")) == []
+
+
+def test_an_unticked_extra_is_an_offer_not_a_charge():
+    assert money_lines("Window seat, ₹30\nBooking fee ₹20", ("Window seat, ₹30",)) == [
+        ["Booking fee", "₹20"]]
+
+
+def test_a_total_is_known_by_its_sum_not_its_wording():
+    summary = "Lamp $20\nHandling $2\nTo hand the driver $22\nPlease have ready: $22"
+    assert labels(step("/item", "Lamp $20"), step("/summary", summary)) == ["Handling"]
+
+
+def test_a_confirmation_page_repeating_the_total_is_not_a_charge():
+    assert labels(step("/item", "Lamp $20"),
+                  step("/summary", "Lamp x 1 $20\nHandling $2\nDue $22"),
+                  step("/done", "Please bring $22 with you.")) == ["Handling"]
