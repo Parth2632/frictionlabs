@@ -18,6 +18,10 @@ def judge(original: list, replayed: list, step_id: int, page: str, category: str
     if at is None or at >= len(replayed):
         return UNCONFIRMED  # the replay stopped before reaching the evidence
 
+    # A replay has no model and no eyes, so it cannot see these again either way.
+    if (original[at].signals or {}).keys() & {"blocker", "visual_issues"}:
+        return UNCONFIRMED
+
     def reports(steps):
         return any(f.page == page and f.category == category for f in detect(0, steps))
 

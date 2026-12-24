@@ -249,6 +249,10 @@ def _typed(steps: list[Step]):
                     yield j, step, f, f["text"]
 
 
+_REFUSAL = re.compile(r"\b(already|taken|exists|unavailable|sold out|fully booked|no longer|"
+                      r"not available|not allowed|too many)\b", re.IGNORECASE)
+
+
 def _silent_rejection(sig: dict) -> str | None:
     """The request the server refused without the page explaining it, if there is one."""
     record = sig.get("devtools") or {}
@@ -256,7 +260,8 @@ def _silent_rejection(sig: dict) -> str | None:
     if not refused:
         return None
     shown = record.get("text_added", []) + record.get("alerts", [])
-    if any(_ERRORISH.search(line) and key_words(line) for line in shown):
+    if any((_ERRORISH.search(line) or _REFUSAL.search(line)) and key_words(line)
+           for line in shown):
         return None  # a message that names what is wrong
     return f'{refused[0]["method"]} {refused[0]["path"]} answered {refused[0]["status"]}'
 

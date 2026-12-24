@@ -45,7 +45,7 @@ def _check(record: dict) -> list[tuple[str, str]]:
             if not _ERRORISH.search(line):
                 continue
             named = key_words(line)
-            unseen = named - words(" ".join(before.get("lines", [])))
+            unseen = named - words(" ".join(before.get("lines", []) + before.get("names", [])))
             if not named:
                 out.append((VAGUE_ERROR, f'the only message is "{line}", which does not say what '
                             "is wrong"))

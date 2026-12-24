@@ -55,6 +55,17 @@ def retarget(action: dict, signals: dict, obs: Observation) -> Action | None:
     return parsed
 
 
+def _unhidden(action: dict) -> dict:
+    """Passwords are never stored, so a made-up one is typed in their place."""
+    stand_in = "Replay-pass-123"
+    if action.get("text") == "[hidden]":
+        return action | {"text": stand_in}
+    if action.get("type") == "fill_form":
+        return action | {"fields": [f | {"text": stand_in} if f.get("text") == "[hidden]" else f
+                                    for f in action["fields"]]}
+    return action
+
+
 def _path(url: str) -> str:
     return urlsplit(url).path
 
@@ -64,21 +75,26 @@ async def replay(steps: list, start_url: str, settings: Settings) -> list:
     done: list = []
     if not steps or not await robots_allows(start_url):
         return done
-    async with BrowserSession(allow_private=settings.allow_private_targets) as browser:
+    phone = any(0 < (s.signals or {}).get("viewport_w", 0) <= 480 for s in steps)
+    async with BrowserSession(device="mobile" if phone else "desktop",
+                              allow_private=settings.allow_private_targets) as browser:
         await browser.open(start_url)
         for step in steps:
             try:
                 await dismiss_overlay(browser.page)
                 obs = await perceive(browser.page)
-                if _path(obs.url) != _path(step.url):
+                # Checked on every step: the recorded walk may have wandered to another site.
+                if (not may_replay(obs.url, settings.replay_safe_hosts)
+                        or _path(obs.url) != _path(step.url)):
                     break
                 kind = step.action.get("type")
                 signals = step.signals or {}
-                target, devtools = None, {}
+                target, devtools, outcome = None, {}, step.outcome
                 # A failed action (bad id, screen-reader block) never touched the page.
-                touched = not step.outcome.startswith("failed")
+                # A partly filled form did change the page, so it is filled again.
+                touched = not step.outcome.startswith("failed") or kind == "fill_form"
                 if kind in ("click", "type", "fill_form", "scroll", "go_back", "wait"):
-                    action = retarget(step.action, signals, obs)
+                    action = retarget(_unhidden(step.action), signals, obs)
                     if action is None:
                         break
                     if isinstance(action, Click | Type):
@@ -87,12 +103,14 @@ async def replay(steps: list, start_url: str, settings: Settings) -> list:
                         await browser.errors.start_action()
                         result = await execute(browser.page, action, settings)
                         devtools = await browser.errors.finish_action()
-                        if not result.ok:
+                        outcome = ("ok: " if result.ok else "failed: ") + result.message
+                        if not result.ok and not step.outcome.startswith("failed"):
                             break
             except PlaywrightError:
                 break
             done.append(SimpleNamespace(
-                id=step.id, idx=step.idx, url=obs.url, action=step.action, outcome=step.outcome,
+                id=step.id, idx=step.idx, url=obs.url, action=step.action, outcome=outcome,
                 signals=obs.signals(target) | {"errors": browser.errors.drain(),
+                                               "fields": signals.get("fields", []),
                                                "devtools": devtools}))
     return done

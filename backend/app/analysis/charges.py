@@ -14,6 +14,7 @@ _SUFFIX = r"(?:€|\b(?:kr|zł|INR|USD|EUR|GBP|CHF|AED)\b)"
 MONEY = re.compile(rf"(?:{_CURRENCY}\s?{_NUMBER})|(?:\b{_NUMBER}\s?{_SUFFIX})")
 _TOTALS = re.compile(r"total|amount (?:due|payable)|to pay|you pay|you save|saving|discount|"
                      r"balance|refund|price|off\b", re.IGNORECASE)
+_BILL = re.compile(r"total|amount (?:due|payable)|to pay|you pay", re.IGNORECASE)
 _OPTIONAL = re.compile(r"optional|\badd\b|\btip\b|donat|upgrade|if you", re.IGNORECASE)
 # Words that do not say which charge it is.
 _FILLER = {"fee", "fees", "charge", "charges", "cost", "costs", "the", "and", "for", "per", "a",
@@ -33,12 +34,15 @@ def money_lines(text: str, offers: tuple[str, ...] = ()) -> list[list[str]]:
         # The last amount is what the line comes to, as in "2 x $5 = $10".
         match = next(reversed(list(MONEY.finditer(line))), None)
         if match:
-            label = MONEY.sub(" ", line).strip(" :-–—+()\t")
+            label = MONEY.sub(" ", line).strip(" :-–—−+()\t")
+            amount = match.group(0)
+            if re.search(r"(?:^|\s)[-−]$", line[:match.start()]):  # "-$5" is money back
+                amount = "-" + amount
             if not re.search(r"[A-Za-z]{2}", label):
                 label = previous
             label = " ".join(label.split())
             if not any(o and (label.lower() in o or o in label.lower()) for o in plain):
-                found.append([label[:80], match.group(0)])
+                found.append([label[:80], amount])
         previous = "" if match else line
     return found
 
@@ -46,7 +50,8 @@ def money_lines(text: str, offers: tuple[str, ...] = ()) -> list[list[str]]:
 def _value(amount: str) -> float:
     number = re.search(_NUMBER, amount).group(0)
     number = re.sub(r",(\d{2})$", r".\1", number)  # 4,50 is four and a half
-    return float(number.replace(",", ""))
+    value = float(number.replace(",", ""))
+    return -value if amount.startswith("-") else value
 
 
 def totals(money: list[list[str]], known: set[float]) -> set[int]:
@@ -101,16 +106,19 @@ def late_charges(steps: list, page_of) -> list[tuple[int, str, str]]:
             pending = (page, set(), False)
         money = sig.get("money", [])
         summed = totals(money, known_totals)
-        if priced_pages - {page}:
+        # Only where a bill is being added up: a list of other products is not one.
+        billed = summed or any(_BILL.search(label) for label, _ in money)
+        if billed and priced_pages - {page}:
             for n, (label, amount) in enumerate(money):
                 key = _key(label)
                 if (n in summed or not key or _TOTALS.search(label) or _OPTIONAL.search(label)
-                        or not re.search(r"[1-9]", amount) or "-" + amount in label
+                        or not re.search(r"[1-9]", amount) or amount.startswith("-")
                         or _announced(key, seen) or label.lower() in reported):
                     continue
                 reported.add(label.lower())
                 found.append((i, label, amount))
-        read = {_stem(w) for w in sig.get("words", [])} | {
+        read = {_stem(w) for w in sig.get("words", []) + sig.get("money_words", [])} | {
             _stem(w) for w in words(sig.get("text_excerpt", ""))}
+        read |= {w for label, _ in money for w in _key(label)}
         pending = (page, pending[1] | read, pending[2] or bool(money))
     return found

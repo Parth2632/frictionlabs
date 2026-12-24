@@ -157,12 +157,33 @@ def _unusable(action: FillForm, obs: Observation, spec: PersonaSpec) -> set[int]
     return {v.id for v in action.fields if (el := obs.element(v.id)) and not el.name}
 
 
+HIDDEN = "[hidden]"
+
+
+def _secret(element) -> bool:
+    """A password box: what goes into it must never be stored."""
+    return bool(element) and "password" in element.state.split(", ")
+
+
+def _stored_action(action: Action, obs: Observation) -> dict:
+    """The action as it is saved, with anything typed into a password box blanked."""
+    saved = action.model_dump()
+    if isinstance(action, Type) and _secret(obs.element(action.id)):
+        saved["text"] = HIDDEN
+    if isinstance(action, FillForm):
+        for value in saved["fields"]:
+            if _secret(obs.element(value["id"])) and value.get("text"):
+                value["text"] = HIDDEN
+    return saved
+
+
 def _form_fields(decision: Decision | None, obs: Observation, result: ActionResult) -> list[dict]:
     """What was typed into which field, stored with the step for the detectors."""
     if not decision or not isinstance(decision.action, FillForm):
         return []
     ok = {f["id"]: f["ok"] for f in result.fields or []}
-    return [{"role": el.role, "name": el.name, "state": el.state, "text": v.text,
+    return [{"role": el.role, "name": el.name, "state": el.state,
+             "text": HIDDEN if _secret(el) else v.text,
              "ok": ok.get(v.id, False)}
             for v in decision.action.fields if (el := obs.element(v.id))]
 
@@ -378,7 +399,7 @@ def build_graph(deps: AgentDeps):
                 observation_summary=obs.summary(),
                 subgoal=decision.subgoal if decision else None,
                 intent=decision.intent if decision else None,
-                action=decision.action.model_dump() if decision else {"type": "invalid"},
+                action=_stored_action(decision.action, obs) if decision else {"type": "invalid"},
                 outcome=("ok: " if result.ok else "failed: ") + result.message
                 if decision
                 else f"failed: {state['decision_error']}",

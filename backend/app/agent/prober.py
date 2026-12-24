@@ -24,7 +24,8 @@ TIMEOUT_MS = 3000
 LOCAL_HOSTS = ("localhost", "127.0.0.1")
 _DANGEROUS = re.compile(
     r"buy|delete|remove|send|pay|order|checkout|cart|purchase|donate|subscri|unsubscribe|"
-    r"log ?out|sign ?out|book|reserve|confirm|submit|download", re.IGNORECASE)
+    r"log ?out|sign ?out|book|reserve|confirm|submit|download|add|accept|cancel|follow|trash|"
+    r"basket|join|apply|vote|like", re.IGNORECASE)
 
 # What is on screen, and what each named text field holds. Values are only ever the probe's own.
 _STATE_JS = """
@@ -36,6 +37,8 @@ _STATE_JS = """
     .map(e => [(e.getAttribute('aria-label') || (e.labels && e.labels[0] && e.labels[0].innerText)
       || e.name || e.id || e.type).trim().slice(0, 50), e.value])),
   invalid: document.querySelectorAll('input:invalid,select:invalid,textarea:invalid').length,
+  names: [...document.querySelectorAll('input,select,textarea')]
+    .map(e => (e.getAttribute('aria-label') || e.placeholder || '')).filter(Boolean),
   controls: document.querySelectorAll('a[href],button,input,select,textarea,summary').length,
 })
 """
@@ -51,6 +54,7 @@ def safe_to_follow(element: Element, href: str, url: str) -> bool:
         return False
     target = urlsplit(href)
     return (target.netloc in ("", urlsplit(url).netloc)
+            and target.path not in ("", urlsplit(url).path)
             and not _DANGEROUS.search(f"{element.name} {href}"))
 
 
@@ -95,6 +99,13 @@ class Prober:
                 pass
         return typed
 
+    async def _plain_link(self, element: Element, url: str) -> bool:
+        """Safe by wording and address, and no script or method hung on the link."""
+        link = self._locate(element)
+        if not safe_to_follow(element, await link.get_attribute("href") or "", url):
+            return False
+        return not await link.evaluate("e => e.hasAttribute('onclick') || !!e.dataset.method")
+
     def _add(self, kind: str, url: str, element: Element | None, **facts) -> None:
         control = f'{element.role} "{element.name}"' if element else "the page"
         self.records.append({"probe": kind, "page": _safe_path(url), "control": control,
@@ -112,7 +123,8 @@ class Prober:
     async def _submit_empty(self, url: str, button: Element) -> None:
         elements = await self._open(url)
         button = next((e for e in elements if e.id == button.id), None)
-        if not button or not await self._locate(button).evaluate("e => !!e.closest('form')"):
+        if not button or not await self._locate(button).evaluate(
+                "e => !!e.form && e.type === 'submit'"):
             return
         before = await self._state()
         change = await self._click(button)
@@ -150,12 +162,23 @@ class Prober:
             movers = [e for e in elements if safe_to_follow(e, hrefs.get(e.id) or "", url)]
         for mover in movers[:MAX_CONTROLS]:
             elements = await self._open(url)
+            # Reloading renumbers the page: find the same control again by what it is.
+            fresh = None
+            for e in elements:
+                if (e.role, e.name, e.context) != (mover.role, mover.name, mover.context):
+                    continue
+                href = await self._locate(e).get_attribute("href") if e.role == "link" else None
+                if href == hrefs.get(mover.id):
+                    fresh = e
+                    break
+            if fresh is None or (not is_local(url) and not await self._plain_link(fresh, url)):
+                continue
             typed = is_local(url) and await self._type_into_fields(elements)
             # The tab that is selected now is the way back when the address does not change.
             current = self.page.locator('[aria-selected="true"],[aria-current="page"]').first
             current_name = (await current.inner_text()).strip() if await current.count() else ""
             start = await self._state()
-            change = await self._click(mover)
+            change = await self._click(fresh)
             if change is None:
                 continue
             away = await self._state()
@@ -169,7 +192,7 @@ class Prober:
                     back = await self._state()
                 except PlaywrightError:
                     pass
-            elif current_name:
+            elif current_name and is_local(url):
                 try:
                     await self.page.get_by_text(current_name, exact=True).first.click(timeout=TIMEOUT_MS)
                     await asyncio.sleep(0.4)
@@ -180,11 +203,30 @@ class Prober:
                       after=away, back=back, returned=back_again)
 
 
+async def block_remote_writes(route) -> None:
+    """The last line of defence: nothing but reading ever leaves for another computer."""
+    if route.request.method not in ("GET", "HEAD", "OPTIONS") and not is_local(route.request.url):
+        await route.abort()
+    else:
+        await route.fallback()
+
+
+def pages_to_probe(urls: list[str]) -> list[str]:
+    """The first page's own site only, and on real sites nothing whose address sounds like it acts."""
+    unique = list(dict.fromkeys(urls))
+    if not unique:
+        return []
+    home = urlsplit(unique[0]).netloc
+    return [u for u in unique if urlsplit(u).netloc == home and (
+        is_local(u) or not _DANGEROUS.search(f"{urlsplit(u).path}?{urlsplit(u).query}"))][:MAX_PAGES]
+
+
 async def probe(urls: list[str], *, headless: bool = True, allow_private: bool = True) -> list[dict]:
     """Probe each page once, in a fresh browser. Returns plain records for the checks."""
     async with BrowserSession(headless=headless, allow_private=allow_private) as browser:
+        await browser.page.route("**/*", block_remote_writes)
         prober = Prober(browser)
-        for url in list(dict.fromkeys(urls))[:MAX_PAGES]:
+        for url in pages_to_probe(urls):
             if not await robots_allows(url):
                 continue
             try:
