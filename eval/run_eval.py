@@ -18,6 +18,7 @@ import argparse
 import asyncio
 import functools
 import json
+import os
 import sys
 import time
 from collections import defaultdict
@@ -53,7 +54,7 @@ HOLDOUT_SITES = ["holdout_library", "holdout_clinic"]
 # Real network and script failures, each with a fixed twin. Scored apart from the 18 bugs.
 DEVTOOLS_SITES = ["net_events", "net_events_clean", "net_repairs", "net_repairs_clean"]
 MOBILE_PERSONA = "mobile_commuter"
-BENCH_BASE = "http://localhost:8080"
+BENCH_BASE = os.getenv("BENCH_BASE", "http://localhost:8080")
 # Two audiences that should lead to visibly different personas and findings.
 AUDIENCES = {
     "novice": "Older adults shopping online for the first time; low tech skill, easily confused, "
