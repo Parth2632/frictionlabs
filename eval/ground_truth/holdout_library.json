@@ -1,0 +1,55 @@
+{
+  "site": "holdout_library",
+  "version": 1,
+  "device": "desktop",
+  "start_path": "/holdout_library/",
+  "goal": "Join the library, then reserve the book 'The Lantern Keeper's Atlas'.",
+  "audience": "A local resident who has not used the library's website before.",
+  "success": { "text_contains": "Your hold is placed" },
+  "bugs": [
+    {
+      "id": "holdout_library-address-wiped",
+      "page": "/holdout_library/join.html",
+      "element": "Membership type dropdown on the join form",
+      "element_keywords": ["membership", "address", "street", "postcode"],
+      "category": "data_loss",
+      "cause_keywords": ["cleared", "erased", "wiped", "emptied", "lost", "reset", "disappeared", "blank"],
+      "severity": 3,
+      "description": "Choosing a membership type silently empties the street address and postcode the user already typed.",
+      "trigger": "Fill in the address fields, then pick a membership type."
+    },
+    {
+      "id": "holdout_library-branch-tucked-away",
+      "page": "/holdout_library/join.html",
+      "element": "Home branch dropdown inside the collapsed 'Extras and preferences' section",
+      "element_keywords": ["branch", "extras", "preferences"],
+      "category": "hidden_required_field",
+      "cause_keywords": ["hidden", "collapsed", "required", "extras", "preferences", "tucked"],
+      "severity": 3,
+      "description": "A required home branch choice sits inside a closed section that looks optional.",
+      "trigger": "Submit the join form without opening 'Extras and preferences'."
+    },
+    {
+      "id": "holdout_library-bookmark-button",
+      "page": "/holdout_library/catalogue.html",
+      "element": "Icon-only bookmark button next to each book",
+      "element_keywords": ["button", "icon", "bookmark", "reserve"],
+      "category": "unlabelled_control",
+      "cause_keywords": ["label", "unlabelled", "unlabeled", "name", "icon", "text"],
+      "severity": 3,
+      "description": "The only control for reserving a book is an icon with no text or accessible name.",
+      "trigger": "Look for a way to reserve a book in the list."
+    },
+    {
+      "id": "holdout_library-back-goes-home",
+      "page": "/holdout_library/reserve.html",
+      "element": "'Back to the book list' button on the reserve page",
+      "element_keywords": ["back", "list"],
+      "category": "broken_navigation",
+      "cause_keywords": ["home", "homepage", "wrong", "instead", "start"],
+      "severity": 2,
+      "description": "The button promises to return to the book list but drops the user on the home page.",
+      "trigger": "On the reserve page, press 'Back to the book list'."
+    }
+  ]
+}

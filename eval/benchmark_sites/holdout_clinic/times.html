@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose a time - Willow Street Clinic</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="index.html">Willow Street Clinic</a></header>
+<main>
+<div data-bug-id="holdout_clinic-back-skips-step">
+  <section id="who">
+    <h1>Step 1: Who would you like to see?</h1>
+    <div class="item"><span>Dr. Amara Lindqvist, general practice</span><button type="button" data-doc="Dr. Amara Lindqvist">Select</button></div>
+    <div class="item"><span>Dr. Tomas Rey, general practice</span><button type="button" data-doc="Dr. Tomas Rey">Select</button></div>
+  </section>
+  <section id="slot" class="hidden">
+    <h1>Step 2: Pick a time</h1>
+    <p>Appointments with <strong id="docname"></strong></p>
+    <div class="item"><span>Monday 11 January, 9:30am</span><button type="button" data-time="Monday 11 January, 9:30am">Choose</button></div>
+    <div class="item"><span>Tuesday 12 January, 2:00pm</span><button type="button" data-time="Tuesday 12 January, 2:00pm">Choose</button></div>
+    <div class="item"><span>Thursday 14 January, 11:15am</span><button type="button" data-time="Thursday 14 January, 11:15am">Choose</button></div>
+  </section>
+</div>
+</main>
+<script>
+var doc = "";
+document.querySelectorAll("[data-doc]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    doc = b.getAttribute("data-doc");
+    document.getElementById("docname").textContent = doc;
+    document.getElementById("who").classList.add("hidden");
+    document.getElementById("slot").classList.remove("hidden");
+  });
+});
+document.querySelectorAll("[data-time]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    location.href = "details.html?doc=" + encodeURIComponent(doc) + "&time=" + encodeURIComponent(b.getAttribute("data-time"));
+  });
+});
+</script>
+</body>
+</html>

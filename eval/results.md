@@ -13,11 +13,11 @@ Recall = planted bugs found / planted bugs. Precision = findings that match a pl
 | groq:openai/gpt-oss-20b | persona_rules | Priya | 4/4 | 6/18 | 33% | 75% | 0.0 | 25% | 9.0 | 13437 |
 | groq:openai/gpt-oss-20b | persona_rules | all panels together | 2/4 | 6/12 | 50% | 53% | None | 0% | 14.5 | 22898 |
 | ollama:llama3:latest | baseline | Meera + Priya | 4/4 | 3/18 | 17% | 50% | 0.0 | 12% | 7.0 | 6498 |
-| ollama:llama3:latest | persona_rules | Dev + Priya | 4/4 | 7/18 | 39% | 89% | 2.0 | 12% | 14.1 | 19360 |
+| ollama:llama3:latest | persona_rules | Dev + Priya | 4/4 | 7/18 | 39% | 73% | 2.0 | 12% | 14.1 | 19360 |
 | ollama:llama3:latest | persona_rules | Meera + Priya | 4/4 | 4/18 | 22% | 57% | 0.0 | 12% | 7.0 | 7770 |
-| ollama:llama3:latest | persona_rules | all panels together | 4/4 | 7/18 | 39% | 75% | 2.0 | 12% | 10.6 | 13565 |
-| ollama:qwen2.5-coder:7b | persona_rules | Dev + Priya | 4/4 | 5/18 | 28% | 83% | 0.0 | 25% | 13.6 | 19210 |
-| ollama:qwen2.5:7b-instruct | persona_rules | Dev + Priya | 4/4 | 8/18 | 44% | 80% | 1.0 | 0% | 14.5 | 20650 |
+| ollama:llama3:latest | persona_rules | all panels together | 4/4 | 7/18 | 39% | 67% | 2.0 | 12% | 10.6 | 13565 |
+| ollama:qwen2.5-coder:7b | persona_rules | Dev + Priya | 4/4 | 4/18 | 22% | 67% | 0.0 | 25% | 13.6 | 19210 |
+| ollama:qwen2.5:7b-instruct | persona_rules | Dev + Priya | 4/4 | 7/18 | 39% | 64% | 1.0 | 0% | 14.5 | 21296 |
 
 **groq:openai/gpt-oss-120b / persona_rules / Dev + Priya** missed bugs: checkout: checkout-02, checkout-04, checkout-05, checkout-06, settings: settings-02, settings-03, settings-04, settings-05, settings-06, signup: signup-02, signup-04, signup-06. Ambiguous matches (logged, not counted without a judge): 10.
 Per-persona detection rate: {'Dev (curious explorer)': 0.167, 'Priya (first-year student)': 0.333}
@@ -40,14 +40,14 @@ Per-persona detection rate: {'Dev (curious explorer)': 0.278, 'Priya (first-year
 **ollama:llama3:latest / persona_rules / Meera + Priya** missed bugs: checkout: checkout-02, checkout-03, checkout-05, checkout-06, settings: settings-02, settings-03, settings-04, settings-05, settings-06, signup: signup-02, signup-03, signup-04, signup-05, signup-06. Ambiguous matches (logged, not counted without a judge): 5.
 Per-persona detection rate: {'Meera (screen-reader user)': 0.167, 'Priya (first-year student)': 0.222}
 
-**ollama:llama3:latest / persona_rules / all panels together** missed bugs: settings: settings-02, settings-06, checkout: checkout-02, checkout-03, checkout-05, checkout-06, signup: signup-02, signup-03, signup-04, signup-05, signup-06. Ambiguous matches (logged, not counted without a judge): 7.
+**ollama:llama3:latest / persona_rules / all panels together** missed bugs: checkout: checkout-02, checkout-03, checkout-05, checkout-06, signup: signup-02, signup-03, signup-04, signup-05, signup-06, settings: settings-02, settings-06. Ambiguous matches (logged, not counted without a judge): 7.
 Per-persona detection rate: {'Dev (curious explorer)': 0.278, 'Meera (screen-reader user)': 0.167, 'Priya (first-year student)': 0.333}
 
-**ollama:qwen2.5-coder:7b / persona_rules / Dev + Priya** missed bugs: checkout: checkout-02, checkout-03, checkout-05, checkout-06, settings: settings-02, settings-03, settings-04, settings-05, settings-06, signup: signup-02, signup-04, signup-05, signup-06. Ambiguous matches (logged, not counted without a judge): 1.
-Per-persona detection rate: {'Dev (curious explorer)': 0.278, 'Priya (first-year student)': 0.167}
+**ollama:qwen2.5-coder:7b / persona_rules / Dev + Priya** missed bugs: checkout: checkout-02, checkout-03, checkout-05, checkout-06, settings: settings-02, settings-03, settings-04, settings-05, settings-06, signup: signup-02, signup-03, signup-04, signup-05, signup-06. Ambiguous matches (logged, not counted without a judge): 2.
+Per-persona detection rate: {'Dev (curious explorer)': 0.222, 'Priya (first-year student)': 0.167}
 
-**ollama:qwen2.5:7b-instruct / persona_rules / Dev + Priya** missed bugs: checkout: checkout-02, checkout-05, checkout-06, settings: settings-03, settings-04, settings-05, settings-06, signup: signup-04, signup-05, signup-06. Ambiguous matches (logged, not counted without a judge): 2.
-Per-persona detection rate: {'Dev (curious explorer)': 0.444, 'Priya (first-year student)': 0.222}
+**ollama:qwen2.5:7b-instruct / persona_rules / Dev + Priya** missed bugs: checkout: checkout-02, checkout-03, checkout-05, checkout-06, settings: settings-02, settings-03, settings-04, settings-06, signup: signup-03, signup-04, signup-06. Ambiguous matches (logged, not counted without a judge): 3.
+Per-persona detection rate: {'Dev (curious explorer)': 0.389, 'Priya (first-year student)': 0.278}
 
 ## 2. Real public sites (task completion)
 
@@ -93,3 +93,11 @@ Same site, same model; only the capability changes. Visual and phone-only bugs a
 | mobile | phone-persona | ollama:qwen2.5:7b-instruct | 1 | 3/3 | 100% | 4 | 1 | 0/1 | 9016 |
 | visual | text-only | ollama:qwen2.5vl:3b | 2 | 1/3 | 33% | 1 | 0 | 0/2 | 9624 |
 | visual | vision | ollama:qwen2.5vl:3b | 2 | 1/3 | 33% | 1 | 0 | 0/2 | 21226 |
+
+## 5. Unseen sites (holdout)
+
+Two sites with planted bugs, written by an author who had not seen the detectors, and not used to tune anything.
+
+| Model | Personas | Bugs found | Recall | Precision | Goal reached | Avg steps |
+|---|---|---|---|---|---|---|
+| ollama:qwen2.5:7b-instruct | Dev + Priya | 0/8 | 0% | 0% | 0% | 14.5 |

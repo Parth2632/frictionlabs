@@ -41,6 +41,7 @@ class PlantedBug(BaseModel):
     element: str  # plain-English description, as a human tester would phrase it
     element_keywords: list[str] = Field(min_length=1)  # lowercase words used by the rule matcher
     category: Category
+    cause_keywords: list[str] = []  # a finding must mention one of these (see scorer.Bug)
     severity: int = Field(ge=1, le=4)  # 1 cosmetic .. 4 blocks the task
     description: str  # what is wrong
     trigger: str  # what an agent must do to run into it

@@ -16,6 +16,7 @@ harness stops cleanly and reports what it has; run it again later to continue.
 
 import argparse
 import asyncio
+import functools
 import json
 import sys
 import time
@@ -47,6 +48,8 @@ EVAL = ROOT / "eval"
 CACHE = EVAL / "cache"
 PLANTED_SITES = ["signup", "checkout", "settings", "control"]  # v1: text-only
 V2_SITES = ["visual", "mobile"]  # v2: need screenshots / a phone viewport
+# Written without sight of the detectors and never to be tuned on: the honest number.
+HOLDOUT_SITES = ["holdout_library", "holdout_clinic"]
 MOBILE_PERSONA = "mobile_commuter"
 BENCH_BASE = "http://localhost:8080"
 # Two audiences that should lead to visibly different personas and findings.
@@ -147,14 +150,14 @@ def cached_or_run(path: Path, args, **kw) -> dict | None:
 # ---------------- suites ----------------
 
 
-def run_planted(args, model_spec, strategy):
+def run_planted(args, model_spec, strategy, suite="planted", sites=PLANTED_SITES):
     keys = args.personas.split(",")
-    for site in PLANTED_SITES:
+    for site in sites:
         gt = json.loads((EVAL / "ground_truth" / f"{site}.json").read_text(encoding="utf-8"))
         tag = f"{len(keys)}p{args.max_steps}s-{'+'.join(keys)}"
-        path = cache_path("planted", site, model_spec, strategy, tag)
-        print(f"[planted] {site} | {model_spec} | {strategy}" + ("  (cached)" if path.exists() else ""))
-        cached_or_run(path, args, suite="planted", site_id=site, url=BENCH_BASE + gt["start_path"],
+        path = cache_path(suite, site, model_spec, strategy, tag)
+        print(f"[{suite}] {site} | {model_spec} | {strategy}" + ("  (cached)" if path.exists() else ""))
+        cached_or_run(path, args, suite=suite, site_id=site, url=BENCH_BASE + gt["start_path"],
                       goal=gt["goal"], success=gt["success"], audience=gt["audience"],
                       model_spec=model_spec, strategy=strategy, persona_keys=keys,
                       max_steps=args.max_steps)
@@ -241,7 +244,8 @@ def _planted_row(model, strategy, panel, sites) -> dict | None:
         if not gt["bugs"]:
             control.append(len(rec["issues"]))
             continue
-        bugs = [Bug(b["id"], b["page"], b["category"], b["element_keywords"]) for b in gt["bugs"]]
+        bugs = [Bug(b["id"], b["page"], b["category"], b["element_keywords"], b.get("cause_keywords", []))
+                for b in gt["bugs"]]
         scores.append(score_site(site, bugs, to_issues(rec)))
     if not scores:
         return None
@@ -259,10 +263,10 @@ def _planted_row(model, strategy, panel, sites) -> dict | None:
     }
 
 
-def planted_rows(records) -> list[dict]:
+def planted_rows(records, suite="planted") -> list[dict]:
     by_panel = defaultdict(lambda: defaultdict(dict))  # (model, strategy) -> panel -> site -> cell
     for r in records:
-        if r["suite"] == "planted" and not r.get("error"):
+        if r["suite"] == suite and not r.get("error"):
             by_panel[(r["model"], r["strategy"])][_pset(r)][r["site"]] = r
     rows = []
     for (model, strategy), panels in sorted(by_panel.items()):
@@ -352,11 +356,25 @@ def personalization_rows(records) -> list[dict]:
     return rows
 
 
+def holdout_table(rows) -> list[str]:
+    md = ["", "## 5. Unseen sites (holdout)", "",
+          "Two sites with planted bugs, written by an author who had not seen the detectors, and not "
+          "used to tune anything.", "",
+          "| Model | Personas | Bugs found | Recall | Precision | Goal reached | Avg steps |",
+          "|---|---|---|---|---|---|---|"]
+    pct = lambda x: "n/a" if x is None else f"{x:.0%}"  # noqa: E731
+    md += [f"| {r['model']} | {r['panel']} | {r['bugs_found']}/{r['bugs']} | {pct(r['recall'])} | "
+           f"{pct(r['precision'])} | {pct(r['completion_rate'])} | {r['avg_steps']} |" for r in rows]
+    return md if rows else md[:-2] + ["_not run yet_"]
+
+
 def write_outputs(records):
+    holdout = planted_rows(records, "holdout")
     planted, real, pers = planted_rows(records), real_rows(records), personalization_rows(records)
     v2 = v2_rows(records)
     (EVAL / "results.json").write_text(json.dumps(
-        {"planted": planted, "real": real, "personalization": pers, "v2": v2}, indent=2),
+        {"planted": planted, "real": real, "personalization": pers, "v2": v2, "holdout": holdout},
+        indent=2),
         encoding="utf-8")
 
     pct = lambda x: "n/a" if x is None else f"{x:.0%}"  # noqa: E731
@@ -420,6 +438,7 @@ def write_outputs(records):
                   f"{r['goal_reached']} | {r['tokens_per_persona']} |")
     if not v2:
         md.append("| _no v2 runs yet_ | | | | | | | | | |")
+    md += holdout_table(holdout)
     (EVAL / "results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
     # Mirror the headline numbers into the eval_results table for the dashboard / API.
@@ -455,12 +474,13 @@ def main():
     if args.report_only:
         args.dry_run = True
 
-    suites = ["planted", "v2", "real", "personalization"] if args.suite == "all" else [args.suite]
+    suites = ["planted", "v2", "real", "personalization", "holdout"] if args.suite == "all" else [args.suite]
     try:
         for model in args.models.split(","):
             for strategy in args.strategies.split(","):
                 for suite in suites:
-                    {"planted": run_planted, "v2": run_v2, "real": run_real,
+                    holdout = functools.partial(run_planted, suite="holdout", sites=HOLDOUT_SITES)
+                    {"planted": run_planted, "v2": run_v2, "real": run_real, "holdout": holdout,
                      "personalization": run_personalization}[suite](args, model, strategy)
     except QuotaExhausted:
         pass

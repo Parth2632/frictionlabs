@@ -130,7 +130,10 @@ _COLLECT_JS = """
     return [before, after].filter(Boolean).join(' / ');
   };
 
-  const found = [...document.querySelectorAll(SELECTOR)].filter(visible);
+  // Hidden from screen readers AND from the keyboard on purpose: a mouse-only duplicate of a
+  // named control (an invisible overlay on a tile). Listing it would report it as unnamed.
+  const duplicate = (el) => el.tabIndex < 0 && el.closest('[aria-hidden="true"]');
+  const found = [...document.querySelectorAll(SELECTOR)].filter(el => visible(el) && !duplicate(el));
   const elements = found.slice(0, limits.maxElements).map((el, i) => {
     el.setAttribute('data-fl-id', String(i + 1));
     const name = nameOf(el);
@@ -291,8 +294,32 @@ class Observation:
         return hashlib.sha1(self.render().encode()).hexdigest()[:12]
 
 
+async def _ask_browser_for_names(page: Page, elements: list[dict]) -> None:
+    """Our script only knows the common ways of naming a control. Before calling one unnamed, ask
+    Chrome what name it would give a screen reader: a nested aria-label, an SVG title, etc."""
+    unnamed = [e for e in elements if not e["name"]]
+    if not unnamed:
+        return
+    cdp = await page.context.new_cdp_session(page)
+    try:
+        for e in unnamed:
+            found = await cdp.send("Runtime.evaluate", {
+                "expression": f"document.querySelector('[data-fl-id=\\'{e['id']}\\']')"})
+            node = found["result"].get("objectId")
+            if not node:
+                continue
+            tree = await cdp.send("Accessibility.getPartialAXTree",
+                                  {"objectId": node, "fetchRelatives": False})
+            name = " ".join(str(tree["nodes"][0].get("name", {}).get("value", "")).split())
+            if name:
+                e["name"], e["context"] = name, ""
+    finally:
+        await cdp.detach()
+
+
 async def perceive(page: Page) -> Observation:
     raw = await page.evaluate(_COLLECT_JS, {"maxElements": MAX_ELEMENTS, "maxText": MAX_TEXT_CHARS})
+    await _ask_browser_for_names(page, raw["elements"])
     return Observation(
         url=raw["url"],
         title=raw["title"],

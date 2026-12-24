@@ -42,7 +42,7 @@ def test_scoring_counts_detected_bugs_false_positives_and_personas():
 
     summary = summarize_planted([s], control_findings=[0, 2])
     assert summary["recall"] == round(2 / 3, 3)
-    assert summary["precision"] == round(2 / 3, 3)
+    assert summary["precision"] == round(2 / 5, 3)  # the 2 control-site findings are wrong too
     assert summary["fp_rate"] == 1.0  # (0 + 2) / 2 control runs
     assert summary["per_persona_detection"] == {"A": round(2 / 3, 3), "B": round(1 / 3, 3)}
 
@@ -63,3 +63,17 @@ def test_one_finding_matches_at_most_one_bug():
     two_bugs = [Bug("a", "/p/", "dead_end", ["dead end"]), Bug("b", "/p/", "dead_end", ["dead end"])]
     s = score_site("p", two_bugs, [issue("/p/", "dead_end", "a dead end")])
     assert len(s.detected) == 1
+
+
+def test_right_control_for_the_wrong_reason_does_not_count():
+    bug = Bug("b", "/p", "misleading_label", ["opt out"], cause_keywords=["enabled"])
+    wrong = Issue("/p", "misleading_label", "Opt out", "the page did not change")
+    right = Issue("/p", "misleading_label", "Opt out", "the status then said enabled")
+    assert classify(wrong, bug) == "maybe"
+    assert classify(right, bug) == "yes"
+
+
+def test_control_site_findings_lower_precision():
+    bug = Bug("b", "/p", "vague_error", ["error"])
+    score = score_site("s", [bug], [Issue("/p", "vague_error", "error", "error")])
+    assert summarize_planted([score], [1])["precision"] == 0.5

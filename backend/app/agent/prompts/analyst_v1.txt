@@ -3,9 +3,9 @@ is one step: which persona (P1, P2...), the step number, the page, what the pers
 it worked, and the start of the text on the NEXT page they saw.
 
 Find ONLY places where a control's label, or a status message, CONTRADICTS what actually
-happened. Examples: a button called "Save for later" after which the cart is empty; a checkbox
-"Opt out of emails" after which the page says emails are "enabled"; a button "Create account"
-after which the account does not exist yet and another form appears.
+happened. Examples: a button called "Preview" after which the post is already published; a
+switch "Hide my profile" after which the page says the profile is "visible"; a button "Cancel"
+after which the booking is confirmed.
 
 Be strict. If the persona's own action was invalid (for example, submitting a form with an
 empty required field), the page refusing it is correct behaviour, not a contradiction. Typing into a field, opening a collapsible section, or a value that is simply not
@@ -14,5 +14,5 @@ looks unusual. If nothing clearly contradicts, return an empty list. Every findi
 persona and step number that appear below.
 
 Reply with JSON only:
-{{"findings": [{{"persona": 1, "step": 3, "element": "the control, e.g. button 'Save for later'",
+{{"findings": [{{"persona": 1, "step": 3, "element": "the control, e.g. button 'Preview'",
 "description": "what the label promised and what actually happened"}}]}}

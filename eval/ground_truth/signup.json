@@ -30,6 +30,7 @@
       "page": "/signup/profile.html",
       "element": "error message shown after pressing Finish with a weak password",
       "element_keywords": ["error", "something went wrong", "try again", "password", "message"],
+      "cause_keywords": ["error", "went wrong", "try again"],
       "category": "vague_error",
       "severity": 3,
       "description": "The password rule (12+ characters and a symbol) is never shown. A weak password is rejected on step 2 with 'Something went wrong', far from the password field and with no cause.",

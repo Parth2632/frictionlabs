@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your details - Willow Street Clinic</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="index.html">Willow Street Clinic</a></header>
+<main id="main">
+<h1>Step 3: Your details</h1>
+<p id="summary"></p>
+<form id="details" novalidate>
+  <label for="name">Full name</label>
+  <input type="text" id="name">
+  <label for="dob">Date of birth</label>
+  <input type="text" id="dob" placeholder="DD/MM/YYYY">
+  <label for="phone">Phone number</label>
+  <input type="tel" id="phone">
+  <label for="reason">Reason for visit</label>
+  <select id="reason">
+    <option>Routine check-up</option>
+    <option>Follow-up visit</option>
+    <option>Something else</option>
+  </select>
+  <div id="msg" class="error hidden" role="alert" data-bug-id="holdout_clinic-unexplained-rejection"></div>
+  <div class="actions"><button type="submit" data-bug-id="holdout_clinic-save-actually-books">Save details</button></div>
+</form>
+</main>
+<script>
+var q = new URLSearchParams(location.search);
+var doc = q.get("doc") || "Dr. Amara Lindqvist";
+var time = q.get("time") || "Monday 11 January, 9:30am";
+document.getElementById("summary").textContent = doc + " - " + time;
+document.getElementById("details").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var v = function (id) { return document.getElementById(id).value.trim(); };
+  if (!v("name") || !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v("dob")) || !/^\d{7,15}$/.test(v("phone"))) {
+    var msg = document.getElementById("msg");
+    msg.textContent = "Sorry, something isn't right. Please review and try again.";
+    msg.classList.remove("hidden");
+    return;
+  }
+  var main = document.getElementById("main");
+  main.innerHTML = '<h1>Thank you</h1><div class="ok">Your appointment is booked.</div><p id="done"></p>' +
+    '<div class="actions"><a class="btn" href="index.html">Return to the home page</a></div>';
+  document.getElementById("done").textContent = doc + ", " + time + " (" + "reference WS-30561)";
+});
+</script>
+</body>
+</html>

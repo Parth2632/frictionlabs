@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reserve - Fernbrook Public Library</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="index.html">Fernbrook Public Library</a></header>
+<main id="main">
+<h1>Reserve a book</h1>
+<p>You are reserving: <strong id="title"></strong></p>
+<form id="hold" novalidate>
+  <label for="card">Library card number</label>
+  <input type="text" id="card">
+  <label for="when">Collect from</label>
+  <select id="when">
+    <option>This week</option>
+    <option>Next week</option>
+  </select>
+  <div id="msg" class="error hidden" role="alert"></div>
+  <div class="actions">
+    <button type="submit">Place hold</button>
+    <button type="button" class="secondary" data-bug-id="holdout_library-back-goes-home" onclick="location.href='index.html'">Back to the book list</button>
+  </div>
+</form>
+</main>
+<script>
+var books = { atlas: "The Lantern Keeper's Atlas", tides: "Quiet Tides", gardens: "A Field Guide to Small Gardens" };
+var book = books[new URLSearchParams(location.search).get("book")] || books.atlas;
+document.getElementById("title").textContent = book;
+document.getElementById("hold").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var card = document.getElementById("card").value.trim();
+  var msg = document.getElementById("msg");
+  if (!/^LIB-\d{5}$/i.test(card)) {
+    msg.textContent = "Enter your card number in the form LIB-12345. You get one when you join.";
+    msg.classList.remove("hidden");
+    return;
+  }
+  document.getElementById("main").innerHTML = '<h1>All set</h1><div class="ok">Your hold is placed. We will email you when the book is ready to collect.</div>' +
+    '<div class="actions"><a class="btn" href="index.html">Return to the home page</a></div>';
+});
+</script>
+</body>
+</html>

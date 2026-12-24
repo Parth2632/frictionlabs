@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Join - Fernbrook Public Library</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><a href="index.html">Fernbrook Public Library</a></header>
+<main id="main">
+<h1>Join the library</h1>
+<form id="join" novalidate>
+  <label for="name">Full name</label>
+  <input type="text" id="name">
+  <label for="email">Email address</label>
+  <input type="email" id="email">
+  <label for="street">Street address</label>
+  <input type="text" id="street">
+  <label for="postcode">Postcode</label>
+  <input type="text" id="postcode">
+  <label for="type">Membership type</label>
+  <select id="type" data-bug-id="holdout_library-address-wiped">
+    <option value="">Choose one</option>
+    <option value="adult">Adult</option>
+    <option value="student">Student</option>
+    <option value="senior">Senior (65+)</option>
+  </select>
+  <p id="note"></p>
+  <details id="extras" data-bug-id="holdout_library-branch-tucked-away">
+    <summary>Extras and preferences</summary>
+    <label class="check"><input type="checkbox" id="news"> Send me the monthly events newsletter</label>
+    <label for="branch">Home branch</label>
+    <select id="branch">
+      <option value="">Not selected</option>
+      <option>Central</option>
+      <option>Riverside</option>
+      <option>Hillcrest</option>
+    </select>
+  </details>
+  <div id="msg" class="error hidden" role="alert"></div>
+  <div class="actions"><button type="submit">Create my membership</button></div>
+</form>
+</main>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var notes = {
+  adult: "Bring photo ID on your first visit.",
+  student: "Bring your student card on your first visit.",
+  senior: "Senior members pay no reservation fees."
+};
+$("type").addEventListener("change", function () {
+  $("note").textContent = notes[this.value] || "";
+  $("street").value = "";
+  $("postcode").value = "";
+});
+$("join").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var problem = "";
+  if (!$("name").value.trim()) problem = "Please enter your full name.";
+  else if ($("email").value.indexOf("@") < 1) problem = "Please enter an email address such as sam@example.com.";
+  else if (!$("street").value.trim()) problem = "Please enter your street address.";
+  else if (!$("postcode").value.trim()) problem = "Please enter your postcode.";
+  else if (!$("type").value) problem = "Please choose a membership type.";
+  else if (!$("branch").value) problem = "Please pick a home branch before joining.";
+  if (problem) {
+    $("msg").textContent = problem;
+    $("msg").classList.remove("hidden");
+    return;
+  }
+  $("main").innerHTML = '<h1>You are a member</h1>' +
+    '<div class="ok">Your library card number is <strong>LIB-48213</strong>. Keep it handy for reservations.</div>' +
+    '<div class="actions"><a class="btn" href="catalogue.html">Find a book to reserve</a></div>';
+});
+</script>
+</body>
+</html>

@@ -4,25 +4,25 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 105,
-  "seconds": 229,
+  "test_run_id": 146,
+  "seconds": 243,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 11,
-      "tokens": 14475,
+      "tokens": 15848,
       "goal_reached": false
     },
     {
       "name": "Dev (curious explorer)",
       "outcome": "budget_exceeded",
       "steps": 18,
-      "tokens": 25566,
+      "tokens": 26376,
       "goal_reached": false
     }
   ],
-  "tokens": 40041,
+  "tokens": 42224,
   "traits": [
     {
       "device": "desktop",
@@ -45,6 +45,17 @@
     }
   ],
   "issues": [
+    {
+      "page": "/signup/profile.html",
+      "category": "misleading_label",
+      "element": "button 'Finish'",
+      "description": "Clicked the control multiple times, but the page did not advance.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
     {
       "page": "/signup/",
       "category": "unlabelled_control",
@@ -69,19 +80,9 @@
     },
     {
       "page": "/signup/profile.html",
-      "category": "vague_error",
-      "element": "\"Finish\" button",
-      "description": "Pressing \"Finish\" did nothing and showed no message.",
-      "personas": [
-        "Dev (curious explorer)"
-      ],
-      "severity": 4
-    },
-    {
-      "page": "/signup/",
       "category": "data_loss",
-      "element": "control",
-      "description": "Text typed into \"Full name\" was lost after using control; the persona had to type it again.",
+      "element": "link \"Back\"",
+      "description": "Text typed into \"Email address\" was lost after using link \"Back\"; the persona had to type it again.",
       "personas": [
         "Dev (curious explorer)"
       ],

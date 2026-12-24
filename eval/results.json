@@ -480,8 +480,8 @@
       "bugs": 18,
       "bugs_found": 7,
       "recall": 0.389,
-      "precision": 0.889,
-      "findings": 9,
+      "precision": 0.727,
+      "findings": 11,
       "true_positive_findings": 8,
       "fp_rate": 2.0,
       "per_persona_detection": {
@@ -626,8 +626,8 @@
       "bugs": 18,
       "bugs_found": 7,
       "recall": 0.389,
-      "precision": 0.75,
-      "findings": 16,
+      "precision": 0.667,
+      "findings": 18,
       "true_positive_findings": 12,
       "fp_rate": 2.0,
       "per_persona_detection": {
@@ -640,6 +640,20 @@
       "avg_steps": 10.6,
       "avg_tokens_per_persona": 13565,
       "ambiguous": [
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
         {
           "bug": "settings-03",
           "page": "/settings/",
@@ -674,27 +688,9 @@
           "category": "hidden_required_field",
           "element": "required item named in the error \"Marketing emails: enabled\"",
           "judge_says_match": null
-        },
-        {
-          "bug": "signup-05",
-          "page": "/signup/",
-          "category": "data_loss",
-          "element": "button \"Create account\"",
-          "judge_says_match": null
-        },
-        {
-          "bug": "signup-04",
-          "page": "/signup/",
-          "category": "data_loss",
-          "element": "button \"Create account\"",
-          "judge_says_match": null
         }
       ],
       "missed": {
-        "settings": [
-          "settings-02",
-          "settings-06"
-        ],
         "checkout": [
           "checkout-02",
           "checkout-03",
@@ -707,6 +703,10 @@
           "signup-04",
           "signup-05",
           "signup-06"
+        ],
+        "settings": [
+          "settings-02",
+          "settings-06"
         ]
       }
     },
@@ -721,17 +721,17 @@
         "signup"
       ],
       "bugs": 18,
-      "bugs_found": 5,
-      "recall": 0.278,
-      "precision": 0.833,
+      "bugs_found": 4,
+      "recall": 0.222,
+      "precision": 0.667,
       "findings": 6,
-      "true_positive_findings": 5,
+      "true_positive_findings": 4,
       "fp_rate": 0.0,
       "per_persona_detection": {
-        "Dev (curious explorer)": 0.278,
+        "Dev (curious explorer)": 0.222,
         "Priya (first-year student)": 0.167
       },
-      "ambiguous_pairs": 1,
+      "ambiguous_pairs": 2,
       "completion_rate": 0.25,
       "avg_steps": 13.6,
       "avg_tokens_per_persona": 19210,
@@ -741,6 +741,13 @@
           "page": "/checkout/gift.html",
           "category": "dead_end",
           "element": "page with no links, buttons or fields",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-03",
+          "page": "/signup/profile.html",
+          "category": "vague_error",
+          "element": "\"Finish\" button",
           "judge_says_match": null
         }
       ],
@@ -760,6 +767,7 @@
         ],
         "signup": [
           "signup-02",
+          "signup-03",
           "signup-04",
           "signup-05",
           "signup-06"
@@ -777,21 +785,28 @@
         "signup"
       ],
       "bugs": 18,
-      "bugs_found": 8,
-      "recall": 0.444,
-      "precision": 0.8,
-      "findings": 10,
-      "true_positive_findings": 8,
+      "bugs_found": 7,
+      "recall": 0.389,
+      "precision": 0.636,
+      "findings": 11,
+      "true_positive_findings": 7,
       "fp_rate": 1.0,
       "per_persona_detection": {
-        "Dev (curious explorer)": 0.444,
-        "Priya (first-year student)": 0.222
+        "Dev (curious explorer)": 0.389,
+        "Priya (first-year student)": 0.278
       },
-      "ambiguous_pairs": 2,
+      "ambiguous_pairs": 3,
       "completion_rate": 0.0,
       "avg_steps": 14.5,
-      "avg_tokens_per_persona": 20650,
+      "avg_tokens_per_persona": 21296,
       "ambiguous": [
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        },
         {
           "bug": "settings-02",
           "page": "/settings/",
@@ -800,28 +815,29 @@
           "judge_says_match": null
         },
         {
-          "bug": "signup-05",
-          "page": "/signup/",
-          "category": "data_loss",
-          "element": "control",
+          "bug": "signup-04",
+          "page": "/signup/profile.html",
+          "category": "misleading_label",
+          "element": "button 'Finish'",
           "judge_says_match": null
         }
       ],
       "missed": {
         "checkout": [
           "checkout-02",
+          "checkout-03",
           "checkout-05",
           "checkout-06"
         ],
         "settings": [
+          "settings-02",
           "settings-03",
           "settings-04",
-          "settings-05",
           "settings-06"
         ],
         "signup": [
+          "signup-03",
           "signup-04",
-          "signup-05",
           "signup-06"
         ]
       }
@@ -1027,6 +1043,44 @@
       "personas": 2,
       "goal_reached": "0/2",
       "tokens_per_persona": 21226
+    }
+  ],
+  "holdout": [
+    {
+      "model": "ollama:qwen2.5:7b-instruct",
+      "strategy": "persona_rules",
+      "panel": "Dev + Priya",
+      "sites_run": [
+        "holdout_clinic",
+        "holdout_library"
+      ],
+      "bugs": 8,
+      "bugs_found": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "findings": 2,
+      "true_positive_findings": 0,
+      "fp_rate": null,
+      "per_persona_detection": {},
+      "ambiguous_pairs": 0,
+      "completion_rate": 0.0,
+      "avg_steps": 14.5,
+      "avg_tokens_per_persona": 23653,
+      "ambiguous": [],
+      "missed": {
+        "holdout_clinic": [
+          "holdout_clinic-back-skips-step",
+          "holdout_clinic-newcomer-page-stuck",
+          "holdout_clinic-save-actually-books",
+          "holdout_clinic-unexplained-rejection"
+        ],
+        "holdout_library": [
+          "holdout_library-address-wiped",
+          "holdout_library-back-goes-home",
+          "holdout_library-bookmark-button",
+          "holdout_library-branch-tucked-away"
+        ]
+      }
     }
   ]
 }

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.agent import prompts
 from app.analysis.aggregator import MISLEADING, Finding, norm_page
+from app.analysis.textutil import words
 from app.llm.client import LLMClient, LLMError
 from app.models import PersonaRun, Step
 
@@ -36,6 +37,29 @@ def _describe(step: Step) -> str:
     return what
 
 
+_FILLER = frozenset("the all and for now here this that page view see more our your".split())
+
+
+def _link_kept_its_promise(step: Step, after: Step) -> bool:
+    """A link that led to a different page which mentions what the link said did not lie. Small
+    models get this wrong, because the top of every page on a site reads the same."""
+    target = (step.signals or {}).get("target") or {}
+    if target.get("role") != "link" or norm_page(step.url) == norm_page(after.url):
+        return False
+    signals = after.signals or {}
+    there = words(" ".join([signals.get("title", ""), norm_page(after.url),
+                            signals.get("text_excerpt", ""), *signals.get("words", [])]))
+    there |= {w.rstrip("s") for w in there}
+    promised = words(target.get("name", "")) - _FILLER
+    return bool(promised) and all(w in there or w.rstrip("s") in there for w in promised)
+
+
+def _is_download(step: Step) -> bool:
+    """A download leaves the page as it was; that is not a broken promise."""
+    name = ((step.signals or {}).get("target") or {}).get("name", "")
+    return name.lower().startswith("download")
+
+
 _NOT_PROMISING = {"textbox", "searchbox", "combobox", "listbox", "disclosure", "summary", "tab"}
 
 
@@ -51,15 +75,20 @@ async def llm_findings(db: Session, llm: LLMClient, test_run_id: int) -> list[Fi
     lines: list[str] = []
     seen_after: set[tuple[int, int]] = set()
     index: dict[tuple[int, int], tuple[int, Step]] = {}  # (persona no, step no) -> step
+    kept: set[tuple[int, int]] = set()  # (run id, step idx) whose label clearly did not lie
     for p_no, run in enumerate(runs, start=1):
         steps = list(db.scalars(select(Step).where(Step.persona_run_id == run.id).order_by(Step.idx)))
         for i, s in enumerate(steps):
             if s.action.get("type") in ("scroll", "wait", "done", "give_up", "blocked"):
                 continue
-            after = ((steps[i + 1].signals or {}).get("text_excerpt", "") if i + 1 < len(steps)
-                     else "")
+            following = steps[i + 1] if i + 1 < len(steps) else None
+            after = (following.signals or {}).get("text_excerpt", "") if following else ""
+            title = (following.signals or {}).get("title", "")[:60] if following else ""
+            arrived = f'now on {norm_page(following.url)} "{title}"' if following else "nothing seen after"
+            if _is_download(s) or (following and _link_kept_its_promise(s, following)):
+                kept.add((run.id, s.idx))
             lines.append(f"P{p_no} step {s.idx + 1} | {norm_page(s.url)} | {_describe(s)} | "
-                         f'{s.outcome[:40]} | next page text: "{after[:160]}"')
+                         f'{s.outcome[:40]} | {arrived} | next page text: "{after[:160]}"')
             index[(p_no, s.idx + 1)] = (run.id, s)
             if after.strip():
                 seen_after.add((p_no, s.idx + 1))
@@ -87,7 +116,7 @@ async def llm_findings(db: Session, llm: LLMClient, test_run_id: int) -> list[Fi
         # its label": a text box not being echoed back, or hidden text not being in the page
         # excerpt, is not a bug. Only controls that promise an outcome qualify.
         # With no page seen afterwards there is nothing for the label to contradict.
-        if (run_id, step.idx) not in followed:
+        if (run_id, step.idx) not in followed or (run_id, step.idx) in kept:
             continue
         role = ((step.signals or {}).get("target") or {}).get("role", "")
         if step.action.get("type") == "type" or role in _NOT_PROMISING:

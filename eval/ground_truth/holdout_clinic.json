@@ -1,0 +1,55 @@
+{
+  "site": "holdout_clinic",
+  "version": 1,
+  "device": "desktop",
+  "start_path": "/holdout_clinic/",
+  "goal": "As a new patient, book a routine check-up appointment.",
+  "audience": "An adult who has just moved to the area and has never visited this clinic.",
+  "success": { "text_contains": "Your appointment is booked" },
+  "bugs": [
+    {
+      "id": "holdout_clinic-newcomer-page-stuck",
+      "page": "/holdout_clinic/new.html",
+      "element": "'Your first visit' information page for new patients",
+      "element_keywords": ["first", "visit", "new", "patient"],
+      "category": "dead_end",
+      "cause_keywords": ["no link", "no button", "no way", "stuck", "dead end", "continue", "forward"],
+      "severity": 3,
+      "description": "The new-patient page tells the user to choose a time but offers no link or button to go on or go back.",
+      "trigger": "Click 'First time with us?' on the home page."
+    },
+    {
+      "id": "holdout_clinic-back-skips-step",
+      "page": "/holdout_clinic/times.html",
+      "element": "Browser Back button during the time selection step",
+      "element_keywords": ["back", "step", "time", "doctor"],
+      "category": "broken_navigation",
+      "cause_keywords": ["home", "skips", "previous", "step 1", "leaves", "lost", "start"],
+      "severity": 2,
+      "description": "Going back from the time step leaves the booking page entirely instead of returning to the choice of doctor.",
+      "trigger": "Select a doctor, then press the browser Back button."
+    },
+    {
+      "id": "holdout_clinic-unexplained-rejection",
+      "page": "/holdout_clinic/details.html",
+      "element": "Error box on the patient details form",
+      "element_keywords": ["error", "message", "phone", "details"],
+      "category": "vague_error",
+      "cause_keywords": ["vague", "which", "what", "unclear", "generic", "doesn't say", "does not say"],
+      "severity": 3,
+      "description": "A rejected form (for example a phone number with spaces or dashes) only says that something isn't right, without naming the field or the rule.",
+      "trigger": "Submit the details form with a formatted phone number or a missing field."
+    },
+    {
+      "id": "holdout_clinic-save-actually-books",
+      "page": "/holdout_clinic/details.html",
+      "element": "'Save details' button on the patient details form",
+      "element_keywords": ["save", "details", "button"],
+      "category": "misleading_label",
+      "cause_keywords": ["books", "booked", "confirm", "submits", "final", "review", "immediately"],
+      "severity": 2,
+      "description": "The button says it saves details but it books the appointment at once, with no review or confirmation step.",
+      "trigger": "Complete the details form and press 'Save details'."
+    }
+  ]
+}

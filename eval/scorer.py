@@ -13,7 +13,8 @@ Matching (per finding vs per planted bug), strictest first:
 
 Metrics:
   recall    = planted bugs found / planted bugs            (planted sites only)
-  precision = findings matching a planted bug / findings   (planted sites only)
+  precision = findings matching a planted bug / findings   (the clean control site's findings count
+              as findings too: every one of them is wrong)
   fp_rate   = findings reported on the CONTROL site, per control run (ideal: 0)
   per-persona detection rate = bugs a persona's own evidence matched / planted bugs
 """
@@ -41,6 +42,9 @@ class Bug:
     page: str
     category: str
     keywords: list[str]
+    # If given, a finding must also say one of these: they name what is actually wrong, so that
+    # noticing the right control for the wrong reason does not count.
+    cause_keywords: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -70,6 +74,9 @@ def classify(issue: Issue, bug: Bug) -> str:
     cat_ok = issue.category == bug.category
     page_ok = _norm(issue.page) == _norm(bug.page)
     kw = keyword_hits(issue, bug)
+    text = f"{issue.element} {issue.description}".lower()
+    if bug.cause_keywords and not any(k in text for k in bug.cause_keywords):
+        return "maybe" if cat_ok and page_ok else "no"
     if cat_ok and ((page_ok and kw >= 1) or kw >= 3):
         return "yes"
     if (page_ok and not cat_ok and kw >= 2) or (cat_ok and not page_ok and kw >= 1) \
@@ -122,6 +129,7 @@ def summarize_planted(scores: list[SiteScore], control_findings: list[int]) -> d
     found = sum(len(s.detected) for s in scores)
     issues = sum(s.n_issues for s in scores)
     tp = sum(s.true_positive_issues for s in scores)
+    issues += sum(control_findings)
 
     per_persona: dict[str, set[str]] = defaultdict(set)
     persona_universe: set[str] = set()

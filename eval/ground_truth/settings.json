@@ -20,6 +20,7 @@
       "page": "/settings/index.html",
       "element": "'Opt out of marketing emails' checkbox and its status line",
       "element_keywords": ["opt out", "marketing emails", "checkbox", "enabled", "disabled", "status", "contradict"],
+      "cause_keywords": ["enabled", "disabled", "opposite", "contradict"],
       "category": "misleading_label",
       "severity": 3,
       "description": "Ticking 'Opt out of marketing emails' changes the status to 'Marketing emails: enabled'. The status text says the opposite of what the label promises.",

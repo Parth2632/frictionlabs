@@ -24,7 +24,8 @@ def test_ground_truth_matches_html():
 
 
 def test_bug_count_is_in_planned_range():
-    total = sum(len(gt.bugs) for gt in load_ground_truth(GT_DIR).values() if gt.version == 1)
+    total = sum(len(gt.bugs) for gt in load_ground_truth(GT_DIR).values() if gt.version == 1
+                and not gt.site.startswith("holdout_"))
     assert 15 <= total <= 20  # Phase 0 plan
 
 

@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 118 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 125 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -86,21 +86,29 @@ Measured with a 7B model (`qwen2.5:7b-instruct`) on a laptop, against demo sites
 
 | Measure | Result |
 |---|---|
-| Planted bugs found (18 bugs, 4 sites) | 8 of 18 (44%) |
-| Findings that match a planted bug | 80% |
-| False alarms on a clean site | about 1 per run |
-| Tasks completed on real public sites | 6 of 14 |
-| Phone-only bugs found by a phone persona (1 demo site) | 3 of 3 (desktop persona: 0 of 3) |
+| Planted bugs found (18 bugs across 3 sites) | 7 of 18 (39%) |
+| Findings that match a planted bug (clean site included) | 64% |
+| False alarms on the clean site | 1 per run |
+| Testers who completed the task on the demo sites | 0 of 8 |
+| Real public sites where the tester ended on the right page | 6 of 14 |
+| Planted bugs found on 2 unseen sites, never used for tuning (8 bugs) | 0 of 8 |
 
-Full tables, every model tried and the method are in [eval/results.md](eval/results.md).
+Full tables, every model tried and the method are in [eval/results.md](eval/results.md). In the demo-site table,
+only the `qwen2.5:7b-instruct` row is current: the other rows were run while the prompts still named some
+of the planted controls, so treat them as inflated.
 
-**Read these with care.** The samples are small and the model is not deterministic. The demo sites
-were also used during development, so expect weaker results on unfamiliar sites.
+**Read these with care.** One run each, small samples, and the model is not deterministic. The demo
+sites were also used during development, so expect weaker results on unfamiliar sites. A bug counts
+only if the finding names both the right control and what is wrong with it.
+
+Phone screens add checks for overflow and small tap targets. These run only at phone width, so a
+phone persona finds those bugs and a desktop persona cannot.
 
 ## Limitations
 
 * It misses more than half of the planted problems. **Treat each finding as a lead to check, not a verdict.**
-* Personas often run out of steps before finishing a task.
+* Personas usually run out of steps before finishing a task.
+* On real public sites most findings were false alarms when checked by hand.
 * Simulated visitors do not replace watching real people.
 * Vision mode has not yet shown a benefit. With the local `qwen2.5vl:3b` on the visual demo site (one run,
   3 planted bugs), it found 1 bug with screenshots and the same 1 without, using over twice the tokens.

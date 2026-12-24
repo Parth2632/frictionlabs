@@ -4,25 +4,25 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 108,
-  "seconds": 225,
+  "test_run_id": 149,
+  "seconds": 214,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 11,
-      "tokens": 14556,
+      "tokens": 14356,
       "goal_reached": false
     },
     {
       "name": "Dev (curious explorer)",
       "outcome": "budget_exceeded",
       "steps": 18,
-      "tokens": 26309,
+      "tokens": 27222,
       "goal_reached": false
     }
   ],
-  "tokens": 40865,
+  "tokens": 41578,
   "traits": [
     {
       "device": "desktop",
@@ -48,9 +48,10 @@
     {
       "page": "/control/",
       "category": "misleading_label",
-      "element": "Back to Maple Weekly link",
-      "description": "Clicked the 'Back to Maple Weekly' link, but the next page did not show a confirmation message.",
+      "element": "button 'Subscribe to newsletter'",
+      "description": "Clicked the button, but the page did not change to the thanks page.",
       "personas": [
+        "Dev (curious explorer)",
         "Priya (first-year student)"
       ],
       "severity": 4
