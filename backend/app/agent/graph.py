@@ -79,6 +79,8 @@ class AgentDeps:
     screenshot_dir: Path | None = None
     vision: bool = False  # send the screenshot to a multimodal model with every decision
     started: float = 0.0  # time.monotonic() at run start, for the wall-clock budget
+    # Stores an entry without counting it as a step (the closing look at the last page).
+    save_step: Callable[[StepRecord], None] | None = None
     drain_errors: Callable[[], list[dict]] = list  # DevTools errors since the last step
     recorder: ErrorLog | None = None  # records what each action did, for the detectors
 
