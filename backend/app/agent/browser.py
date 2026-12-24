@@ -6,6 +6,7 @@ from urllib.robotparser import RobotFileParser
 
 from playwright.async_api import Browser, BrowserContext, Page, Playwright, async_playwright
 
+from app.agent.devtools import ErrorLog
 from app.agent.netguard import guard_context
 
 USER_AGENT_TOKEN = "FrictionLabs"
@@ -45,6 +46,7 @@ class BrowserSession:
         self._browser: Browser | None = None
         self._context: BrowserContext | None = None
         self.page: Page
+        self.errors: ErrorLog
 
     async def __aenter__(self) -> "BrowserSession":
         self._pw = await async_playwright().start()
@@ -60,6 +62,7 @@ class BrowserSession:
         if not self._allow_private:
             await guard_context(self._context)
         self.page = await self._context.new_page()
+        self.errors = ErrorLog(self.page)
         return self
 
     async def __aexit__(self, *exc) -> None:

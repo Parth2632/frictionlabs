@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 125 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 127 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -78,7 +78,8 @@ python -m app.cli run --url https://example.com --goal "Find the contact page" \
 
 Buttons with no accessible name, vague error messages, hidden required fields, buttons that silently
 do nothing, lost form input, dead ends, a broken Back button, and on phone screens, pages that
-overflow and tap targets that are too small. An experimental vision mode also sends screenshots to the model (see [Limitations](#limitations)).
+overflow and tap targets that are too small. It also records what a developer would see in DevTools: the
+site's own script errors and failed requests, with the control that was in use. An experimental vision mode also sends screenshots to the model (see [Limitations](#limitations)).
 
 ## How well it works
 

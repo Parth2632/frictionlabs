@@ -77,6 +77,7 @@ class AgentDeps:
     screenshot_dir: Path | None = None
     vision: bool = False  # send the screenshot to a multimodal model with every decision
     started: float = 0.0  # time.monotonic() at run start, for the wall-clock budget
+    drain_errors: Callable[[], list[dict]] = list  # DevTools errors since the last step
 
 
 class AgentState(TypedDict, total=False):
@@ -336,7 +337,8 @@ def build_graph(deps: AgentDeps):
                 tokens=tokens_this_cycle,
                 latency_ms=int((time.monotonic() - state["cycle_start"]) * 1000),
                 signals=obs.signals(_target(decision, obs))
-                | {"dismissed_overlay": state.get("dismissed_overlay")}
+                | {"dismissed_overlay": state.get("dismissed_overlay"),
+                   "errors": deps.drain_errors()}
                 | ({"visual_issues": [v.model_dump() for v in decision.visual_issues]}
                    if decision and decision.visual_issues else {}),
             )

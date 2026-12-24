@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.agent.devtools import SCRIPT_ERROR
 from app.analysis.textutil import key_words
 from app.models import FrictionPoint, PersonaOutcome, PersonaRun, Step
 
@@ -35,11 +36,13 @@ DEAD_END = "dead_end"
 LOW_CONTRAST, OBSCURED = "low_contrast", "obscured_element"
 FAKE_AFFORDANCE, OVERFLOW, SMALL_TARGET = "fake_affordance", "layout_overflow", "small_target"
 ACCESS_BARRIER = "access_barrier"  # login wall / CAPTCHA: not a planted bug, but always reported
+CODE_ERROR, FAILED_REQ = "code_error", "failed_request"  # seen by the browser, not the persona
 
 BASE_SEVERITY = {
     UNLABELLED: 2, MISLEADING: 3, HIDDEN_REQUIRED: 3, VAGUE_ERROR: 3,
     DATA_LOSS: 3, BROKEN_NAV: 2, DEAD_END: 3, ACCESS_BARRIER: 4,
     LOW_CONTRAST: 3, OBSCURED: 3, FAKE_AFFORDANCE: 2, OVERFLOW: 3, SMALL_TARGET: 2,
+    CODE_ERROR: 2, FAILED_REQ: 2,
 }
 
 # A button whose name looks like "submit the form". Clicking one and seeing nothing happen is
@@ -91,6 +94,16 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
             add(ACCESS_BARRIER, f"{sig['blocker'].replace('_', ' ')} on {page}",
                 step.outcome.removeprefix("blocked: "), sig["blocker"])
             continue
+
+        # --- what DevTools would show: the errors behind a "nothing happened" ---
+        for err in sig.get("errors", []):
+            tgt = sig.get("target") or {}
+            after = f' (seen around using {tgt["role"]} "{tgt["name"]}")' if tgt.get("name") else ""
+            script = err["kind"] == SCRIPT_ERROR
+            add(CODE_ERROR if script else FAILED_REQ,
+                "the page's script" if script else "a request the page made",
+                f"{'The page raised an error' if script else 'A request failed'}: "
+                f"{err['text']}{after}.", err["text"])
 
         # --- layout problems measured from the page itself (phone-sized screens only) ---
         if 0 < sig.get("viewport_w", 0) <= 480:

@@ -179,6 +179,7 @@ async def run_persona(
     async with BrowserSession(headless=headless, device=spec.traits.device,
                               allow_private=settings.allow_private_targets) as browser:
         deps.page = browser.page
+        deps.drain_errors = browser.errors.drain
         await browser.open(url)
         graph = build_graph(deps)
         state = await graph.ainvoke(
