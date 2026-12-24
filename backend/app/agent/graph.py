@@ -389,7 +389,8 @@ def build_graph(deps: AgentDeps):
                 | {"fields": _form_fields(decision, obs, result),
                    "dismissed_overlay": state.get("dismissed_overlay"),
                    "errors": deps.drain_errors(),
-                   "devtools": state.get("devtools", {})}
+                   "devtools": state.get("devtools", {}),
+                   "expect": decision.expect if decision else ""}
                 | ({"visual_issues": [v.model_dump() for v in decision.visual_issues]}
                    if decision and decision.visual_issues else {}),
             )

@@ -49,4 +49,6 @@ to guess, 3 = completely lost or misled.
 
 Reply with JSON only, as short as you can, in exactly this shape:
 {{"intent": "<what you are doing, at most 8 words>", "action": {{...}}, "confusion": 0}}
+For a click, also add "expect": what you think it will do, one of opens_page, goes_back, saves,
+deletes, submits, shows_more, changes_setting, nothing.
 Add "confusion_reason": "<at most 12 words>" only when confusion is above 0.

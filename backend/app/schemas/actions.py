@@ -80,6 +80,7 @@ class Decision(BaseModel):
     action: Action
     confusion: int = Field(ge=0, le=3)  # 0 clear .. 3 completely lost
     confusion_reason: str = ""
+    expect: str = ""  # what the persona thinks a click will do, see analysis/compare.py
     visual_issues: list[VisualIssue] = Field(default_factory=list, max_length=3)
 
 

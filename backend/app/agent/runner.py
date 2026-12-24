@@ -22,9 +22,11 @@ from sqlalchemy.orm import Session
 from app.agent.browser import BrowserSession
 from app.agent.graph import AgentDeps, StepRecord, build_graph
 from app.agent.memory import Memory
+from app.agent.prober import probe
 from app.core.config import Settings
 from app.llm.client import LLMClient
 from app.models import (
+    FrictionPoint,
     Persona,
     PersonaOutcome,
     PersonaRun,
@@ -129,6 +131,24 @@ def finish_test_run(db: Session, test_run: TestRun, status: RunStatus = RunStatu
     test_run.total_tokens = sum(r.tokens for r in runs)
     test_run.status = status
     test_run.finished_at = datetime.now(UTC)
+    db.commit()
+
+
+async def add_probe_findings(db: Session, settings: Settings, test_run: TestRun) -> None:
+    """Probe the pages the personas reached. Kept apart from persona findings: no persona did
+    any of it, so these count no personas and say "Found by probe"."""
+    from app.analysis.aggregator import BASE_SEVERITY
+    from app.analysis.probe_checks import probe_findings
+
+    query = (select(Step.url).join(PersonaRun, PersonaRun.id == Step.persona_run_id)
+             .where(PersonaRun.test_run_id == test_run.id).order_by(Step.id))
+    urls = [url.split("#")[0] for url in db.scalars(query)]
+    records = await probe(urls, allow_private=settings.allow_private_targets)
+    db.add_all([FrictionPoint(
+        test_run_id=test_run.id, page_url=f["page"], element_desc=f["element"],
+        category=f["category"], description=f["description"], persona_hits=0,
+        severity=BASE_SEVERITY.get(f["category"], 2), evidence_step_ids=[],
+    ) for f in probe_findings(records)])
     db.commit()
 
 
@@ -239,6 +259,7 @@ async def run_test(
     whole run failed (and re-raises): partial reports would silently skew persona_hits."""
     from app.analysis.aggregator import aggregate  # local imports: analysis depends on models only
     from app.analysis.analyst import llm_findings
+    from app.analysis.compare import predicted_findings
 
     if test_run is None:
         test_run = create_test_run(db, project, goal, llm, strategy)
@@ -257,8 +278,13 @@ async def run_test(
             results.append(result)
             if on_persona_done:
                 on_persona_done(result)
-        extra = await llm_findings(db, llm, test_run.id) if use_analyst else []
+        # Predict-then-compare replaces the free-form analyst once compare() is written.
+        extra = predicted_findings(db, test_run.id)
+        if extra is None:
+            extra = await llm_findings(db, llm, test_run.id) if use_analyst else []
         aggregate(db, test_run.id, extra=extra)
+        if settings.probe_pages:
+            await add_probe_findings(db, settings, test_run)
     except BaseException:
         finish_test_run(db, test_run, RunStatus.failed)
         raise
