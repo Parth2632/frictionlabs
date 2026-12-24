@@ -476,7 +476,8 @@ def main():
     if args.report_only:
         args.dry_run = True
 
-    suites = ["planted", "v2", "real", "personalization", "holdout", "devtools"] if args.suite == "all" else [args.suite]
+    every = ["planted", "v2", "real", "personalization", "holdout", "devtools"]
+    suites = every if args.suite == "all" else [args.suite]
     try:
         for model in args.models.split(","):
             for strategy in args.strategies.split(","):
