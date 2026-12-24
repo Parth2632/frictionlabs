@@ -1,0 +1,82 @@
+{
+  "suite": "planted",
+  "site": "checkout",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 171,
+  "seconds": 196,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 14046,
+      "goal_reached": false
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 29614,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 43660,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkout/shipping.html",
+      "category": "misleading_label",
+      "element": "button 'Continue to review'",
+      "description": "Clicked the button, but the page did not change as expected.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"+\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"+\").",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "vague_error",
+      "element": "error message \"Invalid input.\"",
+      "description": "The page says only \"Invalid input.\": it does not say which field is wrong or why.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

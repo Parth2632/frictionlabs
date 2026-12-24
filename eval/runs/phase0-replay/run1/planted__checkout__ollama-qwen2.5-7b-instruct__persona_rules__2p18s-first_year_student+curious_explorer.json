@@ -1,0 +1,101 @@
+{
+  "suite": "planted",
+  "site": "checkout",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 159,
+  "seconds": 232,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 14014,
+      "goal_reached": false
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 28992,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 43006,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkout/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"+\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"+\").",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "vague_error",
+      "element": "error message \"Invalid input.\"",
+      "description": "The page says only \"Invalid input.\": it does not say which field is wrong or why.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "misleading_label",
+      "element": "button 'Continue to review'",
+      "description": "Clicked the button, but the page did not change as expected. Expected to see the review page, but remained on the shipping address page.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "misleading_label",
+      "element": "link 'Check delivery options'",
+      "description": "Clicked the link, but the page did not change as expected. Expected to see the delivery options page, but remained on the shipping address page.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "misleading_label",
+      "element": "textbox 'PIN code'",
+      "description": "Tried to type into the PIN code field, but the page did not update as expected. Expected to see the updated field, but remained unchanged.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    }
+  ]
+}

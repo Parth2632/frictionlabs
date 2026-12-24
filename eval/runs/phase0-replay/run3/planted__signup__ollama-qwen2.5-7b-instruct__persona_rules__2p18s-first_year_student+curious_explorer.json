@@ -1,0 +1,90 @@
+{
+  "suite": "planted",
+  "site": "signup",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 170,
+  "seconds": 165,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 13906,
+      "goal_reached": false
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 26729,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 40635,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/signup/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"Password\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Password\").",
+      "personas": [
+        "Priya (first-year student)",
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/signup/profile.html",
+      "category": "data_loss",
+      "element": "link \"Back\"",
+      "description": "Text typed into \"Password\" was lost after using link \"Back\"; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/signup/profile.html",
+      "category": "hidden_required_field",
+      "element": "\"Finish\" button",
+      "description": "Pressing \"Finish\" did nothing and showed no message. A collapsed section on the page may hide a required field.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/signup/profile.html",
+      "category": "vague_error",
+      "element": "\"Finish\" button",
+      "description": "Pressing \"Finish\" did nothing and showed no message.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}
