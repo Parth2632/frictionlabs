@@ -30,6 +30,9 @@ class Category(StrEnum):
     fake_affordance = "fake_affordance"  # clickable thing that does not look clickable
     layout_overflow = "layout_overflow"  # content cut off / needs sideways scrolling
     small_target = "small_target"  # tap target too small to hit on a phone
+    # --- v3: bugs the browser's developer tools show ---
+    failed_request = "failed_request"  # the server refuses or fails and the page hides it
+    code_error = "code_error"  # the page's own script breaks
 
 
 V1_CATEGORIES = tuple(Category)[:7]
