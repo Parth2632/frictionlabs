@@ -11,7 +11,7 @@ export function Button({
   variant?: 'primary' | 'secondary'; type?: 'button' | 'submit'
 }) {
   const style = variant === 'primary'
-    ? 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300'
+    ? 'bg-indigo-600 text-[#fff] hover:bg-indigo-700 disabled:bg-indigo-300 disabled:text-slate-400'
     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400'
   return (
     <button type={type} onClick={onClick} disabled={disabled}
@@ -49,6 +49,39 @@ export function OutcomeBadge({ outcome }: { outcome: string | null }) {
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${OUTCOME[outcome] ?? 'bg-slate-100'}`}>
       {outcome === 'budget_exceeded' ? 'ran out of steps' : outcome.replace('_', ' ')}
     </span>
+  )
+}
+
+const STAGES = ['Describe your test', 'Pick your testers', 'Watch and read the report']
+
+/** Where the user is in the three-step flow. */
+export function Stepper({ current }: { current: 1 | 2 | 3 }) {
+  return (
+    <ol className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" aria-label="Progress">
+      {STAGES.map((name, i) => {
+        const n = i + 1
+        const active = n === current
+        return (
+          <li key={name} className="flex items-center gap-2" aria-current={active ? 'step' : undefined}>
+            {i > 0 && <span className="hidden h-px w-8 bg-slate-300 sm:block" />}
+            <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+              active ? 'bg-indigo-600 text-[#fff]' : n < current ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>
+              {n < current ? '✓' : n}
+            </span>
+            <span className={active ? 'font-semibold' : 'text-slate-500'}>{name}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** A short "what to do here" note. */
+export function Hint({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex gap-3 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-3 text-sm text-slate-700">
+      <span aria-hidden>💡</span><span>{children}</span>
+    </p>
   )
 }
 

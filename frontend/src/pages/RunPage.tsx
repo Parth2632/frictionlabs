@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { API, api, type LiveStep, type PersonaProgress, type Report } from '../api'
 import ReportView from '../components/Report'
-import { Card, ErrorNote, OutcomeBadge } from '../components/ui'
+import { Card, ErrorNote, Hint, OutcomeBadge, Stepper } from '../components/ui'
 
 export default function RunPage({ id }: { id: number }) {
   const [status, setStatus] = useState('queued')
@@ -49,6 +49,19 @@ export default function RunPage({ id }: { id: number }) {
         <h1 className="mt-1 text-2xl font-bold">Run #{id}</h1>
         <p className="text-slate-600">{goal}</p>
       </div>
+      <Stepper current={3} />
+      {live && (
+        <Hint>
+          Your testers are browsing now, one after another. Each step appears below as it happens.
+          You can leave this page and come back from <b>Recent runs</b> on the home page.
+        </Hint>
+      )}
+      {report && (
+        <Hint>
+          Start with the <b>friction points</b>: the worst come first. Check each against its screenshot,
+          because this tool can be wrong.
+        </Hint>
+      )}
       <ErrorNote message={error} />
       {status === 'failed' && <ErrorNote message="This run failed (the model may have been unavailable). Partial steps are shown below." />}
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Persona, type Project, type Traits } from '../api'
-import { Button, Card, ErrorNote, label } from '../components/ui'
+import { Button, Card, ErrorNote, Hint, Stepper, label } from '../components/ui'
 
 const LEVELS = ['low', 'medium', 'high'] as const
 
@@ -133,6 +133,12 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
         <p className="mt-2 text-sm text-slate-700"><b>Audience:</b> {project?.audience_description}</p>
       </div>
 
+      <Stepper current={2} />
+      <Hint>
+        Two testers are already ticked, so you can press <b>Run test</b> right away. For a quicker first
+        try, set the step limit to 6. A run on a local model takes a few minutes.
+      </Hint>
+
       <Card className="space-y-3">
         <label className="block text-sm font-medium">Goal
           <input value={goal} onChange={(e) => setGoal(e.target.value)}
@@ -141,9 +147,11 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
         <label className="block text-sm font-medium">Max steps per persona
           <input type="number" min={3} max={25} value={maxSteps} onChange={(e) => setMaxSteps(Number(e.target.value))}
             className="ml-2 w-20 rounded border border-slate-300 px-2 py-1 text-sm font-normal" />
-          <span className="ml-2 text-xs font-normal text-slate-500">Patient personas use more of it, impatient ones fewer.</span>
+          <span className="ml-2 text-xs font-normal text-slate-500">How many clicks or entries each tester may make.</span>
         </label>
-        <label className="flex items-center gap-2 text-sm font-medium">
+        <details className="space-y-3">
+          <summary className="cursor-pointer text-sm font-medium text-slate-500">Advanced settings</summary>
+        <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
           <input type="checkbox" checked={vision} onChange={(e) => setVision(e.target.checked)} />
           Vision mode
           <span className="text-xs font-normal text-slate-500">personas also see screenshots, so they can spot low contrast, overlapping elements and fake buttons (uses a multimodal model; slower)</span>
@@ -155,6 +163,7 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
             <option value="baseline">baseline (no persona behaviour rules)</option>
           </select>
         </label>
+        </details>
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -166,6 +175,11 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
           <Button onClick={start} disabled={!ok || busy !== null}>{busy === 'run' ? 'Starting…' : 'Run test'}</Button>
         </div>
       </div>
+      {!ok && (
+        <p className="text-sm text-amber-600">
+          {goal.trim().length < 3 ? 'Write a goal above to run the test.' : 'Tick between 1 and 5 testers to run the test.'}
+        </p>
+      )}
       <ErrorNote message={error} />
       <div className="grid gap-4 sm:grid-cols-2">
         {personas.map((p) => (
