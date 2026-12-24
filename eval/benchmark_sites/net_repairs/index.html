@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bike repairs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body>
+<header class="site"><a href="index.html">Spoke and Chain Workshop</a></header>
+<main>
+<h1>Book a bike repair</h1>
+<label for="service">What does your bike need?</label>
+<select id="service">
+  <option value="puncture">Puncture repair</option>
+  <option value="brakes">Brake adjustment</option>
+  <option value="tune">General tune-up</option>
+</select>
+<p id="estimate" role="status"></p>
+<div class="actions">
+  <button type="button" class="secondary" id="quote" data-bug-id="net_repairs-01">Show price estimate</button>
+  <a class="btn" href="book.html">Choose a slot</a>
+</div>
+</main>
+<script>
+const prices = { puncture: 12, brakes: 18, tune: 45 };
+
+document.getElementById("quote").addEventListener("click", function () {
+  const service = document.getElementById("service").value;
+  const amount = prices[service].total.toFixed(2);
+  document.getElementById("estimate").textContent = "Estimated cost: " + amount + ", paid at the shop.";
+});
+</script>
+</body></html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Register</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body>
+<header class="site"><a href="index.html">Elm Street Commons</a></header>
+<main>
+<h1>Register for the Seed Starting Workshop</h1>
+<form id="form">
+  <label for="full-name">Full name</label>
+  <input type="text" id="full-name" required>
+  <label for="email">Email address</label>
+  <input type="email" id="email" required>
+  <div id="draft" role="status"></div>
+  <label class="check"><input type="checkbox" id="same-name"> Use my full name on my name badge</label>
+  <label for="badge-name">Name on badge (optional)</label>
+  <input type="text" id="badge-name">
+  <label for="session">Session</label>
+  <select id="session">
+    <option value="am">Morning, 10:00 to 12:00</option>
+    <option value="pm">Afternoon, 14:00 to 16:00</option>
+  </select>
+  <div id="msg" role="alert"></div>
+  <div class="actions">
+    <button type="submit" id="send">Complete registration</button>
+    <a class="btn secondary" href="index.html">Cancel</a>
+  </div>
+</form>
+</main>
+<script>
+const api = "/api/net_events_clean/";
+
+document.getElementById("same-name").addEventListener("change", function () {
+  const badge = document.getElementById("badge-name");
+  badge.value = this.checked ? document.getElementById("full-name").value.trim() : "";
+});
+
+document.getElementById("email").addEventListener("change", async function () {
+  const note = document.getElementById("draft");
+  note.textContent = "";
+  await fetch(api + "draft", { method: "POST" });
+  note.textContent = "Progress saved.";
+});
+
+document.getElementById("form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const send = document.getElementById("send");
+  const msg = document.getElementById("msg");
+  const session = document.getElementById("session").value;
+  send.disabled = true;
+  msg.className = "";
+  msg.textContent = "Sending...";
+  const res = await fetch(api + "register?session=" + session, { method: "POST" });
+  const data = await res.json();
+  send.disabled = false;
+  if (res.ok) {
+    location.href = "done.html";
+  } else {
+      msg.className = "error";
+      msg.textContent = data.message;
+  }
+});
+</script>
+</body></html>

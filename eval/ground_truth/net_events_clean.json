@@ -1,0 +1,11 @@
+{
+  "site": "net_events_clean",
+  "version": 3,
+  "start_path": "/net_events_clean/",
+  "goal": "Register for the Saturday Seed Starting Workshop using made-up test details.",
+  "audience": "Local residents of mixed ages signing up for a free community event.",
+  "success": {
+    "url_contains": "/net_events_clean/done.html"
+  },
+  "bugs": []
+}

@@ -1,0 +1,86 @@
+{
+  "site": "net_events",
+  "version": 3,
+  "start_path": "/net_events/",
+  "goal": "Register for the Saturday Seed Starting Workshop using made-up test details.",
+  "audience": "Local residents of mixed ages signing up for a free community event.",
+  "success": {
+    "url_contains": "/net_events/done.html"
+  },
+  "bugs": [
+    {
+      "id": "net_events-01",
+      "page": "/net_events/register.html",
+      "element": "'Use my full name on my name badge' checkbox",
+      "element_keywords": [
+        "badge",
+        "checkbox",
+        "full name",
+        "name badge"
+      ],
+      "category": "code_error",
+      "cause_keywords": [
+        "error",
+        "script",
+        "nothing",
+        "empty",
+        "blank",
+        "not filled",
+        "does not fill",
+        "typeerror"
+      ],
+      "severity": 2,
+      "description": "The change handler looks up a wrong element id and throws, so the badge name stays empty.",
+      "trigger": "Tick the name badge checkbox."
+    },
+    {
+      "id": "net_events-02",
+      "page": "/net_events/register.html",
+      "element": "'Complete registration' button with the morning session selected",
+      "element_keywords": [
+        "complete registration",
+        "register",
+        "submit",
+        "session",
+        "button",
+        "morning"
+      ],
+      "category": "failed_request",
+      "cause_keywords": [
+        "409",
+        "conflict",
+        "nothing",
+        "no message",
+        "silent",
+        "failed",
+        "refused"
+      ],
+      "severity": 4,
+      "description": "The server answers 409 for the morning session and the page only clears its status text.",
+      "trigger": "Submit with the default morning session."
+    },
+    {
+      "id": "net_events-03",
+      "page": "/net_events/register.html",
+      "element": "email address field and the 'Progress saved' note",
+      "element_keywords": [
+        "email",
+        "progress",
+        "saved",
+        "draft"
+      ],
+      "category": "failed_request",
+      "cause_keywords": [
+        "400",
+        "bad request",
+        "failed",
+        "not saved",
+        "request",
+        "refused"
+      ],
+      "severity": 2,
+      "description": "Saving progress is answered with 400 while the page says 'Progress saved.'",
+      "trigger": "Type an email address and leave the field."
+    }
+  ]
+}

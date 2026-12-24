@@ -86,6 +86,7 @@ services:
       - "8080:80"
     volumes:
       - ./eval/benchmark_sites:/usr/share/nginx/html:ro
+      - ./eval/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
 volumes:
   pgdata:
