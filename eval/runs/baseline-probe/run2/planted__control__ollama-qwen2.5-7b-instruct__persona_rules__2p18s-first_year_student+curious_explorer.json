@@ -1,0 +1,60 @@
+{
+  "suite": "planted",
+  "site": "control",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 167,
+  "seconds": 166,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 13437,
+      "goal_reached": false
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 27329,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 40766,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/control/",
+      "category": "misleading_label",
+      "element": "button 'Subscribe to newsletter'",
+      "description": "The button was clicked multiple times, but the page did not change to indicate a new subscription.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    }
+  ]
+}

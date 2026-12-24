@@ -1,0 +1,87 @@
+{
+  "suite": "holdout",
+  "site": "holdout_clinic",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 169,
+  "seconds": 178,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 15654,
+      "goal_reached": false
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 30307,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 45961,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/holdout_clinic/details.html",
+      "category": "misleading_label",
+      "element": "button 'Save details'",
+      "description": "The button promised to save details but did not change the page or update the form.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_clinic/details.html",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Sorry, something isn't right. Please review and try again.\"",
+      "description": "The error \"Sorry, something isn't right. Please review and try again.\" mentions isn, review, right, sorry, which is not visible anywhere on the page.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_clinic/",
+      "category": "dead_end",
+      "element": "link \"First time with us?\"",
+      "description": "Found by probe: link \"First time with us?\" leads to a page with nothing to click.",
+      "personas": [],
+      "severity": 2
+    },
+    {
+      "page": "/holdout_clinic/details.html",
+      "category": "hidden_required_field",
+      "element": "button \"Save details\"",
+      "description": "Found by probe: the error \"Sorry, something isn't right. Please review and try again.\" mentions isn, review, right, sorry, which was not visible on the page.",
+      "personas": [],
+      "severity": 2
+    }
+  ]
+}
