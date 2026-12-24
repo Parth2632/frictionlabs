@@ -220,15 +220,27 @@ def _reached_success(steps: list[Step]) -> bool:
     return False
 
 
+def _typed(steps: list[Step]):
+    """Every (step index, step, field, text) typed, one field at a time or as a whole form."""
+    for j, step in enumerate(steps):
+        kind = step.action.get("type")
+        if kind == "type":
+            tgt = _sig(step).get("target") or {}
+            if tgt.get("name"):
+                yield j, step, tgt, step.action.get("text", "")
+        elif kind == "fill_form":
+            for f in _sig(step).get("fields", []):
+                # A ticked box or chosen option is not typed text that can be lost.
+                if f["ok"] and f["name"] and f["role"] not in ("checkbox", "radio"):
+                    yield j, step, f, f["text"]
+
+
 def _data_loss(persona_run_id: int, steps: list[Step]) -> list[Finding]:
     """The same text typed into the same field twice, after leaving and coming back."""
     out: list[Finding] = []
     typed: dict[tuple[str, str, str], int] = {}  # (page, field, text) -> step index
-    for j, step in enumerate(steps):
-        tgt = _sig(step).get("target") or {}
-        if step.action.get("type") != "type" or not tgt.get("name"):
-            continue
-        key = (norm_page(step.url), tgt["name"], step.action.get("text", ""))
+    for j, step, tgt, text in _typed(steps):
+        key = (norm_page(step.url), tgt["name"], text)
         # Retyping the same text into a field that STILL holds it is just a hesitant user; data
         # was lost only if the field was empty again when the persona came back to it.
         refilled = "empty" in (tgt.get("state") or "empty")  # old rows have no state: assume empty

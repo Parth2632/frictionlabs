@@ -16,6 +16,8 @@ Choose exactly ONE action. The ids refer to the CURRENT page only; they change o
   {{"type": "click", "id": 3}}
   {{"type": "type", "id": 5, "text": "hello"}}       (text fields; also picks an option in a dropdown)
   {{"type": "type", "id": 5, "text": "hello", "enter": true}}   (type, then press Enter: search boxes)
+  {{"type": "fill_form", "fields": [{{"id": 5, "text": "SW1A 1AA"}}, {{"id": 6, "text": "yes"}}]}}
+                                   (fill several fields at once; "yes" or "no" for a checkbox)
   {{"type": "scroll", "direction": "down"}}
   {{"type": "go_back"}}
   {{"type": "wait"}}
@@ -27,6 +29,7 @@ Rules:
   failed or changed nothing; try something different.
 - If a form is rejected and you do not know why, say so in confusion_reason, then try a sensible
   fix or look for hidden or collapsed parts of the form.
+- When a form has more than one empty field, fill them all in one fill_form action.
 - A field that already shows a value is filled. Once the fields are filled, click the button
   that submits the form. Typing alone never submits it.
 - If submitting is rejected, check EVERY field for a wrong format (length, digits, required

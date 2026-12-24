@@ -22,6 +22,18 @@ class Type(BaseModel):
     enter: bool = False  # press Enter afterwards: many search boxes have no button
 
 
+class FormValue(BaseModel):
+    id: int
+    text: str = Field(max_length=200)  # "yes" or "no" for a checkbox or radio button
+
+
+class FillForm(BaseModel):
+    """Every field of a form in one reply, so a form costs one step instead of one per field."""
+
+    type: Literal["fill_form"]
+    fields: list[FormValue] = Field(min_length=1, max_length=12)
+
+
 class Scroll(BaseModel):
     type: Literal["scroll"]
     direction: Literal["up", "down"]
@@ -48,7 +60,7 @@ class GiveUp(BaseModel):
 # The "type" field tells Pydantic which class to build, so errors say "bad click" not "no
 # union member matched".
 Action = Annotated[
-    Click | Type | Scroll | GoBack | Wait | Done | GiveUp, Field(discriminator="type")
+    Click | Type | FillForm | Scroll | GoBack | Wait | Done | GiveUp, Field(discriminator="type")
 ]
 
 

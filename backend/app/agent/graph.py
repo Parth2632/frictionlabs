@@ -22,7 +22,7 @@ from langgraph.graph import END, START, StateGraph
 from playwright.async_api import Page
 
 from app.agent import prompts
-from app.agent.actions import ActionResult, execute
+from app.agent.actions import ActionResult, execute, form_result
 from app.agent.blockers import detect_blocker, dismiss_overlay
 from app.agent.memory import Memory
 from app.agent.perception import Observation, perceive
@@ -33,6 +33,7 @@ from app.schemas.actions import (
     Click,
     Decision,
     Done,
+    FillForm,
     GiveUp,
     GoBack,
     Plan,
@@ -111,6 +112,9 @@ def describe_action(action: Action, obs: Observation) -> str:
         return f"click {label(action.id)}"
     if isinstance(action, Type):
         return f'type "{action.text}" into {label(action.id)}'
+    if isinstance(action, FillForm):
+        return "fill form: " + ", ".join(
+            f'"{v.text}" into {label(v.id)}' for v in action.fields)
     if isinstance(action, Scroll):
         return f"scroll {action.direction}"
     if isinstance(action, GoBack):
@@ -141,7 +145,40 @@ def _accessibility_block(
     return None
 
 
+def _unusable(action: FillForm, obs: Observation, spec: PersonaSpec) -> set[int]:
+    """The fields of a form that a screen-reader persona cannot find: those with no name."""
+    if spec.traits.accessibility_needs != "screen_reader":
+        return set()
+    return {v.id for v in action.fields if (el := obs.element(v.id)) and not el.name}
+
+
+def _form_fields(decision: Decision | None, obs: Observation, result: ActionResult) -> list[dict]:
+    """What was typed into which field, stored with the step for the detectors."""
+    if not decision or not isinstance(decision.action, FillForm):
+        return []
+    ok = {f["id"]: f["ok"] for f in result.fields or []}
+    return [{"role": el.role, "name": el.name, "state": el.state, "text": v.text,
+             "ok": ok.get(v.id, False)}
+            for v in decision.action.fields if (el := obs.element(v.id))]
+
+
+async def _fill_form(deps: "AgentDeps", action: FillForm, obs: Observation) -> ActionResult:
+    skipped = _unusable(action, obs, deps.spec)
+    usable = [v for v in action.fields if v.id not in skipped]
+    results = []
+    if usable:
+        done = await execute(deps.page, action.model_copy(update={"fields": usable}), deps.settings)
+        results = [(f["id"], ActionResult(f["ok"], "")) for f in done.fields or []]
+    total = form_result(results + [(i, ActionResult(False, f"[{i}] has no name, so you cannot "
+                                    "tell what it is for.")) for i in sorted(skipped)])
+    if usable and not done.ok:
+        total.message += " " + done.message
+    return total
+
+
 def _field_key(action: Action, obs: Observation) -> str | None:
+    if isinstance(action, FillForm):
+        return f"{obs.url}#form{sorted(v.id for v in action.fields)}"
     return f"{obs.url}#{action.id}" if isinstance(action, Type) else None
 
 
@@ -149,9 +186,10 @@ def _retype_block(action: Action, obs: Observation, memory: Memory) -> ActionRes
     key = _field_key(action, obs)
     if key is None or not memory.overtyped(key):
         return None
+    what = "this form" if isinstance(action, FillForm) else f"[{action.id}]"
     return ActionResult(
         False,
-        f"You have already filled [{action.id}] several times. Leave it as it is: press the "
+        f"You have already filled {what} several times. Leave it as it is: press the "
         "button that submits the form, or change a DIFFERENT field that may be wrong.",
     )
 
@@ -279,7 +317,12 @@ def build_graph(deps: AgentDeps):
         blocked = _accessibility_block(
             decision.action, state["observation"], deps.spec
         ) or _retype_block(decision.action, state["observation"], state["memory"])
-        result = blocked or await execute(deps.page, decision.action, deps.settings)
+        if blocked:
+            result = blocked
+        elif isinstance(decision.action, FillForm):
+            result = await _fill_form(deps, decision.action, state["observation"])
+        else:
+            result = await execute(deps.page, decision.action, deps.settings)
         update: dict[str, Any] = {"result": result}
         if isinstance(decision.action, Done):
             update.update(done_reason="done", final_reason=decision.action.reason)
@@ -337,7 +380,8 @@ def build_graph(deps: AgentDeps):
                 tokens=tokens_this_cycle,
                 latency_ms=int((time.monotonic() - state["cycle_start"]) * 1000),
                 signals=obs.signals(_target(decision, obs))
-                | {"dismissed_overlay": state.get("dismissed_overlay"),
+                | {"fields": _form_fields(decision, obs, result),
+                   "dismissed_overlay": state.get("dismissed_overlay"),
                    "errors": deps.drain_errors()}
                 | ({"visual_issues": [v.model_dump() for v in decision.visual_issues]}
                    if decision and decision.visual_issues else {}),
