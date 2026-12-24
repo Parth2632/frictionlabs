@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.agent.devtools import SCRIPT_ERROR
+from app.agent.devtools import REJECTED, SCRIPT_ERROR
 from app.analysis.textutil import key_words
 from app.models import FrictionPoint, PersonaOutcome, PersonaRun, Step
 
@@ -104,6 +104,12 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
                 "the page's script" if script else "a request the page made",
                 f"{'The page raised an error' if script else 'A request failed'}: "
                 f"{err['text']}{after}.", err["text"])
+
+        if silent := _silent_rejection(sig):
+            tgt = sig.get("target") or {}
+            what = f'{tgt.get("role", "control")} "{tgt.get("name", "")}"'.replace(' ""', "")
+            add(FAILED_REQ, what, f"After using {what} the server refused the request "
+                f"({silent}) and the page did not say why.", silent)
 
         # --- layout problems measured from the page itself (phone-sized screens only) ---
         if 0 < sig.get("viewport_w", 0) <= 480:
@@ -233,6 +239,18 @@ def _typed(steps: list[Step]):
                 # A ticked box or chosen option is not typed text that can be lost.
                 if f["ok"] and f["name"] and f["role"] not in ("checkbox", "radio"):
                     yield j, step, f, f["text"]
+
+
+def _silent_rejection(sig: dict) -> str | None:
+    """The request the server refused without the page explaining it, if there is one."""
+    record = sig.get("devtools") or {}
+    refused = [r for r in record.get("requests", []) if r["status"] in REJECTED]
+    if not refused:
+        return None
+    shown = record.get("text_added", []) + record.get("alerts", [])
+    if any(_ERRORISH.search(line) and key_words(line) for line in shown):
+        return None  # a message that names what is wrong
+    return f'{refused[0]["method"]} {refused[0]["path"]} answered {refused[0]["status"]}'
 
 
 def _data_loss(persona_run_id: int, steps: list[Step]) -> list[Finding]:

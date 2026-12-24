@@ -24,6 +24,7 @@ from playwright.async_api import Page
 from app.agent import prompts
 from app.agent.actions import ActionResult, execute, form_result
 from app.agent.blockers import detect_blocker, dismiss_overlay
+from app.agent.devtools import ErrorLog
 from app.agent.memory import Memory
 from app.agent.perception import Observation, perceive
 from app.core.config import Settings
@@ -79,6 +80,7 @@ class AgentDeps:
     vision: bool = False  # send the screenshot to a multimodal model with every decision
     started: float = 0.0  # time.monotonic() at run start, for the wall-clock budget
     drain_errors: Callable[[], list[dict]] = list  # DevTools errors since the last step
+    recorder: ErrorLog | None = None  # records what each action did, for the detectors
 
 
 class AgentState(TypedDict, total=False):
@@ -98,6 +100,7 @@ class AgentState(TypedDict, total=False):
     overlays: int  # cookie banners dismissed so far (capped, so a stubborn banner can't loop)
     dismissed_overlay: str | None
     final_reason: str
+    devtools: dict  # what the last action did; never put into a prompt
 
 
 def describe_action(action: Action, obs: Observation) -> str:
@@ -317,6 +320,8 @@ def build_graph(deps: AgentDeps):
         blocked = _accessibility_block(
             decision.action, state["observation"], deps.spec
         ) or _retype_block(decision.action, state["observation"], state["memory"])
+        if deps.recorder:
+            await deps.recorder.start_action()
         if blocked:
             result = blocked
         elif isinstance(decision.action, FillForm):
@@ -324,6 +329,7 @@ def build_graph(deps: AgentDeps):
         else:
             result = await execute(deps.page, decision.action, deps.settings)
         update: dict[str, Any] = {"result": result}
+        update["devtools"] = await deps.recorder.finish_action() if deps.recorder else {}
         if isinstance(decision.action, Done):
             update.update(done_reason="done", final_reason=decision.action.reason)
         elif isinstance(decision.action, GiveUp):
@@ -382,7 +388,8 @@ def build_graph(deps: AgentDeps):
                 signals=obs.signals(_target(decision, obs))
                 | {"fields": _form_fields(decision, obs, result),
                    "dismissed_overlay": state.get("dismissed_overlay"),
-                   "errors": deps.drain_errors()}
+                   "errors": deps.drain_errors(),
+                   "devtools": state.get("devtools", {})}
                 | ({"visual_issues": [v.model_dump() for v in decision.visual_issues]}
                    if decision and decision.visual_issues else {}),
             )
