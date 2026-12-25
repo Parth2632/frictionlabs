@@ -1,57 +1,80 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { prefersReducedMotion } from '../motion'
+import { HELP, type PipTarget } from '../pipHelp'
 import PixelBug from './PixelBug'
 
-const WIDTH = 30
+const HELLO = 'Ask me something, or give me a snack.'
 
-/** Once his home has scrolled away, Pip waits as a small, still button in the corner that takes
-    the visitor back. It hides while a field is in use and wherever it would cover a control. */
-export default function FollowPip({ home }: { home: RefObject<HTMLElement | null> }) {
-  const [away, setAway] = useState(false)
+/** A small, still Pip in the corner of the home page. Pressing him opens a panel right there, so
+    nobody is thrown back up the page. He only hides while a field is in use. */
+export default function FollowPip({ onGo }: { onGo: (to: PipTarget) => void }) {
+  const [open, setOpen] = useState(false)
   const [typing, setTyping] = useState(false)
-  const bug = useRef<HTMLButtonElement>(null)
-  const shown = away && !typing
+  const [help, setHelp] = useState<(typeof HELP)[number] | null>(null)
+  const [line, setLine] = useState(HELLO)
+  const [chomp, setChomp] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const chewing = useRef<number[]>([])
 
   useEffect(() => {
-    // Only once it is above the window: on a small screen it starts out below the fold.
-    const check = () => setAway(home.current!.getBoundingClientRect().bottom < 60)
     const focus = () => setTyping(!!document.activeElement?.matches('input, textarea, select'))
     const blur = () => setTimeout(focus) // after focus has landed wherever it is going
-    check()
-    window.addEventListener('scroll', check, { passive: true })
+    const pending = chewing.current
     document.addEventListener('focusin', focus)
     document.addEventListener('focusout', blur)
     return () => {
-      window.removeEventListener('scroll', check)
       document.removeEventListener('focusin', focus)
       document.removeEventListener('focusout', blur)
+      pending.forEach(clearTimeout)
     }
-  }, [home])
+  }, [])
 
+  // Pressing anywhere else, or Escape, puts the panel away.
   useEffect(() => {
-    if (!shown) return
-    const dodge = () => {
-      const me = bug.current!.getBoundingClientRect()
-      const covering = [...document.querySelectorAll('main a, main button, main input, main textarea, main select, main label, main summary')]
-        .some((el) => {
-          const r = el.getBoundingClientRect()
-          return el.checkVisibility() && r.width > 0 && r.left < me.right && r.right > me.left && r.top < me.bottom && r.bottom > me.top
-        })
-      bug.current!.style.visibility = covering ? 'hidden' : 'visible'
+    if (!open) return
+    const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false) }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus()
     }
-    dodge()
-    window.addEventListener('scroll', dodge, { passive: true })
-    window.addEventListener('resize', dodge)
-    return () => { window.removeEventListener('scroll', dodge); window.removeEventListener('resize', dodge) }
-  }, [shown])
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
+  }, [open])
 
-  if (!shown) return null
+  function feed() {
+    setHelp(null)
+    setLine('Nom. Thank you.')
+    for (let i = 0; i < 8; i++) chewing.current.push(window.setTimeout(() => setChomp(i % 2 === 0), i * 140))
+  }
+
+  if (typing) return null
+  const chip = 'rounded-full border border-slate-200 px-3 py-1 text-slate-600 hover:border-indigo-300 hover:text-slate-800'
   // Outside the page's own boxes, so that "fixed" means fixed to the window.
   return createPortal(
-    <button ref={bug} type="button" aria-label="Pip. Press to go back to him." title="Back to Pip"
-      onClick={() => home.current!.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
-      className="fixed bottom-3 right-3 z-20 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white/80 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100">
-      <PixelBug width={WIDTH} />
-    </button>, document.body)
+    <div ref={root} className="fixed bottom-2 right-1 z-20 flex flex-col items-end gap-2">
+      {open && (
+        <div role="dialog" aria-label="Pip" className="w-72 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-xl shadow-black/60">
+          <div className="flex items-end justify-between">
+            <PixelBug width={72} chomp={chomp} />
+            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="self-start px-2 text-lg text-slate-500 hover:text-slate-800">×</button>
+          </div>
+          <p aria-live="polite" className="mt-3 text-slate-700">{help ? help.say : line}</p>
+          {help && (
+            <button type="button" onClick={() => { setOpen(false); onGo(help.to) }} className="mt-1 font-semibold text-indigo-600 hover:underline">
+              {help.act} →
+            </button>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {HELP.map((h) => <button key={h.ask} type="button" onClick={() => setHelp(h)} className={chip}>{h.ask}</button>)}
+            <button type="button" onClick={feed} className={chip}>Feed me</button>
+          </div>
+        </div>
+      )}
+      <button type="button" aria-label="Pip. Press for help." aria-expanded={open} title="Pip" onClick={() => setOpen(!open)}
+        className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white/80 opacity-80 transition-opacity hover:opacity-100 focus-visible:opacity-100">
+        <PixelBug width={28} />
+      </button>
+    </div>, document.body)
 }

@@ -5,6 +5,8 @@ import { isPetting, type Stroke } from '../pet'
 import { prefersReducedMotion } from '../motion'
 import PixelBug from './PixelBug'
 import FollowPip from './FollowPip'
+import { HELP, type PipTarget } from '../pipHelp'
+export type { PipTarget }
 
 const WIDTH = 104
 const HEIGHT = 73
@@ -16,13 +18,6 @@ const BEDSIDE = 12 // where he stands to be on the mattress
 
 const HEART = '<svg viewBox="0 0 7 6" width="18" height="15" shape-rendering="crispEdges"><path fill="#f08796" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>'
 
-// Pip's answers. They are fixed text, so he never makes anything up.
-const HELP = [
-  { ask: 'How do I start?', say: 'Give me a web address, one task and who your visitors are. Or borrow a demo.', act: 'Fill in a demo', to: 'demo' },
-  { ask: 'What can you find?', say: 'Things that stop a visitor: dead buttons, lost typing, vague errors and silent saves.', act: 'Show me', to: 'examples' },
-  { ask: 'Is it safe to run?', say: 'Test only sites you own or may test. Runs use fake data and stop at card forms, logins and CAPTCHAs.', act: 'Test my site', to: 'form' },
-] as const
-export type PipTarget = (typeof HELP)[number]['to']
 
 const typing = () => !!document.activeElement?.matches('input, textarea, select')
 
@@ -491,7 +486,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
 
   return (
     <div>
-      <FollowPip home={arena} />
+      <FollowPip onGo={onGo} />
       <div ref={arena} className="relative h-44 border-b border-slate-200">
         {asleep && (
           <svg viewBox="0 0 32 12" width="128" height="48" shapeRendering="crispEdges" aria-hidden="true" className="absolute bottom-0 left-0">
