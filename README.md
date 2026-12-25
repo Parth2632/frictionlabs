@@ -18,10 +18,12 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 
 * **An agent with guard rails.** A LangGraph loop picks from a closed, validated set of actions. Loop detection is plain code: after a persona retyped one field eleven times with slightly different text, a rule now blocks the third retype.
 * **Evidence over opinion.** Rule-based detectors read what actually happened on each step. Findings that rest on the model's judgement are labelled as such.
+* **Proof on each finding.** On the demo sites the recorded steps are played back in a fresh browser with no model. A finding that happens again is marked **Replayed 2/2**, one that does not is dropped, and anything that cannot be replayed says **Unconfirmed**.
+* **Access limits enforced in code.** The screen-reader persona cannot use an unnamed control and the keyboard-only persona cannot use one the Tab key skips, whatever the model decides.
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 127 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 182 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -77,7 +79,7 @@ python -m app.cli run --url https://example.com --goal "Find the contact page" \
 ## What it finds
 
 Buttons with no accessible name, vague error messages, hidden required fields, buttons that silently
-do nothing, lost form input, dead ends, a broken Back button, and on phone screens, pages that
+do nothing, lost form input, dead ends, a broken Back button, controls that only a mouse can reach, and on phone screens, pages that
 overflow and tap targets that are too small. It also records what a developer would see in DevTools: the
 site's own script errors and failed requests, with the control that was in use. An experimental vision mode also sends screenshots to the model (see [Limitations](#limitations)).
 
@@ -115,6 +117,17 @@ phone persona finds those bugs and a desktop persona cannot.
   3 planted bugs), it found 1 bug with screenshots and the same 1 without, using over twice the tokens.
   Larger vision models have not been measured.
 * Anything behind a login or CAPTCHA is out of scope.
+* Replay repeats every submit, so it runs only on localhost, the demo sites and hosts you list in `REPLAY_SAFE_HOSTS`. Elsewhere findings stay **Unconfirmed**.
+* The keyboard check sees controls marked as buttons, links, switches or checkboxes. A clickable `div` with no role is not listed at all.
+
+## Credits
+
+Ideas borrowed from other work, built fresh here with no code copied:
+
+* **Mutation testing** and **GUITAR-Bench**: plant a fault on a working page and keep it only if it shows on the broken copy and not the clean one (the bug factory).
+* **WebTestPilot**: state what an action should do, then let code check the page instead of asking a model whether it looks right.
+* **UXCascade**: replay recorded steps to see whether a problem happens again.
+* **labrats**: enforce a tester's limits in the tool rather than only in the prompt.
 
 ## How it works
 
