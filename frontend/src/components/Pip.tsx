@@ -10,6 +10,8 @@ const HEIGHT = 73
 const FOOD = 50 // width of the stem of aphids
 const MEAL = 1.8 // seconds of chewing
 const MOON = 420
+const NAP = 7000 // milliseconds asleep, unless poked
+const BEDSIDE = 12 // where he stands to be on the mattress
 
 const HEART = '<svg viewBox="0 0 7 6" width="18" height="15" shape-rendering="crispEdges"><path fill="#f08796" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>'
 
@@ -74,11 +76,14 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   const [asleep, setAsleep] = useState(false)
   const nap = useRef(0)
   const busy = useRef(false) // the animation loop is running
+  const toBed = useRef(false) // on his way to sleep
+  const slept = useRef(false) // was asleep when last pressed
   const stroll = useRef<number | null>(null) // somewhere he has decided to wander to
   const fed = useRef(false) // whether the visitor put the food there
 
   function wake() {
     clearTimeout(nap.current)
+    toBed.current = false
     setAsleep(false)
   }
 
@@ -128,10 +133,21 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
         mutter('Any bugs here?')
         run()
       },
-      () => { setAsleep(true); nap.current = window.setTimeout(() => { setAsleep(false); mutter('I was not asleep') }, 3000) },
+      () => { // off to bed
+        toBed.current = true
+        stroll.current = BEDSIDE
+        mutter('Bedtime...')
+        run()
+      },
     ]
     acts[turn.current++ % acts.length]()
   }
+  function sleep() {
+    setAsleep(true)
+    setBubble('')
+    nap.current = window.setTimeout(() => { setAsleep(false); mutter('Good nap.') }, NAP)
+  }
+
   const habit = useRef(potter)
   useEffect(() => { habit.current = potter })
   useEffect(() => {
@@ -153,14 +169,13 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
       if (!typing()) return
       stroll.current = null
       setBubble('')
-      setAsleep(false)
     }
     document.addEventListener('focusin', hush)
     return () => document.removeEventListener('focusin', hush)
   }, [])
 
   function greet() {
-    if (still || typing() || busy.current || grip.current || prefersReducedMotion()) return
+    if (asleep || still || typing() || busy.current || grip.current || prefersReducedMotion()) return
     wake()
     mutter('Oh, hi!')
     gnash()
@@ -193,7 +208,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
 
   // Petting: rub the pointer back and forth over him.
   function stroke(e: React.PointerEvent) {
-    if (grip.current || e.buttons || e.pointerType !== 'mouse') return
+    if (asleep || grip.current || e.buttons || e.pointerType !== 'mouse') return
     strokes.current = [...strokes.current.slice(-30), { x: e.clientX, at: e.timeStamp }]
     if (!isPetting(strokes.current) || body.current.y < box().floor - 4) return
     strokes.current = []
@@ -331,7 +346,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           : Math.max(0, Math.min(limits.right, left ? food.current - WIDTH + 10 : food.current + FOOD - 10))
         const way = Math.sign(goal - b.x)
         if (way && Math.abs(goal - b.x) > 1) facing.current = way
-        const stride = Math.min(Math.abs(goal - b.x), (food.current === null ? 70 : 220) * dt)
+        const stride = Math.min(Math.abs(goal - b.x), (food.current !== null ? 220 : toBed.current ? 150 : 70) * dt)
         b.x += way * stride
         walked += stride
         setPose(Math.floor(walked / 9) % 2)
@@ -345,7 +360,17 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           setAphids(Math.max(0, 3 - Math.floor(chewing / (MEAL / 3))))
           b.squash = bite * 0.07
           if (chewing >= MEAL) { b.squash = 0; eat(); stop(); return }
-        } else if (there) { setPose(0); stroll.current = null; stop(); return }
+        } else if (there) {
+          setPose(0)
+          stroll.current = null
+          if (toBed.current) {
+            toBed.current = false
+            facing.current = -1 // head on the pillow
+            sleep()
+          }
+          stop()
+          return
+        }
       }
       draw()
       frame.current = requestAnimationFrame(tick)
@@ -383,6 +408,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     cancelAnimationFrame(frame.current)
     busy.current = false
     stroll.current = null
+    slept.current = asleep
     wake()
     e.currentTarget.setPointerCapture(e.pointerId)
     setHappy(false)
@@ -436,8 +462,15 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
 
   function poke(e: React.MouseEvent) {
     // detail is 0 for a key press, which is never the tail end of a drag.
-    if (dragged.current && e.detail) { dragged.current = false; return }
+    if (dragged.current && e.detail) { dragged.current = false; slept.current = false; return }
+    const woken = slept.current || asleep
+    slept.current = false
     wake()
+    if (woken) { // a poke only wakes him; it does not also send him flying
+      mutter('I am up!')
+      say('Yawn. All right, what did I miss?')
+      return
+    }
     const now = Date.now()
     pokes.current = [...pokes.current.filter((t) => now - t < 2000), now]
     if (airborne.current) {
@@ -458,6 +491,13 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   return (
     <div>
       <div ref={arena} className="relative h-44 border-b border-slate-200">
+        {asleep && (
+          <svg viewBox="0 0 32 12" width="128" height="48" shapeRendering="crispEdges" aria-hidden="true" className="absolute bottom-0 left-0">
+            <path fill="#8a5a3c" d="M0 0h3v12H0zM30 6h2v6h-2zM3 9h27v2H3z" />
+            <path fill="#eadfe1" d="M3 7h27v2H3z" />
+            <path fill="#f7f1f2" d="M4 5h7v2H4z" />
+          </svg>
+        )}
         {leaf !== null && (
           <svg viewBox="0 0 10 12" width={FOOD} height="60" shapeRendering="crispEdges" aria-hidden="true"
             className="absolute bottom-0" style={{ left: leaf }}>
@@ -483,6 +523,13 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           <span aria-hidden="true" className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 ${bubble ? '' : 'hidden'}`}>{bubble}</span>
           {asleep && <span aria-hidden="true" className="absolute -right-6 -top-5 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
         </button>
+        {asleep && body.current.x < BEDSIDE + 8 && (
+          <svg viewBox="0 0 18 8" width="72" height="32" shapeRendering="crispEdges" aria-hidden="true"
+            className="pointer-events-none absolute bottom-2 left-[56px] z-10">
+            <path fill="#3f5f8a" d="M1 0h16v1h1v7H0V1h1z" />
+            <path fill="#9fbfe0" d="M1 1h16v2H1z" />
+          </svg>
+        )}
         <button type="button" aria-label="An aphid. Drag it to Pip, or press to put food down for him."
           onPointerDown={pick} onPointerMove={offer} onPointerUp={letGo} onPointerCancel={letGo} onLostPointerCapture={letGo} onClick={press}
           className="absolute bottom-1 right-1 z-10 cursor-grab touch-none select-none rounded-lg border border-dashed border-slate-300 p-2 active:cursor-grabbing">
