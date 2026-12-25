@@ -3,17 +3,14 @@ import { createPortal } from 'react-dom'
 import { prefersReducedMotion } from '../motion'
 import PixelBug from './PixelBug'
 
-const WIDTH = 44
+const WIDTH = 30
 
-/** A tiny Pip that keeps the visitor company once his home has scrolled away. He only walks
-    while the page is scrolling, hides while a field is in use, and takes them home when clicked. */
+/** Once his home has scrolled away, Pip waits as a small, still button in the corner that takes
+    the visitor back. It hides while a field is in use and wherever it would cover a control. */
 export default function FollowPip({ home }: { home: RefObject<HTMLElement | null> }) {
   const [away, setAway] = useState(false)
   const [typing, setTyping] = useState(false)
-  const [step, setStep] = useState({ pose: 0, facing: 1 })
   const bug = useRef<HTMLButtonElement>(null)
-  const last = useRef(0)
-  const walked = useRef(0)
   const shown = away && !typing
 
   useEffect(() => {
@@ -32,19 +29,9 @@ export default function FollowPip({ home }: { home: RefObject<HTMLElement | null
     }
   }, [home])
 
-  // Where he stands shows how far down the page the visitor is.
   useEffect(() => {
     if (!shown) return
-    const walk = () => {
-      const room = document.documentElement.clientWidth - WIDTH - 16
-      const start = home.current!.getBoundingClientRect().bottom + window.scrollY
-      const end = document.documentElement.scrollHeight - window.innerHeight
-      const along = prefersReducedMotion() ? 1 : Math.max(0, Math.min(1, (window.scrollY - start) / Math.max(1, end - start)))
-      const x = 8 + along * room
-      const moved = x - last.current
-      last.current = x
-      bug.current!.style.transform = `translateX(${x}px)`
-      // Never sit on something the visitor might want to press.
+    const dodge = () => {
       const me = bug.current!.getBoundingClientRect()
       const covering = [...document.querySelectorAll('main a, main button, main input, main textarea, main select, main label, main summary')]
         .some((el) => {
@@ -52,24 +39,19 @@ export default function FollowPip({ home }: { home: RefObject<HTMLElement | null
           return r.width > 0 && r.left < me.right && r.right > me.left && r.top < me.bottom && r.bottom > me.top
         })
       bug.current!.style.visibility = covering ? 'hidden' : 'visible'
-      if (prefersReducedMotion() || !moved) return
-      walked.current += Math.abs(moved)
-      setStep({ pose: Math.floor(walked.current / 5) % 2, facing: moved > 0 ? 1 : -1 })
     }
-    walk()
-    window.addEventListener('scroll', walk, { passive: true })
-    window.addEventListener('resize', walk)
-    return () => { window.removeEventListener('scroll', walk); window.removeEventListener('resize', walk) }
-  }, [shown, home])
+    dodge()
+    window.addEventListener('scroll', dodge, { passive: true })
+    window.addEventListener('resize', dodge)
+    return () => { window.removeEventListener('scroll', dodge); window.removeEventListener('resize', dodge) }
+  }, [shown])
 
   if (!shown) return null
   // Outside the page's own boxes, so that "fixed" means fixed to the window.
   return createPortal(
-    <button ref={bug} type="button" aria-label="Pip is following you. Press to go back to him."
-      title="Take me home" onClick={() => home.current!.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
-      className="fixed bottom-1 left-0 z-20 cursor-pointer">
-      <span className="block" style={{ transform: `scaleX(${step.facing})` }}>
-        <PixelBug width={WIDTH} pose={step.pose} />
-      </span>
+    <button ref={bug} type="button" aria-label="Pip. Press to go back to him." title="Back to Pip"
+      onClick={() => home.current!.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
+      className="fixed bottom-3 right-3 z-20 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white/80 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100">
+      <PixelBug width={WIDTH} />
     </button>, document.body)
 }
