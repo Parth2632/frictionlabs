@@ -97,7 +97,7 @@ async def _run(args: argparse.Namespace) -> int:
             test_run, _results = await run_test(
                 db, llm, settings, project, personas, url=url, goal=goal, strategy=args.strategy,
                 headless=not args.headed, max_steps=args.max_steps, on_step=started,
-                on_persona_done=done, use_analyst=not args.no_analyst, vision=args.vision,
+                on_persona_done=done, use_analyst=args.analyst, vision=args.vision,
             )
             report = build_report(db, test_run.id)
             markdown = render_markdown(report)
@@ -148,7 +148,7 @@ def main() -> None:
     run.add_argument("--max-steps", type=int, help="override MAX_STEPS_PER_PERSONA")
     run.add_argument("--vision", action="store_true",
                      help="send screenshots to the vision model (finds visual-only problems)")
-    run.add_argument("--no-analyst", action="store_true", help="skip the LLM misleading-label pass")
+    run.add_argument("--analyst", action="store_true", help="also run the old free-form LLM pass")
     run.add_argument("--output", help="also write the markdown report to this file")
     run.add_argument("--json-output", help="also write the full report as JSON to this file")
     run.add_argument("--fail-on", type=int, choices=[1, 2, 3, 4], default=0,

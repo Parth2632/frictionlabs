@@ -318,7 +318,7 @@ async def run_test(
     max_steps: int | None = None,
     on_step: Callable[[StepRecord], None] | None = None,
     on_persona_done: Callable[[RunResult], None] | None = None,
-    use_analyst: bool = True,
+    use_analyst: bool = False,
     test_run: TestRun | None = None,
     vision: bool = False,
 ) -> tuple[TestRun, list[RunResult]]:
@@ -345,10 +345,10 @@ async def run_test(
             results.append(result)
             if on_persona_done:
                 on_persona_done(result)
-        # Predict-then-compare replaces the free-form analyst once compare() is written.
+        # Predict-then-compare replaced the free-form analyst, the main source of false alarms.
         extra = predicted_findings(db, test_run.id)
-        if extra is None:
-            extra = await llm_findings(db, llm, test_run.id) if use_analyst else []
+        if use_analyst:
+            extra += await llm_findings(db, llm, test_run.id)
         aggregate(db, test_run.id, extra=extra)
         if settings.replay_findings and may_replay(url, settings.replay_safe_hosts):
             await replay_findings(db, settings, test_run, url)
