@@ -53,11 +53,22 @@ def _trait_note(hitters: list[dict], everyone: list[dict]) -> str:
 _MODEL_JUDGED = {MISLEADING, LOW_CONTRAST, FAKE_AFFORDANCE, OBSCURED}
 
 
-def _judged_by_model(category: str, evidence: list[dict]) -> bool:
+def _judged_by_model(category: str, evidence: list[dict], description: str = "") -> bool:
+    if description.startswith("Page check:"):  # axe-core measured it
+        return False
     # A click that the browser saw land on something else is proof, not opinion.
     if category == OBSCURED and any("covered by" in e["outcome"] for e in evidence):
         return False
     return category in _MODEL_JUDGED
+
+
+def _found_by(f: dict, total: int) -> str:
+    """Who saw it. The prober and the page checks have no persona behind them."""
+    if not f["persona_hits"]:
+        return ("Found by a page check" if f["description"].startswith("Page check:")
+                else "Found by the prober")
+    note = f". {f['audience_note']}" if f["audience_note"] else ""
+    return f"Hit by {f['persona_hits']} of {total}:** {', '.join(f['personas'])}{note}"
 
 
 def stuck_note(steps: list) -> str:
@@ -124,7 +135,7 @@ def build_report(db: Session, test_run_id: int) -> dict:
             "severity": p.severity, "description": p.description, "persona_hits": p.persona_hits,
             "personas": [h["name"] for h in hitters],
             "audience_note": _trait_note(hitters, persona_rows), "evidence": evidence,
-            "judged_by_model": _judged_by_model(p.category, evidence),
+            "judged_by_model": _judged_by_model(p.category, evidence, p.description),
             "fix": suggested_fix(p.category), "replay": p.replay,
         })
 
@@ -182,8 +193,7 @@ def render_markdown(r: dict) -> str:
                 *([f"- **Suggested fix:** {f['fix']}"] if f.get("fix") else []),
                 *(["- **Check this:** judged by the model, not proven by a rule."]
                   if f.get("judged_by_model") else []),
-                f"- **Hit by {f['persona_hits']} of {s['personas']}:** {', '.join(f['personas'])}"
-                + (f". {f['audience_note']}" if f["audience_note"] else "")]
+                f"- **{_found_by(f, s['personas'])}" + ("" if f["persona_hits"] else "**")]
         for e in f["evidence"][:3]:
             out.append(f"- Evidence: {e['persona']}, step {e['step_number']} "
                        f"({e['action'].get('type')}): {e['outcome']}"
