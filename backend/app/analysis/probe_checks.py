@@ -1,6 +1,6 @@
 """What the prober's records show. Pure functions: no browser, no model."""
 
-from app.agent.devtools import SCRIPT_ERROR, _safe_path
+from app.agent.devtools import SCRIPT_ERROR
 from app.agent.prober import PROBE_VALUES
 from app.analysis.aggregator import (
     _ERRORISH,
@@ -85,8 +85,7 @@ def probe_findings(records: list[dict], already: list[str] | None = None,
     found = {}
     for record in records:
         for category, text in _check(record):
-            # A dead end belongs to the page with nothing on it, not the one that led there.
-            page = (_safe_path(record["after"]["url"]) if category == DEAD_END else record["page"])
+            page = record["page"]  # where the control is, which is where it gets fixed
             if (page, category, record["control"]) in (reported or []):
                 continue
             key = (page, category, record["control"])
