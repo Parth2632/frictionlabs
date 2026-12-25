@@ -65,10 +65,11 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     const seen = box_.bottom > 0 && box_.top < window.innerHeight
     if (busy.current || grip.current || food.current !== null || asleep || !seen || document.hidden) return
     const pick = Math.random()
-    if (pick < 0.5) {
+    if (pick < 0.6) return // mostly he just sits
+    if (pick < 0.75) {
       stroll.current = Math.random() * box().right
       run()
-    } else if (pick < 0.75) {
+    } else if (pick < 0.9) {
       setAsleep(true)
       nap.current = window.setTimeout(() => setAsleep(false), 6000)
     } else dropFood(false)
