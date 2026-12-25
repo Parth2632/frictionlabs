@@ -55,6 +55,8 @@ docker compose up --build
 ```
 
 For a local model, set `LLM_PROVIDER=ollama` in `.env`. For Groq, add your `GROQ_API_KEY` there.
+For Gemini, set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`. Its free tier trains on what it is sent and
+people may read it, so point it only at demo sites with fake data. We have not measured it yet.
 
 Open **http://localhost:5173**, click a demo site, pick personas and press **Run test**.
 
@@ -191,7 +193,7 @@ flowchart LR
 backend/app/agent/      the persona loop: perception, actions, memory, prompts
 backend/app/analysis/   detectors and the report
 backend/app/api/        REST API and live progress
-backend/app/llm/        Groq and Ollama client
+backend/app/llm/        Groq, Gemini and Ollama client
 frontend/               dashboard
 eval/                   demo sites, answer keys, scoring
 ```

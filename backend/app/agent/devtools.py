@@ -110,6 +110,7 @@ class ErrorLog:
         self._new: list[dict] = []
         self._requests: dict = {}  # request -> {method, path, status}, for the current action
         self._before: dict = {}
+        self._muted: set[str] = set()
         page.on("request", self._on_request)
         page.on("pageerror", self._on_page_error)
         page.on("console", self._on_console)
@@ -144,12 +145,19 @@ class ErrorLog:
             self._requests[request] = {"method": request.method,
                                        "path": _safe_path(request.url), "status": None}
 
+    def mute(self, url: str) -> None:
+        """Record nothing more from this page: we held a request of its back, so what goes wrong
+        there may be our doing."""
+        self._muted.add(url.split("#")[0])
+
     def drain(self) -> list[dict]:
         """Everything recorded since the last call."""
         new, self._new = self._new, []
         return new
 
     def _add(self, kind: str, text: str) -> None:
+        if self._page.url.split("#")[0] in self._muted:
+            return
         item = {"kind": kind, "text": _clean(text)}
         if item not in self._new and len(self._new) < MAX_PER_STEP:
             self._new.append(item)

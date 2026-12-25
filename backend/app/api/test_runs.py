@@ -24,7 +24,8 @@ class TestRunIn(BaseModel):
     __test__ = False
     project_id: int
     goal: str = Field(min_length=3, max_length=500)
-    persona_ids: list[int] = Field(min_length=1, max_length=5)
+    persona_ids: list[int] = Field(max_length=5)
+    quick: bool = False  # code checks only, no testers
     strategy: str = "persona_rules"
     max_steps: int | None = Field(default=None, ge=3)
     vision: bool = False  # send screenshots to a multimodal model
@@ -63,6 +64,10 @@ def create_test_run(body: TestRunIn, db: Session = Depends(get_db)) -> TestRunOu
     project = db.get(Project, body.project_id)
     if project is None:
         raise HTTPException(404, "project not found")
+    if not body.quick and not body.persona_ids:
+        raise HTTPException(422, "choose at least one persona, or ask for a quick check")
+    if body.quick and body.persona_ids:
+        raise HTTPException(422, "a quick check takes no personas")
     if body.strategy not in STRATEGIES:
         raise HTTPException(422, f"strategy must be one of {sorted(STRATEGIES)}")
     personas = list(db.scalars(select(Persona).where(Persona.id.in_(body.persona_ids))))
@@ -71,15 +76,14 @@ def create_test_run(body: TestRunIn, db: Session = Depends(get_db)) -> TestRunOu
     if any(p.project_id not in (None, project.id) for p in personas):
         raise HTTPException(422, "a persona belongs to a different project")
     # The model name is filled in by the worker, which is the one that picks the provider.
-    run = TestRun(project_id=project.id, goal=body.goal, model=settings.groq_model
-                  if settings.llm_provider == "groq" else settings.ollama_model,
+    run = TestRun(project_id=project.id, goal=body.goal, model=settings.active_model,
                   prompt_strategy=body.strategy, status=RunStatus.queued)
     db.add(run)
     db.flush()
     max_steps = min(body.max_steps or settings.max_steps_per_persona, settings.max_steps_per_persona)
     db.add(Job(test_run_id=run.id, status=RunStatus.queued,
                payload={"persona_ids": body.persona_ids, "max_steps": max_steps,
-                        "vision": body.vision}))
+                        "vision": body.vision, **({"quick": True} if body.quick else {})}))
     db.commit()
     return _out(db, run)
 

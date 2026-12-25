@@ -18,6 +18,7 @@ from playwright.async_api import Page
 
 from app.agent.browser import BrowserSession, robots_allows
 from app.agent.devtools import _safe_path
+from app.agent.netguard import may_press
 from app.agent.perception import Element, perceive
 
 MAX_PAGES, MAX_CONTROLS = 8, 8
@@ -25,8 +26,8 @@ TIMEOUT_MS = 3000
 # A field refuses a value of the wrong kind, and then the form never moves on.
 VALUES = {"email": "probe@example.com", "password": "Probe-pass-123!", "number": "1",
           "tel": "5550100", "url": "https://example.com", "date": "2026-01-15"}
-PROBE_VALUES = {"Probe text", *VALUES.values()}
-LOCAL_HOSTS = ("localhost", "127.0.0.1")
+LONG_TEXT = "Probe text " * 30  # longer than a name or title is usually allowed to be
+PROBE_VALUES = {"Probe text", LONG_TEXT, *VALUES.values()}
 _DANGEROUS = re.compile(
     r"buy|delete|remove|send|pay|order|checkout|cart|purchase|donate|subscri|unsubscribe|"
     r"log ?out|sign ?out|book|reserve|confirm|submit|download|add|accept|cancel|follow|trash|"
@@ -47,12 +48,6 @@ _STATE_JS = """
   controls: document.querySelectorAll('a[href],button,input,select,textarea,summary').length,
 })
 """
-
-
-def may_press(url: str, safe_hosts: list[str] | None = None) -> bool:
-    """This computer, or a host whose owner allows it to be clicked through."""
-    host = urlsplit(url).hostname or ""
-    return host in LOCAL_HOSTS or host in (safe_hosts or [])
 
 
 def safe_to_follow(element: Element, href: str, url: str) -> bool:
@@ -107,13 +102,13 @@ class Prober:
         await asyncio.sleep(0.4)
         return await self._log.finish_action()
 
-    async def _type_into_fields(self, elements: list[Element]) -> int:
+    async def _type_into_fields(self, elements: list[Element], text: str = "Probe text") -> int:
         typed = 0
         for element in [e for e in elements if e.role in ("textbox", "searchbox")][:MAX_CONTROLS]:
             try:
                 box = self._locate(element)
                 kind = await box.get_attribute("type", timeout=TIMEOUT_MS) or ""
-                await box.fill(VALUES.get(kind, "Probe text"), timeout=TIMEOUT_MS)
+                await box.fill(VALUES.get(kind, text), timeout=TIMEOUT_MS)
                 typed += 1
             except PlaywrightError:  # date or number fields refuse plain text
                 pass
@@ -158,6 +153,7 @@ class Prober:
         if may_press(url, self.safe_hosts):
             for button in buttons:
                 await self._submit_empty(url, button)
+                await self._submit_long(url, button)
             await self._dropdowns(url)
         await self._back_and_return(url, only)
 
@@ -171,6 +167,21 @@ class Prober:
         change = await self._click(button)
         if change is not None:
             self._add("submit_empty", url, button, change=change, before=before,
+                      after=await self._state())
+
+    async def _submit_long(self, url: str, button: Element) -> None:
+        """A very long entry: the limit that forms forget to explain."""
+        elements = await self._open(url)
+        button = next((e for e in elements if e.id == button.id), None)
+        if not button or not await self._locate(button).evaluate(
+                "e => !!e.form && e.type === 'submit'"):
+            return
+        if not await self._type_into_fields(elements, LONG_TEXT):
+            return
+        before = await self._state()
+        change = await self._click(button)
+        if change is not None:
+            self._add("submit_long", url, button, change=change, before=before,
                       after=await self._state())
 
     async def _dropdowns(self, url: str) -> None:
@@ -228,6 +239,8 @@ class Prober:
             if change is None:
                 continue
             away = await self._state()
+            if away.get("url", "").startswith("chrome-error:"):
+                continue  # it did not load: nothing about the page can be said
             if away.get("url") == start.get("url") and away.get("lines") == start.get("lines"):
                 continue  # it did not take us anywhere
             back = back_again = None

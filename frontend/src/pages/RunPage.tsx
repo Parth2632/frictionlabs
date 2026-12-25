@@ -55,6 +55,12 @@ export default function RunPage({ id }: { id: number }) {
   }
 
   const live = status === 'queued' || status === 'running'
+  // A wait with no end in sight feels longer. Testers take about 2 minutes each on a local model
+  // (measured), and the code checks that follow would otherwise look like a stall.
+  const waiting = personas.filter((p) => !p.outcome).length
+  const left = !personas.length ? 'Checking pages with code. This usually takes about a minute.'
+    : waiting ? `About ${waiting * 2} minutes of testing left, often less on a faster model.`
+      : 'Testers are done. Now the pages are being checked by code, usually under a minute.'
   return (
     <div ref={root} className="space-y-6">
       <div>
@@ -65,13 +71,13 @@ export default function RunPage({ id }: { id: number }) {
       <Stepper current={3} />
       {live && (
         <Hint>
-          Personas browse one at a time and each step appears below.
+          <b>{left} </b>{personas.length > 0 && 'Testers browse one at a time and each step appears below.'}
           You can leave this page and come back from <b>Recent runs</b> on the home page.
         </Hint>
       )}
       {report && (
         <Hint>
-          {watched ? praise(report.friction.length)
+          {watched ? praise(report.friction.length, report.summary.personas === 0)
             : 'Problems are listed worst first. Check each against its screenshot, because this tool can be wrong.'}
         </Hint>
       )}

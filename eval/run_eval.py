@@ -93,7 +93,7 @@ def make_settings(model_spec: str, max_steps: int):
     update = {"llm_provider": provider, "max_steps_per_persona": max_steps,
               "llm_fallback_enabled": False,  # eval numbers must be for ONE model
               "llm_max_retry_after_seconds": 75.0, "llm_rate_limit_retries": 4}
-    update["groq_model" if provider == "groq" else "ollama_model"] = model
+    update[f"{provider}_model"] = model
     return get_settings().model_copy(update=update)
 
 

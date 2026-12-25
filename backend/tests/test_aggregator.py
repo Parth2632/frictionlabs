@@ -185,3 +185,38 @@ def test_plain_status_text_is_not_reported_as_an_error():
                            step(1, url="http://x/s", alerts=["Your changes have been saved."],
                                 words=["settings"])])
     assert [f for f in found if f.category in ("hidden_required_field", "vague_error")] == []
+
+
+def test_an_error_that_shows_an_example_does_not_name_a_missing_item():
+    alert = "Enter an email address like name@example.com."
+    assert agg.detect(1, [step(0, alerts=[alert], words=["email", "address"])]) == []
+
+
+def test_reloading_the_page_from_its_own_link_is_not_data_loss():
+    name = {"role": "textbox", "name": "Email address", "context": "", "state": "empty"}
+    typed = {"type": "type", "id": 3, "text": "a@example.com"}
+    steps = [step(0, url="http://x/control/", action=typed, target=name),
+             step(1, url="http://x/control/", target={"role": "disclosure", "name": "Why?"}),
+             step(2, url="http://x/control/", target={"role": "link", "name": "Maple Weekly"}),
+             step(3, url="http://x/control/", action=typed, target=name)]
+    assert [f for f in agg.detect(1, steps) if f.category == "data_loss"] == []
+
+
+def test_loss_after_leaving_the_page_is_still_reported_if_the_header_link_was_used_later():
+    name = {"role": "textbox", "name": "Email address", "context": "", "state": "empty"}
+    typed = {"type": "type", "id": 3, "text": "a@example.com"}
+    steps = [step(0, url="http://x/form", action=typed, target=name),
+             step(1, url="http://x/form"),
+             step(2, url="http://x/next", target={"role": "link", "name": "Back"}),
+             step(3, url="http://x/form", target={"role": "link", "name": "Home"}),
+             step(4, url="http://x/form", action=typed, target=name)]
+    assert [f.category for f in agg.detect(1, steps) if f.category == "data_loss"] == ["data_loss"]
+
+
+def test_a_field_the_persona_emptied_themselves_is_not_data_loss():
+    name = {"role": "textbox", "name": "First name", "context": "", "state": "empty"}
+    typed = {"type": "type", "id": 4, "text": "John"}
+    steps = [step(0, url="http://x/form", action=typed, target=name),
+             step(1, url="http://x/form", action={"type": "type", "id": 4, "text": ""}, target=name),
+             step(2, url="http://x/form", action=typed, target=name)]
+    assert [f for f in agg.detect(1, steps) if f.category == "data_loss"] == []

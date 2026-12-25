@@ -65,7 +65,9 @@ async def execute(page: Page, action: Action, settings: Settings) -> ActionResul
         # First line only: Playwright's full message is a long call log.
         message = f"The browser could not do that: {str(e).splitlines()[0]}"
         covering = _covering_element(str(e))
-        if covering:  # Playwright found the control but something else sits on top of it
+        if covering and await _screen_reader_only(page, getattr(action, "id", None)):
+            message = "That control only appears when reached with the keyboard."
+        elif covering:  # Playwright found the control but something else sits on top of it
             message += f" It is covered by another element: {covering}"
         result = ActionResult(False, message)
     # Politeness / safety: a minimum pause between real browser actions.
@@ -101,7 +103,30 @@ async def _fill(page: Page, element_id: int, text: str) -> ActionResult:
     return ActionResult(True, f"Typed into [{element_id}].")
 
 
+async def _screen_reader_only(page: Page, element_id: int | None) -> bool:
+    """A "skip to content" link is a dot until it has focus: covering it is no fault."""
+    if element_id is None:
+        return False
+    loc = _locator(page, element_id)
+    if await loc.count() == 0:
+        return False
+    box = await loc.bounding_box()
+    return bool(box) and (box["width"] <= 2 or box["height"] <= 2)
+
+
+async def _options(page: Page, element_id: int) -> str:
+    """The choices of a dropdown, or "" for anything else."""
+    loc = _locator(page, element_id)
+    if await loc.count() == 0:
+        return ""
+    return await loc.evaluate(
+        "e => e.tagName === 'SELECT' ? [...e.options].slice(0, 8).map(o => o.text).join(' | ') : ''")
+
+
 async def _execute(page: Page, action: Action) -> ActionResult:
+    if isinstance(action, Click) and (choices := await _options(page, action.id)):
+        return ActionResult(True, f"[{action.id}] is a dropdown and clicking shows you nothing. To "
+                            f"choose, use type with one of: {choices}.")
     if isinstance(action, Click):
         loc = _locator(page, action.id)
         if await loc.count() == 0:

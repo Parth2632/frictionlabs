@@ -25,6 +25,7 @@ from app.agent.memory import Memory
 from app.agent.pagecheck import page_checks
 from app.agent.perception import perceive
 from app.agent.prober import probe
+from app.agent.quick import crawl
 from app.agent.recheck import CHECKED, proof_of
 from app.agent.replay import may_replay, replay
 from app.core.config import Settings
@@ -189,11 +190,12 @@ def _pages_seen(db: Session, test_run: TestRun) -> list[str]:
     return [url.split("#")[0] for url in db.scalars(query)]
 
 
-async def add_page_checks(db: Session, settings: Settings, test_run: TestRun) -> None:
-    """axe-core on the pages the personas reached. Definite violations only, so they are proved."""
+async def add_page_checks(db: Session, settings: Settings, test_run: TestRun,
+                          pages: list[str] | None = None) -> None:
+    """axe-core on the pages reached. Definite violations only, so they are proved."""
     from app.analysis.aggregator import BASE_SEVERITY
 
-    found = await page_checks(_pages_seen(db, test_run),
+    found = await page_checks(pages or _pages_seen(db, test_run),
                               allow_private=settings.allow_private_targets,
                               safe_hosts=settings.replay_safe_hosts)
     db.add_all([FrictionPoint(
@@ -204,13 +206,14 @@ async def add_page_checks(db: Session, settings: Settings, test_run: TestRun) ->
     db.commit()
 
 
-async def add_probe_findings(db: Session, settings: Settings, test_run: TestRun) -> None:
+async def add_probe_findings(db: Session, settings: Settings, test_run: TestRun,
+                             pages: list[str] | None = None) -> None:
     """Probe the pages the personas reached. Kept apart from persona findings: no persona did
     any of it, so these count no personas and say "Found by probe"."""
     from app.analysis.aggregator import BASE_SEVERITY
     from app.analysis.probe_checks import probe_findings
 
-    records = await probe(_pages_seen(db, test_run), allow_private=settings.allow_private_targets,
+    records = await probe(pages or _pages_seen(db, test_run), allow_private=settings.allow_private_targets,
                           safe_hosts=settings.replay_safe_hosts)
     seen = list(db.scalars(
         select(FrictionPoint).where(FrictionPoint.test_run_id == test_run.id)))
@@ -298,8 +301,10 @@ async def run_persona(
 
     # A fresh, isolated browser per persona; phone personas get a phone-sized touch screen.
     async with BrowserSession(headless=headless, device=spec.traits.device,
-                              allow_private=settings.allow_private_targets) as browser:
+                              allow_private=settings.allow_private_targets,
+                              safe_hosts=settings.replay_safe_hosts) as browser:
         deps.page = browser.page
+        deps.take_held = browser.take_held
         deps.drain_errors = browser.errors.drain
         deps.recorder = browser.errors
         await browser.open(url)
@@ -398,3 +403,19 @@ async def run_test(
         raise
     finish_test_run(db, test_run)
     return test_run, results
+
+
+async def run_quick(db: Session, settings: Settings, test_run: TestRun, url: str) -> None:
+    """The code checks alone: no tester, no model."""
+    from app.analysis.aggregator import BASE_SEVERITY
+
+    pages, found = await crawl(url, settings)
+    db.add_all([FrictionPoint(
+        test_run_id=test_run.id, page_url=f["page"], element_desc=f["element"],
+        category=f["category"], description=f["description"], persona_hits=0,
+        severity=BASE_SEVERITY[f["category"]], evidence_step_ids=[], replay=CHECKED,
+    ) for f in found])
+    db.commit()
+    await add_page_checks(db, settings, test_run, pages)
+    await add_probe_findings(db, settings, test_run, pages)
+    finish_test_run(db, test_run)

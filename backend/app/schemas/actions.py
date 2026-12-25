@@ -7,7 +7,7 @@ code, it only picks an element id from the current observation.
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Click(BaseModel):
@@ -73,13 +73,25 @@ class VisualIssue(BaseModel):
     description: str = Field(max_length=600)
 
 
+class GoalCheck(BaseModel):
+    """The one question asked when the page says something worked."""
+
+    finished: bool
+
+
 class Decision(BaseModel):
     # Not asked for any more: writing the reply is most of a step's time on a local model.
     subgoal: str = ""
     intent: str  # what the persona is trying to do, in their own words
     action: Action
-    confusion: int = Field(ge=0, le=3)  # 0 clear .. 3 completely lost
+    confusion: int = Field(default=0, ge=0, le=3)  # 0 clear .. 3 completely lost
     confusion_reason: str = ""
+
+    @field_validator("confusion_reason", "expect", mode="before")
+    @classmethod
+    def _blank_not_null(cls, value):  # a small model often sends null for "nothing to say"
+        return value or ""
+
     expect: str = ""  # what the persona thinks a click will do, see analysis/compare.py
     visual_issues: list[VisualIssue] = Field(default_factory=list, max_length=3)
 

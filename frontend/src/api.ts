@@ -80,7 +80,7 @@ export const api = {
     call<Persona[]>(`/projects/${projectId}/personas/generate`, post({ count })),
   editPersona: (id: number, name: string, traits: Traits) =>
     call<Persona>(`/personas/${id}`, { method: 'PUT', body: JSON.stringify({ name, traits }) }),
-  startRun: (b: { project_id: number; goal: string; persona_ids: number[]; strategy: string; max_steps?: number; vision?: boolean }) =>
+  startRun: (b: { project_id: number; goal: string; persona_ids: number[]; strategy: string; max_steps?: number; vision?: boolean; quick?: boolean }) =>
     call<TestRun>('/test-runs', post(b)),
   run: (id: number) => call<TestRun>(`/test-runs/${id}`),
   runs: () => call<{ id: number; goal: string; url: string; status: string; model: string }[]>('/test-runs'),

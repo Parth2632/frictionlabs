@@ -10,7 +10,7 @@ One limit: a hostname that changes its DNS answer between this check and the bro
 import asyncio
 import html
 from collections.abc import Callable
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from playwright.async_api import BrowserContext, Error, Route, WebSocketRoute
 
@@ -64,3 +64,12 @@ async def guard_context(context: BrowserContext,
 
     await context.route("**/*", http)
     await context.route_web_socket("**/*", websocket)
+
+
+LOCAL_HOSTS = ("localhost", "127.0.0.1")
+
+
+def may_press(url: str, safe_hosts: list[str] | None = None) -> bool:
+    """This computer, or a host whose owner allows it to be clicked through."""
+    host = urlsplit(url).hostname or ""
+    return host in LOCAL_HOSTS or host in (safe_hosts or [])

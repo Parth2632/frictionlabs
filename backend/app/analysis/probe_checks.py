@@ -54,6 +54,13 @@ def _check(record: dict) -> list[tuple[str, str]]:
                 out.append((HIDDEN_REQUIRED, f'the error "{line}" mentions '
                             f'{", ".join(sorted(unseen))}, which was not visible on the page'))
 
+    if kind == "submit_long":
+        # Only a message that says nothing: one that names anything has explained itself.
+        for line in new_lines + change.get("alerts", []):
+            if len(line) < 120 and _ERRORISH.search(line) and not key_words(line):
+                out.append((VAGUE_ERROR, f'after a very long entry, the only message is "{line}", '
+                            "which does not say what is wrong"))
+
     if kind == "dropdown" and (lost := _lost(before.get("values", {}), after.get("values", {}))):
         out.append((DATA_LOSS, f"choosing from {control} emptied what was typed into "
                     f"{', '.join(lost)}"))
@@ -63,7 +70,10 @@ def _check(record: dict) -> list[tuple[str, str]]:
             out.append((DEAD_END, f"{control} leads to a page with nothing to click"))
         back = record.get("back")
         if back:
-            if back["url"] != before["url"]:
+            # Another "#..." on the same screen is a map position or an anchor, not another page.
+            moved = (back["url"].split("#")[0] != before["url"].split("#")[0]
+                     or (back["url"] != before["url"] and back["lines"] != before["lines"]))
+            if moved:
                 out.append((BROKEN_NAV, f"after {control}, the browser's Back button did not "
                             "return to the page it came from"))
             elif back["lines"] == after["lines"] and back["lines"] != before["lines"]:

@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://frictionlabs:frictionlabs@localhost:5433/frictionlabs"
 
     # --- LLM ---
-    llm_provider: Literal["groq", "ollama"] = "groq"
+    llm_provider: Literal["groq", "gemini", "ollama"] = "groq"
     # Falling back to the local model keeps an interactive run alive, but it silently mixes two
     # models in one run. The eval harness turns it off so every number is for ONE named model.
     llm_fallback_enabled: bool = True
@@ -31,8 +31,15 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     groq_model: str = "openai/gpt-oss-120b"
     groq_base_url: str = "https://api.groq.com/openai/v1"
+    # Gemini's free tier trains on what it is sent and people may read it: demo sites only.
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b-instruct"
+    # Ollama's own default (4096) silently drops part of a large page. One fixed size, because
+    # changing it between calls makes Ollama reload the model.
+    ollama_num_ctx: int = 8192
     llm_timeout_seconds: float = 30.0
     ollama_timeout_seconds: float = 120.0
     # Used only for runs with vision on: a multimodal model that accepts screenshots.
@@ -40,8 +47,14 @@ class Settings(BaseSettings):
     ollama_vision_model: str = "qwen2.5vl:3b"  # the same, when Ollama is the provider
 
     @property
+    def active_model(self) -> str:
+        return getattr(self, f"{self.llm_provider}_model")
+
+    @property
     def active_vision_model(self) -> str:
-        return self.ollama_vision_model if self.llm_provider == "ollama" else self.vision_model
+        # Gemini's model reads pictures itself; Groq and Ollama need a second one.
+        return {"groq": self.vision_model, "gemini": self.gemini_model,
+                "ollama": self.ollama_vision_model}[self.llm_provider]
 
     # --- Hard budgets (enforced by the agent loop from Phase 3 on) ---
     max_steps_per_persona: int = 25

@@ -11,6 +11,7 @@ Design notes:
 
 import asyncio
 import logging
+import re
 import time
 from typing import Protocol, TypeVar
 
@@ -100,8 +101,10 @@ async def _post_json(
             raise ProviderUnavailable(f"cannot reach {url}: {e}") from e
 
         wait = _retry_after_seconds(resp, max_wait)
-        if resp.status_code == 429 and attempt < retries and wait is not None:
-            log.info("rate limited by %s; waiting %.1fs then retrying", url, wait)
+        if resp.status_code == 503 and wait is None:  # overloaded, and it did not say how long
+            wait = min(5 * (attempt + 1), max_wait)
+        if resp.status_code in (429, 503) and attempt < retries and wait is not None:
+            log.info("%s from %s; waiting %.1fs then retrying", resp.status_code, url, wait)
             await asyncio.sleep(wait)
             continue
         break
@@ -114,28 +117,32 @@ async def _post_json(
 
 
 def _retry_after_seconds(resp: httpx.Response, max_wait: float) -> float | None:
+    # Groq says it in a header; Gemini in the body, as "retryDelay": "7s".
+    said = re.search(r'"retryDelay":\s*"([\d.]+)s"', resp.text) if resp.status_code == 429 else None
     try:
-        wait = float(resp.headers["retry-after"])
-    except (KeyError, ValueError):
+        wait = float(resp.headers.get("retry-after") or (said[1] if said else ""))
+    except ValueError:
         return None
     return wait if 0 <= wait <= max_wait else None
 
 
 class GroqProvider:
+    """Any OpenAI-style chat endpoint; Groq unless a subclass says otherwise."""
+
     name = "groq"
 
     def __init__(self, http: httpx.AsyncClient, settings: Settings):
         self._http = http
-        self._base_url = settings.groq_base_url.rstrip("/")
-        self._api_key = settings.groq_api_key.get_secret_value()
-        self.default_model = settings.groq_model
+        self._base_url = getattr(settings, f"{self.name}_base_url").rstrip("/")
+        self._api_key = getattr(settings, f"{self.name}_api_key").get_secret_value()
+        self.default_model = getattr(settings, f"{self.name}_model")
         self._retry = {"max_wait": settings.llm_max_retry_after_seconds,
                        "retries": settings.llm_rate_limit_retries}
 
     async def chat(self, messages, *, model, temperature, max_tokens, json_mode) -> LLMResponse:
         if not self._api_key:
             # Treated as "unavailable" so a fresh clone without a key still works via Ollama.
-            raise ProviderUnavailable("GROQ_API_KEY is not set")
+            raise ProviderUnavailable(f"{self.name.upper()}_API_KEY is not set")
 
         body: dict = {
             "model": model,
@@ -168,6 +175,10 @@ class GroqProvider:
         )
 
 
+class GeminiProvider(GroqProvider):
+    name = "gemini"
+
+
 def _ollama_messages(messages, keep_images: bool):
     """Ollama wants plain-text content, with pictures as bare base64 in a separate `images` list.
     Text-only models cannot take pictures, so for them the pictures are dropped."""
@@ -193,20 +204,22 @@ class OllamaProvider:
         self._timeout = settings.ollama_timeout_seconds  # local models are slow on CPU
         self.default_model = settings.ollama_model
         self._vision_model = settings.ollama_vision_model
+        self._num_ctx = settings.ollama_num_ctx
 
     async def chat(self, messages, *, model, temperature, max_tokens, json_mode) -> LLMResponse:
         body: dict = {
             "model": model,
             "messages": _ollama_messages(messages, keep_images=model == self._vision_model),
             "stream": False,  # one JSON reply instead of a token stream
-            "options": {"temperature": temperature, "num_predict": max_tokens},
+            "options": {"temperature": temperature, "num_predict": max_tokens,
+                        "num_ctx": self._num_ctx},
         }
         if json_mode:
             body["format"] = "json"
-        if any("images" in m for m in body["messages"]):
-            # A screenshot costs a few thousand tokens. In Ollama's small default window the
-            # prompt would be silently cut off.
-            body["options"]["num_ctx"] = 8192
+        # Roughly four characters to a token. Ollama cuts an oversized prompt without saying so.
+        if sum(len(m["content"]) for m in body["messages"]) // 4 > self._num_ctx - max_tokens:
+            log.warning("prompt too long for %d tokens of context; Ollama will drop part of it",
+                        self._num_ctx)
 
         start = time.perf_counter()
         data = await _post_json(
@@ -234,13 +247,14 @@ class LLMClient:
         self._http = http or httpx.AsyncClient(timeout=settings.llm_timeout_seconds)
         providers: dict[str, Provider] = {
             "groq": GroqProvider(self._http, settings),
+            "gemini": GeminiProvider(self._http, settings),
             "ollama": OllamaProvider(self._http, settings),
         }
         self._primary = providers[settings.llm_provider]
-        # Ollama is the safety net for Groq. If Ollama is already primary, there is nothing
+        # Ollama is the safety net for the hosted providers. If Ollama is already primary, there is nothing
         # to fall back to.
         self._fallback = (providers["ollama"]
-                          if settings.llm_provider == "groq" and settings.llm_fallback_enabled
+                          if settings.llm_provider != "ollama" and settings.llm_fallback_enabled
                           else None)
         # Models that actually answered, in order of first use. After a fallback this differs
         # from primary_model, and a report must name the model that really did the work.

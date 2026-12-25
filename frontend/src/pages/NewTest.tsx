@@ -43,6 +43,20 @@ export default function NewTest() {
   }
   const fillDemo = (d: (typeof DEMOS)[number]) => { setUrl(base + d.path); setGoal(d.goal); setAudience(d.audience) }
 
+  async function quickCheck() {
+    setBusy(true)
+    setError(null)
+    try {
+      const project = await api.createProject({ base_url: url.trim(), audience_description: audience.trim() || 'any visitor' })
+      const run = await api.startRun({ project_id: project.id, goal: goal.trim() || 'Look around the site',
+        persona_ids: [], strategy: 'persona_rules', quick: true })
+      window.location.hash = `#/runs/${run.id}`
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy(false)
+    }
+  }
+
   async function submit() {
     setBusy(true)
     setError(null)
@@ -107,8 +121,13 @@ export default function NewTest() {
           <ErrorNote message={error} />
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={submit} disabled={!ready || busy}>{busy ? 'Creating…' : 'Choose personas →'}</Button>
-            {!ready && <span className="text-xs text-slate-500">Fill in all three fields to continue.</span>}
+            <Button variant="secondary" onClick={quickCheck} disabled={!url.trim() || busy}>Quick check</Button>
+            {!ready && <span className="text-xs text-slate-500">Testers need all three fields. A quick check needs only the URL.</span>}
           </div>
+          <p className="text-xs text-slate-500">
+            A quick check has no testers. It reads up to 8 pages with code in about a minute, and found about
+            half of the bugs we planted on demo sites, against about four in five with testers.
+          </p>
           <p className="text-xs text-slate-500">
             Only test sites you own or may test. Runs use fake data, and stop at card forms, login
             walls and CAPTCHAs.

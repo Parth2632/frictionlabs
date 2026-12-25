@@ -73,3 +73,31 @@ async def test_a_sent_form_coming_back_empty_is_not_lost_data(page):
                        'autocomplete="off"></label><button>Subscribe</button></form>',
              "/thanks": '<p>Thanks</p><a href="/start">Back</a>'}
     assert "data_loss" not in await _probe(page, pages)
+
+
+def _form(message):
+    return ('<form onsubmit="event.preventDefault(); document.getElementById(\'m\').textContent = '
+            f'this.n.value.length > 40 ? \'{message}\' : \'Saved\'">'
+            '<label>Name <input name="n" maxlength="999"></label><button>Save</button></form>'
+            '<p id="m" role="alert"></p>')
+
+
+async def _after_long_entry(page, message) -> list[str]:
+    from app.agent.devtools import ErrorLog
+
+    async def serve(route):
+        await route.fulfill(content_type="text/html", body=_form(message))
+
+    await page.route("**/*", serve)
+    prober = Prober(type("B", (), {"page": page, "errors": ErrorLog(page)})())
+    await prober.probe_page("http://localhost/start")
+    return [f["description"] for f in probe_findings(prober.records)
+            if "very long entry" in f["description"]]
+
+
+async def test_a_very_long_entry_that_is_refused_without_a_reason_is_reported(page):
+    assert await _after_long_entry(page, "Error 422")
+
+
+async def test_a_long_entry_refused_with_a_reason_is_not(page):
+    assert await _after_long_entry(page, "Name must be 40 characters or fewer") == []

@@ -13,7 +13,7 @@ router = APIRouter(tags=["meta"])
 def config() -> dict:
     s = get_settings()
     return {"benchmark_base_url": s.benchmark_base_url, "max_steps": s.max_steps_per_persona,
-            "model": s.groq_model if s.llm_provider == "groq" else s.ollama_model}
+            "model": s.active_model}
 
 
 @router.get("/eval/results")

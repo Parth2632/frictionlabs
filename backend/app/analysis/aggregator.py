@@ -58,6 +58,16 @@ _SUBMIT_LIKE = re.compile(
 )
 
 
+def unnamed_finding(item: dict) -> tuple[str, str]:
+    """(element, description) for a control that has no accessible name."""
+    ctx = item.get("context") or ""
+    near = f' near "{ctx}"' if ctx else ""
+    sits = f' (it sits near: "{ctx}")' if ctx else ""
+    return (f'{item["role"]} with no accessible name{near}',
+            f"A {item['role']} has no name, so a screen reader or a text-only reader cannot tell "
+            f"what it does{sits}.")
+
+
 def norm_page(url: str) -> str:
     """Host-independent page identity: path only, with /index.html and fragments dropped."""
     path = urlsplit(url).path or "/"
@@ -155,12 +165,8 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
 
         # --- unlabelled controls: listed with no accessible name ---
         for item in sig.get("unnamed", []):
-            ctx = item.get("context") or ""
-            near = f' near "{ctx}"' if ctx else ""
-            sits = f' (it sits near: "{ctx}")' if ctx else ""
-            add(UNLABELLED, f'{item["role"]} with no accessible name{near}',
-                f"A {item['role']} has no name, so a screen reader or a text-only reader cannot "
-                f"tell what it does{sits}.", item["role"], context=ctx)
+            element, description = unnamed_finding(item)
+            add(UNLABELLED, element, description, item["role"], context=item.get("context") or "")
 
         # --- error messages: vague, or pointing at something the user cannot see ---
         for alert in sig.get("alerts", []):
@@ -277,6 +283,18 @@ def _silent_rejection(sig: dict) -> str | None:
     return f'{refused[0]["method"]} {refused[0]["path"]} answered {refused[0]["status"]}'
 
 
+def _reloaded_itself(steps: list[Step], page: str) -> bool:
+    """The persona never left the page, but clicked a link there that loaded it again. Anyone
+    who does that asked for a fresh page, so an empty form afterwards is not a fault."""
+    return all(norm_page(s.url) == page for s in steps) and any(
+        (_sig(s).get("target") or {}).get("role") == "link" for s in steps[:-1])
+
+
+def _retyped(steps: list[Step], field: str, text: str) -> bool:
+    """The persona put something else into the field in between, so its state is their doing."""
+    return any(tgt["name"] == field and other != text for _, _, tgt, other in _typed(steps))
+
+
 def _data_loss(persona_run_id: int, steps: list[Step]) -> list[Finding]:
     """The same text typed into the same field twice, after leaving and coming back."""
     out: list[Finding] = []
@@ -286,7 +304,9 @@ def _data_loss(persona_run_id: int, steps: list[Step]) -> list[Finding]:
         # Retyping the same text into a field that STILL holds it is just a hesitant user; data
         # was lost only if the field was empty again when the persona came back to it.
         refilled = "empty" in (tgt.get("state") or "empty")  # old rows have no state: assume empty
-        if key in typed and refilled and not _reached_success(steps[typed[key] : j]):
+        if (key in typed and refilled and not _reached_success(steps[typed[key] : j])
+                and not _reloaded_itself(steps[typed[key] + 1 : j + 1], key[0])
+                and not _retyped(steps[typed[key] + 1 : j], tgt["name"], text)):
             i = typed[key]
             # The action that took the persona away from and back to the page caused the loss.
             cause = steps[i + 1] if i + 1 < j else step

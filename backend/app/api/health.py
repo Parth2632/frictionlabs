@@ -24,4 +24,5 @@ def health(db: Session = Depends(get_db)) -> dict:
         "db": "up",
         "llm_provider": s.llm_provider,
         "groq_key_configured": bool(s.groq_api_key.get_secret_value()),
+        "gemini_key_configured": bool(s.gemini_api_key.get_secret_value()),
     }

@@ -58,6 +58,8 @@ class FakeLLM:
         self.models_used: list[str] = []
         self.script = list(script)  # Decision | callable(observation_text) | Exception
         self.plans = 0
+        self.finished = False  # the answer to "is the task finished?"
+        self.goal_checks = []
         self.calls = []  # (messages, kwargs) of every decision call, for assertions
 
     async def complete_structured(self, messages, schema, **kwargs):
@@ -66,6 +68,9 @@ class FakeLLM:
         if schema is Plan:
             self.plans += 1
             return Plan(subgoals=["first", "second"]), [_resp()]
+        if schema.__name__ == "GoalCheck":
+            self.goal_checks.append(messages)
+            return schema(finished=self.finished), [_resp()]
         # Once the script runs out, the last item repeats (handy for loop tests).
         self.calls.append((messages, kwargs))
         item = self.script.pop(0) if len(self.script) > 1 else self.script[0]

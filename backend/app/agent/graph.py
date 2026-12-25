@@ -12,6 +12,7 @@ Cookie banners are dismissed at the start of perceive; CAPTCHAs and login walls 
 """
 
 import base64
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -36,6 +37,7 @@ from app.schemas.actions import (
     Done,
     FillForm,
     GiveUp,
+    GoalCheck,
     GoBack,
     Plan,
     Scroll,
@@ -83,12 +85,14 @@ class AgentDeps:
     save_step: Callable[[StepRecord], None] | None = None
     drain_errors: Callable[[], list[dict]] = list  # DevTools errors since the last step
     recorder: ErrorLog | None = None  # records what each action did, for the detectors
+    take_held: Callable[[], set[str]] = set  # sends held back since last asked
 
 
 class AgentState(TypedDict, total=False):
     subgoals: list[str]
     memory: Memory
     observation: Observation
+    previous: Observation | None  # the page before the last action
     screenshot_path: str | None
     decision: Decision | None
     decision_error: str | None
@@ -103,6 +107,7 @@ class AgentState(TypedDict, total=False):
     dismissed_overlay: str | None
     final_reason: str
     devtools: dict  # what the last action did; never put into a prompt
+    held: bool  # something was about to be sent to a site that is not safe
 
 
 def describe_action(action: Action, obs: Observation) -> str:
@@ -131,6 +136,45 @@ def describe_action(action: Action, obs: Observation) -> str:
     if isinstance(action, GiveUp):
         return f"give up: {action.reason}"
     raise AssertionError(action)
+
+
+# Words a page uses to say something worked.
+_CONFIRMS = re.compile(
+    r"\b(thank you|thanks|you(?:'re| are) (?:subscribed|registered|all set|signed up)|success(?:fully)?|"
+    r"confirmed|(?:has|have) been (?:saved|created|placed|sent|received|updated|booked|added))\b", re.I)
+
+
+def confirmation(before: Observation | None, now: Observation) -> str | None:
+    """A "that worked" message that the last action made appear. A small model reads past these
+    and carries on, so code points at it."""
+    if before is None:
+        return None
+    seen = {*before.alerts, *before.headings, *before.text.split("\n")}
+    return next((line for line in [*now.alerts, *now.headings, *now.text.split("\n")]
+                 if line not in seen and _CONFIRMS.search(line)), None)
+
+
+async def _goal_finished(deps: "AgentDeps", obs: Observation, said: str) -> tuple[bool, list]:
+    question = (f"A visitor wants to: {deps.goal}\n\nTheir last action made this appear: \"{said[:160]}\"\n"
+                f"The page is now titled \"{obs.title}\" and reads:\n{obs.text[:600]}\n\n"
+                "Has the visitor finished what they wanted to do? Say false if anything is still left "
+                'to fill in, choose or confirm. Reply as JSON: {"finished": true} or {"finished": false}.')
+    try:
+        answer, calls = await deps.llm.complete_structured(
+            [{"role": "user", "content": question}], GoalCheck, temperature=0.0, max_tokens=40)
+    except LLMValidationError:
+        return False, []
+    return answer.finished, calls
+
+
+def _pressed_a_control(action, obs: Observation) -> bool:
+    """A button or the like, or Enter in a field: anything that acts on the page, not a link."""
+    if isinstance(action, Type):
+        return action.enter
+    if isinstance(action, FillForm):
+        return False  # filling fields presses nothing
+    element = next((e for e in obs.elements if e.id == getattr(action, "id", None)), None)
+    return element is not None and element.role != "link"
 
 
 def _accessibility_block(
@@ -278,6 +322,7 @@ def build_graph(deps: AgentDeps):
             await deps.page.screenshot(path=str(path))
             shot = str(path)
         return {
+            "previous": state.get("observation"),
             "observation": obs,
             "screenshot_path": shot,
             "cycle_start": time.monotonic(),
@@ -310,8 +355,25 @@ def build_graph(deps: AgentDeps):
             f"YOUR PLAN: {' -> '.join(state['subgoals'])}\n\n"
             f"WHAT YOU HAVE DONE SO FAR:\n{state['memory'].summary()}\n\n"
             f"CURRENT PAGE:\n{state['observation'].render()}\n\n"
-            "Choose your next action. JSON only."
         )
+        check_calls = []
+        if said := confirmation(state.get("previous"), state["observation"]):
+            # A small model reads past a note in a long prompt, so it is asked on its own.
+            finished, check_calls = await _goal_finished(deps, state["observation"], said)
+            if finished:
+                spent = _tokens(check_calls)
+                why = f'The page says "{said[:120]}".'
+                return {
+                    "decision": Decision(intent="stop: the task is finished", confusion=0,
+                                         subgoal=state["subgoals"][-1] if state["subgoals"] else "",
+                                         action=Done(type="done", reason=why)),
+                    "decision_error": None,
+                    "tokens": state["tokens"] + spent,
+                    "cycle_tokens": state["cycle_tokens"] + spent,
+                }
+            user += (f'NOTE: your last action made this appear: "{said[:120]}". If that means '
+                     'your goal is finished, reply "done".\n\n')
+        user += "Choose your next action. JSON only."
         vision_block = prompts.load("vision_v1") if deps.vision else ""
         user_content: str | list = user
         extra: dict[str, Any] = {}
@@ -336,7 +398,7 @@ def build_graph(deps: AgentDeps):
             decision, calls, error = None, [], str(e)
         # (Provider outages are LLMError but not LLMValidationError: they propagate and the
         # runner marks the whole run failed, since no persona can continue without a model.)
-        spent = _tokens(calls)
+        spent = _tokens(calls + check_calls)
         return {
             "decision": decision,
             "decision_error": error,
@@ -353,6 +415,7 @@ def build_graph(deps: AgentDeps):
         ) or _retype_block(decision.action, state["observation"], state["memory"])
         if deps.recorder:
             await deps.recorder.start_action()
+        deps.take_held()  # whatever the page sent on its own, before this action
         if blocked:
             result = blocked
         elif isinstance(decision.action, FillForm):
@@ -361,6 +424,17 @@ def build_graph(deps: AgentDeps):
             result = await execute(deps.page, decision.action, deps.settings)
         update: dict[str, Any] = {"result": result}
         update["devtools"] = await deps.recorder.finish_action() if deps.recorder else {}
+        held = deps.take_held()
+        # A submitted form, or a pressed button that made the page send. Following a link makes
+        # the next page post its own analytics, which is not the persona sending anything.
+        if "form" in held or ("script" in held and _pressed_a_control(decision.action,
+                                                                      state["observation"])):
+            # What the page does next is our doing, so the visit ends and none of it is judged.
+            deps.drain_errors()
+            why = "nothing was sent: this site is not marked safe, so the visit stopped before sending."
+            update.update(result=ActionResult(False, why), devtools={}, done_reason="blocked",
+                          final_reason=why, held=True)
+            return update
         if isinstance(decision.action, Done):
             update.update(done_reason="done", final_reason=decision.action.reason)
         elif isinstance(decision.action, GiveUp):
@@ -408,7 +482,8 @@ def build_graph(deps: AgentDeps):
                 subgoal=decision.subgoal if decision else None,
                 intent=decision.intent if decision else None,
                 action=_stored_action(decision.action, obs) if decision else {"type": "invalid"},
-                outcome=("ok: " if result.ok else "failed: ") + result.message
+                outcome=("blocked: " if state.get("held") else "ok: " if result.ok else "failed: ")
+                + result.message
                 if decision
                 else f"failed: {state['decision_error']}",
                 confusion=decision.confusion if decision else 0,

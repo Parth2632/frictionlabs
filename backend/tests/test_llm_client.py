@@ -1,5 +1,7 @@
 """LLMClient tests. No network: httpx.MockTransport plays the part of Groq and Ollama."""
 
+import json
+
 import httpx
 import pytest
 from pydantic import BaseModel
@@ -250,3 +252,18 @@ async def test_records_the_model_that_really_answered():
     await client.complete([{"role": "user", "content": "x"}])
     assert client.models_used == ["local-model"]
     await client.aclose()
+
+
+async def test_ollama_is_given_room_for_a_large_page_and_a_cut_is_logged(caplog):
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        return ollama_ok()
+
+    client, _ = make_client(ollama_handler=handler, provider="ollama")
+    await client.complete([{"role": "user", "content": "hi"}])
+    assert sent[0]["options"]["num_ctx"] == 8192
+    assert "too long" not in caplog.text
+    await client.complete([{"role": "user", "content": "word " * 8000}])
+    assert "too long" in caplog.text

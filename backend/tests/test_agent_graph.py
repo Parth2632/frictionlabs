@@ -128,3 +128,24 @@ async def test_baseline_strategy_has_no_persona_rules():
     from app.agent import prompts
     assert "How you behave" in prompts.persona_block(SPEC, "persona_rules")
     assert "How you behave" not in prompts.persona_block(SPEC, "baseline")
+
+
+JOINED = {"index.html": '<title>Join</title><h1>News</h1><a href="/thanks.html">Subscribe</a>',
+          "thanks.html": '<title>Done</title><h1>You\'re subscribed</h1><a href="/">Back</a>'}
+
+
+async def test_a_success_message_is_checked_with_one_question_and_ends_the_visit(
+        db, serve_dir, agent_settings):
+    llm = FakeLLM([click("Subscribe"), click("Back")])
+    llm.finished = True
+    result = await run(db, llm, agent_settings, serve_dir(JOINED), path="/")
+    steps = steps_of(db, result)
+    assert [s.action["type"] for s in steps] == ["click", "done"]
+    assert "subscribed" in steps[-1].action["reason"]
+    assert len(llm.calls) == 1 and len(llm.goal_checks) == 1
+
+
+async def test_the_visit_goes_on_when_the_message_is_not_the_end(db, serve_dir, agent_settings):
+    llm = FakeLLM([click("Subscribe"), click("Back"), give_up("enough")])
+    result = await run(db, llm, agent_settings, serve_dir(JOINED), path="/")
+    assert [s.action["type"] for s in steps_of(db, result)] == ["click", "click", "give_up"]

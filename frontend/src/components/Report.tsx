@@ -114,19 +114,23 @@ function Timeline({ name, steps }: { name: string; steps: TimelineStep[] }) {
 export default function ReportView({ report }: { report: Report }) {
   const s = report.summary
   const root = useReveal(report.test_run_id)
+  const quick = s.personas === 0 // a quick check: no testers, so nothing to say about them
   return (
     <div ref={root} className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-4">
         {[
-          ['Completed the goal', `${s.completed}/${s.personas}`],
+          ['Completed the goal', quick ? 'not tried' : `${s.completed}/${s.personas}`],
           ['Friction points', String(s.friction_points)],
           ['Blockers + major', String((s.by_severity['4'] ?? 0) + (s.by_severity['3'] ?? 0))],
-          ['Avg steps', String(s.avg_steps)],
-        ].map(([k, v]) => (
+          ['Avg steps', quick ? '0' : String(s.avg_steps)],
+        ].filter(([k]) => !quick || (k !== 'Completed the goal' && k !== 'Avg steps')).map(([k, v]) => (
           <Card key={k}><p className="text-sm text-slate-500">{k}</p><p className="font-display text-4xl font-semibold"><CountUp value={v} /></p></Card>
         ))}
       </div>
 
+      {quick ? (
+        <Card>This was a quick check: code only, with no testers. It cannot tell whether a visitor can finish the task, and it misses bugs that testers find. Run testers for the full picture.</Card>
+      ) : (
       <div>
         <h2 className="mb-2 text-lg font-semibold">Personas</h2>
         <div className="flex flex-wrap gap-2">
@@ -144,9 +148,10 @@ export default function ReportView({ report }: { report: Report }) {
           </ul>
         )}
       </div>
+      )}
 
       <div>
-        {report.friction.length === 0 && <Card>No friction found. Either the site is clean, or the personas did not get far enough to see its problems.</Card>}
+        {report.friction.length === 0 && <Card>No friction found. Either the site is clean, or the checks did not get far enough to see its problems.</Card>}
         {SHELVES.map(({ title, note, has }) => {
           const found = report.friction.filter(has)
           return found.length > 0 && (
@@ -161,12 +166,12 @@ export default function ReportView({ report }: { report: Report }) {
         })}
       </div>
 
-      <div>
+      {!quick && <div>
         <h2 className="mb-3 text-lg font-semibold">Step-by-step timelines</h2>
         <div className="space-y-2">
           {Object.entries(report.timeline).map(([name, steps]) => <Timeline key={name} name={name} steps={steps} />)}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }

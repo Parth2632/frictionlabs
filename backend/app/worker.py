@@ -13,11 +13,11 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.agent.runner import finish_test_run, run_test
+from app.agent.runner import finish_test_run, run_quick, run_test
 from app.core.config import Settings, get_settings
 from app.db.session import _session_factory
 from app.llm.client import LLMClient
-from app.models import Job, Persona, PersonaRun, Project, RunStatus, TestRun
+from app.models import FrictionPoint, Job, Persona, PersonaRun, Project, RunStatus, TestRun
 
 log = logging.getLogger("frictionlabs.worker")
 MAX_ATTEMPTS = 2
@@ -61,14 +61,19 @@ async def process_job(db: Session, job: Job, settings: Settings) -> None:
     personas = [db.get(Persona, pid) for pid in payload.get("persona_ids", [])]
     # A retry starts over: visits left by a worker that died would be counted a second time.
     db.execute(delete(PersonaRun).where(PersonaRun.test_run_id == test_run.id))
+    # Findings of a quick run have no visit to go with them, so they are cleared here too.
+    db.execute(delete(FrictionPoint).where(FrictionPoint.test_run_id == test_run.id))
     db.commit()
     llm = LLMClient(settings)
     try:
-        await run_test(
-            db, llm, settings, project, personas, url=project.base_url, goal=test_run.goal,
-            strategy=test_run.prompt_strategy, max_steps=payload.get("max_steps"),
-            test_run=test_run, vision=bool(payload.get("vision")),
-        )
+        if payload.get("quick"):
+            await run_quick(db, settings, test_run, project.base_url)
+        else:
+            await run_test(
+                db, llm, settings, project, personas, url=project.base_url, goal=test_run.goal,
+                strategy=test_run.prompt_strategy, max_steps=payload.get("max_steps"),
+                test_run=test_run, vision=bool(payload.get("vision")),
+            )
         job.status = RunStatus.done
         if llm.models_used:
             test_run.model = ", ".join(llm.models_used)[:100]
