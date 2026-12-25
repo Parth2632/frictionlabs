@@ -194,7 +194,7 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
                     "silent:" + tgt["name"].lower())
 
         # --- dead end: a page with nothing to click ---
-        if sig.get("n_controls") == 0:
+        if sig.get("n_controls") == 0 and not sig.get("shadow_ui"):
             add(DEAD_END, "page with no links, buttons or fields",
                 "The page has no links, buttons or fields, so there is no way forward or out "
                 "except the browser's Back button.", "no-controls")
@@ -313,6 +313,14 @@ def _severity(category: str, hits: int, total: int, struggled: bool) -> int:
     return max(1, min(4, sev))
 
 
+def cluster_key(f: Finding) -> tuple[str, str, str]:
+    """What makes two findings one issue. A broken script is one fault however many pages load
+    it, and browsers name the page inside the message, which is taken out."""
+    if f.category == CODE_ERROR:
+        return "", f.category, re.sub(r"page at '[^']*'", "page", f.key)
+    return f.page, f.category, f.key
+
+
 def aggregate(db: Session, test_run_id: int, extra: list[Finding] | None = None) -> list[FrictionPoint]:
     """Detect, cluster, and (re)write the friction_points rows for a test run. Idempotent."""
     runs = db.scalars(select(PersonaRun).where(PersonaRun.test_run_id == test_run_id)).all()
@@ -327,11 +335,12 @@ def aggregate(db: Session, test_run_id: int, extra: list[Finding] | None = None)
     # Unlabelled controls of one role on one page are one issue ("the 3 toggles"), however many.
     clusters: dict[tuple[str, str, str], list[Finding]] = defaultdict(list)
     for f in findings:
-        clusters[(f.page, f.category, f.key)].append(f)
+        clusters[cluster_key(f)].append(f)
 
     db.execute(delete(FrictionPoint).where(FrictionPoint.test_run_id == test_run_id))
     points: list[FrictionPoint] = []
-    for (page, category, _key), group in clusters.items():
+    for (_, category, _key), group in clusters.items():
+        page = group[0].page
         personas = {f.persona_run_id for f in group}
         struggled = any(outcome_of.get(p) in failed for p in personas)
         first_per_persona = {f.persona_run_id: f for f in reversed(group)}  # earliest evidence

@@ -73,6 +73,10 @@ _COLLECT_JS = """
       if (t) return t;
       const img = el.querySelector('img[alt]');
       if (img && clean(img.getAttribute('alt'))) return clean(img.getAttribute('alt'));
+      // An icon inside can carry the name, as a screen reader would hear it.
+      const inner = el.querySelector('[aria-label], [title], svg > title');
+      const said = inner && clean(inner.getAttribute('aria-label') || inner.getAttribute('title') || inner.textContent);
+      if (said) return said;
     }
     const title = clean(el.getAttribute('title'));
     if (title) return title;
@@ -193,6 +197,8 @@ _COLLECT_JS = """
 
   return {
     card_field: cardField,
+    // Controls inside shadow DOM are not listed, so "nothing to click" cannot be claimed.
+    shadow_ui: !elements.length && [...document.querySelectorAll('*')].some(e => e.shadowRoot && e.shadowRoot.querySelector(SELECTOR)),
     h_overflow: document.documentElement.scrollWidth > deviceW + 2,
     small_targets: small,
     viewport_w: deviceW,
@@ -242,6 +248,7 @@ class Observation:
     small_targets: list[str] = field(default_factory=list)
     viewport_w: int = 0
     card_field: bool = False  # the page asks for bank card details
+    shadow_ui: bool = False  # controls exist that this view cannot list
     _by_id: dict[int, Element] = field(default_factory=dict, repr=False)
     full_text: str = ""  # everything on screen, for the detectors; never put in a prompt
 
@@ -300,6 +307,7 @@ class Observation:
             "unnamed": [{"role": e.role, "context": e.context} for e in self.elements if not e.name],
             "collapsed": any("collapsed" in e.state for e in self.elements),
             "n_controls": len(self.elements),
+            "shadow_ui": self.shadow_ui,
             "h_overflow": self.h_overflow,
             "small_targets": self.small_targets,
             "viewport_w": self.viewport_w,
@@ -361,5 +369,5 @@ async def perceive(page: Page) -> Observation:
         h_overflow=raw["h_overflow"],
         small_targets=raw["small_targets"],
         viewport_w=raw["viewport_w"],
-        card_field=raw["card_field"],
+        card_field=raw["card_field"], shadow_ui=raw["shadow_ui"],
     )
