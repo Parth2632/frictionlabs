@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 195 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 198 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -98,8 +98,8 @@ afterwards presses buttons, tabs and dropdowns and uses Back on the pages the pe
 
 | 8 planted bugs on 2 other demo sites | Personas only | Personas and prober |
 |---|---|---|
-| Bugs found | 2.3 (2 to 3), 29% | 2.3 (2 to 3), 29% |
-| Findings that match a planted bug | 63% | 53% |
+| Bugs found | 2.3 (2 to 3), 29% | 3.3 (3 to 4), 42% |
+| Findings that match a planted bug | 63% | 65% |
 
 Personas finished the task in 2 of 24 demo-site visits. On 14 real public sites the tester ended on
 the right page on 5 (one run).
@@ -107,7 +107,8 @@ the right page on 5 (one run).
 **Read these with care.** The samples are small and the model is not deterministic. All these demo
 sites were used while building the tool, and the prober was improved by looking at what it missed on
 the 3 main ones, so **65% is not what to expect on a site it has never seen**. The second table is
-closer to that: there the prober added reports and no new bugs. A bug counts only if the finding
+closer to that, though one later fix (filler words such as "sorry" read as a missing field) came
+from looking at it. A bug counts only if the finding
 names both the right control and what is wrong with it. Older runs with other models are in
 [eval/results.md](eval/results.md); they were made while the prompts still named some planted
 controls, so treat them as inflated.
