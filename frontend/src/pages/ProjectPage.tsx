@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Persona, type Project, type Traits } from '../api'
 import { Button, Card, ErrorNote, Hint, Stepper, label } from '../components/ui'
+import NotFound from '../components/NotFound'
 
 const LEVELS = ['low', 'medium', 'high'] as const
 
@@ -80,11 +81,12 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
   const [maxSteps, setMaxSteps] = useState(15)
   const [vision, setVision] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [missing, setMissing] = useState<string | null>(null)
   const [busy, setBusy] = useState<'generate' | 'run' | null>(null)
 
   const load = useCallback(async () => {
     try {
-      setProject(await api.project(id))
+      try { setProject(await api.project(id)) } catch (e) { setMissing((e as Error).message); return }
       const list = await api.personas(id)
       setPersonas(list)
       // Start with a useful pair ticked (a newcomer and an explorer) so one click runs a test.
@@ -123,6 +125,8 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
     return next
   })
   const ok = selected.size >= 1 && selected.size <= 5 && goal.trim().length >= 3
+
+  if (missing) return <NotFound message={`This test could not be opened: ${missing}.`} />
 
   return (
     <div className="space-y-6">

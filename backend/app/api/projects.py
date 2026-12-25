@@ -1,7 +1,7 @@
 """Projects (a site + its target audience) and the personas that test them."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -19,6 +19,8 @@ router = APIRouter(tags=["projects"])
 
 
 class ProjectIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     base_url: str = Field(max_length=2000)
     audience_description: str = Field(min_length=3, max_length=2000)
     name: str | None = Field(default=None, max_length=200)
@@ -62,6 +64,8 @@ def _project(db: Session, project_id: int) -> Project:
 
 @router.post("/projects", response_model=ProjectOut, status_code=201)
 def create_project(body: ProjectIn, db: Session = Depends(get_db)) -> Project:
+    if any(c.isspace() for c in body.base_url):
+        raise HTTPException(422, "A web address cannot contain spaces.")
     error = check_target_url(body.base_url, get_settings().allow_private_targets)
     if error:
         raise HTTPException(422, error)

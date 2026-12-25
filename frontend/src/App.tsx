@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import NotFound from './components/NotFound'
 import NewTest from './pages/NewTest'
 import ProjectPage from './pages/ProjectPage'
 import RunPage from './pages/RunPage'
@@ -17,11 +18,12 @@ function useRoute() {
 
 export default function App() {
   const { parts, query } = useRoute()
-  let page = <NewTest />
-  if (parts[0] === 'projects' && parts[1]) {
-    page = <ProjectPage key={parts[1]} id={Number(parts[1])} initialGoal={query.get('goal') ?? ''} />
-  } else if (parts[0] === 'runs' && parts[1]) {
-    page = <RunPage key={parts[1]} id={Number(parts[1])} />
+  const id = /^\d+$/.test(parts[1] ?? '') ? Number(parts[1]) : null
+  let page = parts.length ? <NotFound /> : <NewTest />
+  if (parts[0] === 'projects' && id !== null) {
+    page = <ProjectPage key={id} id={id} initialGoal={query.get('goal') ?? ''} />
+  } else if (parts[0] === 'runs' && id !== null) {
+    page = <RunPage key={id} id={id} />
   }
   return (
     <div className="min-h-screen">

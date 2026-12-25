@@ -48,6 +48,15 @@ export interface LiveStep {
   confusion: number; screenshot_url: string | null
 }
 
+// The API sends a sentence for its own errors and a list of objects for validation errors.
+// Nobody should be shown the raw list.
+function readable(detail: unknown): string {
+  if (typeof detail === 'string') return detail
+  if (!Array.isArray(detail)) return ''
+  return detail.map((d: { loc?: unknown[]; msg?: string }) =>
+    `${String(d.loc?.at(-1) ?? 'input').replace(/_/g, ' ')}: ${d.msg}`).join('. ')
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(API + path, {
     headers: { 'Content-Type': 'application/json' },
@@ -55,8 +64,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
-    const detail = typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail ?? '')
-    throw new Error(detail || `Request failed (${res.status})`)
+    throw new Error(readable(body.detail) || `Request failed (${res.status})`)
   }
   return res.json()
 }

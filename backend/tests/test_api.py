@@ -199,3 +199,18 @@ def test_sse_event_generator_emits_steps_progress_and_end(db, monkeypatch):
     kinds = [c.split("\n")[0] for c in chunks if c.startswith("event:")]
     assert kinds == ["event: step", "event: progress", "event: step", "event: progress", "event: end"]
     assert json.loads(chunks[0].split("data: ")[1])["id"] == 1
+
+
+def test_a_url_with_a_space_is_refused(client):
+    r = client.post("/projects", json={"base_url": "https://exa mple.com", "audience_description": "testers"})
+    assert r.status_code == 422 and "space" in r.json()["detail"]
+
+
+def test_an_audience_of_only_spaces_is_refused(client):
+    r = client.post("/projects", json={"base_url": "https://example.com", "audience_description": "   "})
+    assert r.status_code == 422
+
+
+def test_surrounding_spaces_are_trimmed(client):
+    r = client.post("/projects", json={"base_url": " https://example.com ", "audience_description": " kids "})
+    assert r.json()["base_url"] == "https://example.com" and r.json()["audience_description"] == "kids"
