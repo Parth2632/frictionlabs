@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import DotField from '../components/DotField'
 import EvalSection from '../components/EvalSection'
 import StuckReplay from '../components/StuckReplay'
 import { Button, Card, ErrorNote } from '../components/ui'
@@ -64,7 +63,6 @@ export default function NewTest() {
   return (
     <div ref={root} className="space-y-16">
       <section className="relative isolate grid items-center gap-12 pt-4 lg:grid-cols-[1fr_1.05fr] lg:pt-10">
-        <DotField />
         <div>
           <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-6xl">
             See where visitors <span className="text-indigo-500">get stuck.</span>
