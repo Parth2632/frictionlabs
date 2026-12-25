@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import EvalSection from '../components/EvalSection'
-import Story from '../components/Story'
+import Snag from '../components/Snag'
 import { Button, Card, ErrorNote } from '../components/ui'
 import { prefersReducedMotion, useReveal } from '../motion'
 
@@ -63,6 +63,7 @@ export default function NewTest() {
   return (
     <div ref={root} className="space-y-16">
       <section className="mx-auto max-w-3xl pt-6 text-center lg:pt-14">
+        <div data-reveal className="mb-6"><Snag /></div>
         <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-7xl">
           See where visitors <span className="block text-indigo-500">get stuck.</span>
         </h1>
@@ -74,10 +75,8 @@ export default function NewTest() {
           <Button onClick={scrollToForm}>Test your site</Button>
           <Button variant="secondary" onClick={() => { fillDemo(DEMOS[0]); scrollToForm() }}>Try a demo</Button>
         </div>
-        <p data-reveal className="mt-10 text-sm text-slate-500">Scroll to watch one bug get found ↓</p>
       </section>
 
-      <Story onSkip={scrollToForm} />
 
       <section id="start" className="grid scroll-mt-20 gap-6 lg:grid-cols-[3fr_2fr]">
         <Card className="space-y-5 sm:p-6">
