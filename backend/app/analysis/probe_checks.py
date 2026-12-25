@@ -1,6 +1,6 @@
 """What the prober's records show. Pure functions: no browser, no model."""
 
-from app.agent.devtools import SCRIPT_ERROR
+from app.agent.devtools import SCRIPT_ERROR, _safe_path
 from app.agent.prober import PROBE_VALUES
 from app.analysis.aggregator import (
     _ERRORISH,
@@ -77,20 +77,25 @@ def _check(record: dict) -> list[tuple[str, str]]:
     return out
 
 
-def probe_findings(records: list[dict], already: list[str] | None = None) -> list[dict]:
+def probe_findings(records: list[dict], already: list[str] | None = None,
+                   reported: list[tuple[str, str, str]] | None = None) -> list[dict]:
     """One finding per (page, category, control), labelled as coming from the prober. A script
     error is one fault however many controls and pages show it, and one that is already in the
-    report (``already``: its descriptions) is not repeated."""
+    report (``already``: its descriptions; ``reported``: page, category, control) is not repeated."""
     found = {}
     for record in records:
         for category, text in _check(record):
-            key = (record["page"], category, record["control"])
+            # A dead end belongs to the page with nothing on it, not the one that led there.
+            page = (_safe_path(record["after"]["url"]) if category == DEAD_END else record["page"])
+            if (page, category, record["control"]) in (reported or []):
+                continue
+            key = (page, category, record["control"])
             if category == CODE_ERROR:
                 error = text.split(" raised a script error: ", 1)[-1]
                 if any(error in said for said in already or []):
                     continue
                 key = ("", category, error)
-            found.setdefault(key, {"page": record["page"], "category": category,
+            found.setdefault(key, {"page": page, "category": category,
                                    "element": record["control"],
                                    "description": PREFIX + text + "."})
     return list(found.values())

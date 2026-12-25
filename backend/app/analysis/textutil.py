@@ -10,7 +10,7 @@ GENERIC = frozenset(
     """please enter choose select provide fill complete required valid invalid must need needs
     your you the and for with that this are was were has have not can cannot error errors input
     something went wrong try again failed failure problem unable oops field fields correct check
-    example the least more one all any""".split()
+    example the least more one all any sorry review right isn doesn wasn don couldn aren""".split()
 )
 
 
