@@ -1,20 +1,27 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { API, type Friction, type Report, type TimelineStep } from '../api'
 import { Card, OutcomeBadge, SeverityBadge, label } from './ui'
 
 function Shot({ url, caption }: { url: string | null; caption?: string }) {
   const [open, setOpen] = useState(false)
+  const thumb = useRef<HTMLButtonElement>(null)
   if (!url) return null
+  const close = () => { setOpen(false); thumb.current?.focus() }
   return (
     <>
-      <img src={API + url} alt={caption ?? 'screenshot'} loading="lazy" onClick={() => setOpen(true)}
-        className="h-28 w-44 cursor-zoom-in rounded border border-slate-200 object-cover object-top"
-        // Screenshots can be gone (cleaned up, or taken on another machine): hide, don't break.
-        onError={(e) => { e.currentTarget.style.display = 'none' }} />
+      <button type="button" ref={thumb} onClick={() => setOpen(true)} aria-label={`Enlarge ${caption ?? 'screenshot'}`}
+        className="block cursor-zoom-in rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+        <img src={API + url} alt={caption ?? 'screenshot'} loading="lazy"
+          className="h-28 w-44 rounded border border-slate-200 object-cover object-top"
+          // Screenshots can be gone (cleaned up, or taken on another machine): hide, don't break.
+          onError={(e) => { e.currentTarget.parentElement!.style.display = 'none' }} />
+      </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6" onClick={() => setOpen(false)}>
+        <button type="button" autoFocus onClick={close} aria-label="Close screenshot"
+          onKeyDown={(e) => { if (e.key === 'Escape') close(); if (e.key === 'Tab') e.preventDefault() }}
+          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 p-6">
           <img src={API + url} alt={caption ?? 'screenshot'} className="max-h-full max-w-full rounded shadow-xl" />
-        </div>
+        </button>
       )}
     </>
   )
