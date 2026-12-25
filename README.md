@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 190 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 192 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -111,6 +111,14 @@ closer to that: there the prober added reports and no new bugs. A bug counts onl
 names both the right control and what is wrong with it. Older runs with other models are in
 [eval/results.md](eval/results.md); they were made while the prompts still named some planted
 controls, so treat them as inflated.
+
+**Final test on three sites never tried before** (postgresql.org, sqlite.org and W3C's
+[inaccessible demo](https://www.w3.org/WAI/demos/bad/); one tester, one run, read-only tasks). The
+tester reached the goal page on 2 of 3. The first two sites got no reports. On the W3C demo all 9
+tester reports held up when checked in Chrome (nameless links, dropdowns, radio buttons and text
+fields, and a missing analytics script that two of them describe), but it missed that page's other
+documented barriers. The prober added about 27 reports there that were all that one script error,
+once per link. That repeat was fixed after the test; the numbers here are from before the fix.
 
 Phone screens add checks for overflow and small tap targets. These run only at phone width, so a
 phone persona finds those bugs and a desktop persona cannot.

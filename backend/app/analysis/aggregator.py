@@ -154,10 +154,12 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
 
         # --- unlabelled controls: listed with no accessible name ---
         for item in sig.get("unnamed", []):
-            ctx = item.get("context") or "unknown position"
-            add(UNLABELLED, f'{item["role"]} with no accessible name near "{ctx}"',
+            ctx = item.get("context") or ""
+            near = f' near "{ctx}"' if ctx else ""
+            sits = f' (it sits near: "{ctx}")' if ctx else ""
+            add(UNLABELLED, f'{item["role"]} with no accessible name{near}',
                 f"A {item['role']} has no name, so a screen reader or a text-only reader cannot "
-                f'tell what it does (it sits near: "{ctx}").', item["role"], context=ctx)
+                f"tell what it does{sits}.", item["role"], context=ctx)
 
         # --- error messages: vague, or pointing at something the user cannot see ---
         for alert in sig.get("alerts", []):

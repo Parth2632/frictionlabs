@@ -181,7 +181,8 @@ async def add_probe_findings(db: Session, settings: Settings, test_run: TestRun)
         test_run_id=test_run.id, page_url=f["page"], element_desc=f["element"],
         category=f["category"], description=f["description"], persona_hits=0,
         severity=BASE_SEVERITY.get(f["category"], 2), evidence_step_ids=[],
-    ) for f in probe_findings(records)])
+    ) for f in probe_findings(records, already=[p.description for p in db.scalars(
+        select(FrictionPoint).where(FrictionPoint.test_run_id == test_run.id))])])
     db.commit()
 # Actions that change the page, so whose result somebody still has to look at.
 _ACTS = ("click", "type", "fill_form", "go_back")

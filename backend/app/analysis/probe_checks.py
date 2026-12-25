@@ -77,12 +77,19 @@ def _check(record: dict) -> list[tuple[str, str]]:
     return out
 
 
-def probe_findings(records: list[dict]) -> list[dict]:
-    """One finding per (page, category, control), labelled as coming from the prober."""
+def probe_findings(records: list[dict], already: list[str] | None = None) -> list[dict]:
+    """One finding per (page, category, control), labelled as coming from the prober. A script
+    error is one fault however many controls and pages show it, and one that is already in the
+    report (``already``: its descriptions) is not repeated."""
     found = {}
     for record in records:
         for category, text in _check(record):
             key = (record["page"], category, record["control"])
+            if category == CODE_ERROR:
+                error = text.split(" raised a script error: ", 1)[-1]
+                if any(error in said for said in already or []):
+                    continue
+                key = ("", category, error)
             found.setdefault(key, {"page": record["page"], "category": category,
                                    "element": record["control"],
                                    "description": PREFIX + text + "."})
