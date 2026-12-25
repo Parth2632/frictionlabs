@@ -125,7 +125,7 @@ def build_report(db: Session, test_run_id: int) -> dict:
             "personas": [h["name"] for h in hitters],
             "audience_note": _trait_note(hitters, persona_rows), "evidence": evidence,
             "judged_by_model": _judged_by_model(p.category, evidence),
-            "fix": suggested_fix(p.category),
+            "fix": suggested_fix(p.category), "replay": p.replay,
         })
 
     n = len(persona_rows)
@@ -154,6 +154,11 @@ _OUTCOME_TEXT = {"budget_exceeded": "ran out of steps", "gave_up": "gave up"}
 _SEV = {4: "BLOCKER", 3: "MAJOR", 2: "MINOR", 1: "COSMETIC"}
 
 
+def _proof(replay: str | None) -> str:
+    """The same words as the badge in the web report."""
+    return f"Replayed {replay}" if replay and not replay.startswith("0/") else "Unconfirmed"
+
+
 def render_markdown(r: dict) -> str:
     s = r["summary"]
     out = [f"# Friction report: {r['url']}", "", f"**Goal:** {r['goal']}",
@@ -171,6 +176,7 @@ def render_markdown(r: dict) -> str:
     for i, f in enumerate(r["friction"], 1):
         out += [f"### {i}. [{_SEV[f['severity']]}] {f['category'].replace('_', ' ')} on `{f['page']}`",
                 f"- **Where:** {f['element']}", f"- **What:** {f['description']}",
+                f"- **Proof:** {_proof(f.get('replay'))}",
                 *([f"- **Suggested fix:** {f['fix']}"] if f.get("fix") else []),
                 *(["- **Check this:** judged by the model, not proven by a rule."]
                   if f.get("judged_by_model") else []),

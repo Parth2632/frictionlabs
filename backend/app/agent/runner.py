@@ -136,15 +136,9 @@ def finish_test_run(db: Session, test_run: TestRun, status: RunStatus = RunStatu
     db.commit()
 
 
-_REPLAY_NOTE = {
-    "confirmed": " Confirmed by replaying the steps.",
-    "unconfirmed": " Unconfirmed: the steps could not be replayed to the end.",
-}
-
-
 async def replay_verdicts(db: Session, settings: Settings, test_run_id: int, url: str) -> list:
     """Replay each persona's steps once and give every finding of the run its verdict."""
-    from app.analysis.replay_check import best, judge
+    from app.analysis.replay_check import best, judge, tally
 
     originals, replays, run_of = {}, {}, {}
     for run_id in db.scalars(select(PersonaRun.id).where(PersonaRun.test_run_id == test_run_id)):
@@ -152,22 +146,23 @@ async def replay_verdicts(db: Session, settings: Settings, test_run_id: int, url
                                 .order_by(Step.idx)))
         originals[run_id], replays[run_id] = steps, await replay(steps, url, settings)
         run_of.update({s.id: run_id for s in steps})
-    points = db.scalars(select(FrictionPoint).where(FrictionPoint.test_run_id == test_run_id))
-    return [(point, best([judge(originals[run_of[i]], replays[run_of[i]], i, point.page_url,
-                                point.category)
-                          for i in point.evidence_step_ids or [] if i in run_of]))
-            for point in points]
+    results = []
+    for point in db.scalars(select(FrictionPoint).where(FrictionPoint.test_run_id == test_run_id)):
+        verdicts = [judge(originals[run_of[i]], replays[run_of[i]], i, point.page_url,
+                          point.category)
+                    for i in point.evidence_step_ids or [] if i in run_of]
+        point.replay = tally(verdicts)
+        results.append((point, best(verdicts)))
+    return results
 
 
 async def replay_findings(db: Session, settings: Settings, test_run: TestRun, url: str) -> None:
-    """Confirm, drop or mark every finding."""
+    """Drop what does not happen again; the rest keep a count of the replays that saw it."""
     from app.analysis.replay_check import DROPPED
 
     for point, verdict in await replay_verdicts(db, settings, test_run.id, url):
         if verdict == DROPPED:
             db.delete(point)
-        else:
-            point.description += _REPLAY_NOTE[verdict]
     db.commit()
 
 

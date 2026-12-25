@@ -36,6 +36,18 @@ function FrictionCard({ f, total }: { f: Friction; total: number }) {
         <SeverityBadge level={f.severity} />
         <span className="font-semibold capitalize">{label(f.category)}</span>
         <span className="text-sm text-slate-500">on <code>{f.page}</code></span>
+        {f.replay && !f.replay.startsWith('0/') ? (
+          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800"
+            title="The recorded steps were played again in a fresh browser, and it happened again.">
+            ✓ Replayed {f.replay}
+          </span>
+        ) : (
+          <span className="rounded-full border border-slate-300 px-2.5 py-0.5 text-xs text-slate-500"
+            title={f.replay ? 'Replaying the steps did not settle it either way.'
+              : 'Not replayed. Replay runs only on demo sites and sites marked as safe.'}>
+            Unconfirmed
+          </span>
+        )}
         {f.judged_by_model && (
           <span className="rounded-full border border-dashed border-slate-400 px-2.5 py-0.5 text-xs text-slate-600"
             title="A model judged this from what it read or saw. It is wrong more often than the rule-based findings.">

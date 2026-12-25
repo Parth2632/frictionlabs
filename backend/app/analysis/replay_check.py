@@ -34,6 +34,11 @@ def judge(original: list, replayed: list, step_id: int, page: str, category: str
     return CONFIRMED if _result(original, at) == _result(replayed, at) else DROPPED
 
 
+def tally(verdicts: list[str]) -> str | None:
+    """"2/2": how many of the replayed personas saw the finding again, for the report's badge."""
+    return f"{verdicts.count(CONFIRMED)}/{len(verdicts)}" if verdicts else None
+
+
 def best(verdicts: list[str]) -> str:
     """One persona reproducing it is enough; dropped only if every replay says so."""
     if CONFIRMED in verdicts:

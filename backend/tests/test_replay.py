@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from app.agent.perception import perceive
 from app.agent.replay import may_replay, replay, retarget
-from app.analysis.replay_check import CONFIRMED, DROPPED, UNCONFIRMED, best, judge
+from app.analysis.replay_check import CONFIRMED, DROPPED, UNCONFIRMED, best, judge, tally
 from app.core.config import Settings
 
 
@@ -39,3 +39,10 @@ def test_a_finding_is_confirmed_dropped_or_unconfirmed():
 
 async def test_replaying_on_a_demo_server_that_is_missing_stops_cleanly():
     assert await replay([], "http://localhost:1/", Settings()) == []
+
+
+def test_a_tally_says_how_many_replays_saw_it_again():
+    assert tally([CONFIRMED, CONFIRMED]) == "2/2"
+    assert tally([CONFIRMED, DROPPED]) == "1/2"
+    assert tally([UNCONFIRMED]) == "0/1"
+    assert tally([]) is None

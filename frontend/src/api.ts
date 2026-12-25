@@ -24,7 +24,7 @@ export interface Evidence {
 export interface Friction {
   id: number; page: string; element: string; category: string; severity: number
   description: string; persona_hits: number; personas: string[]; audience_note: string
-  evidence: Evidence[]; judged_by_model: boolean; fix: string | null
+  evidence: Evidence[]; judged_by_model: boolean; fix: string | null; replay: string | null
 }
 export interface TimelineStep {
   step_id: number; step: number; url: string; intent: string | null

@@ -149,6 +149,8 @@ class FrictionPoint(Base):
     # Plain int array instead of a join table: evidence is read-only and always loaded together
     # with the friction point. Trade-off: no FK enforcement on these ids.
     evidence_step_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), default=list)
+    # "2/2": replays that saw it again, out of those tried. Empty if it was never replayed.
+    replay: Mapped[str | None] = mapped_column(String(20), default=None)
 
 
 class Job(Base):
