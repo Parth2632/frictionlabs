@@ -516,18 +516,19 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           className="absolute left-0 top-0 cursor-grab touch-none select-none active:cursor-grabbing"
           style={{ width: WIDTH, height: HEIGHT }}>
           <span ref={art} className="block origin-bottom">
-            <span ref={wiggle} className="block origin-bottom">
-              <PixelBug width={WIDTH} pose={pose} chomp={chomp} asleep={asleep || happy} look={look} />
+            <span ref={wiggle} className={`block origin-bottom ${asleep ? '-translate-y-3.5' : ''}`}>
+              <PixelBug width={WIDTH} pose={pose} chomp={chomp} asleep={asleep || happy} tucked={asleep} look={look} />
             </span>
           </span>
           <span aria-hidden="true" className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 ${bubble ? '' : 'hidden'}`}>{bubble}</span>
           {asleep && <span aria-hidden="true" className="absolute -right-6 -top-5 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
         </button>
         {asleep && body.current.x < BEDSIDE + 8 && (
-          <svg viewBox="0 0 18 8" width="72" height="32" shapeRendering="crispEdges" aria-hidden="true"
-            className="pointer-events-none absolute bottom-2 left-[56px] z-10">
-            <path fill="#3f5f8a" d="M1 0h16v1h1v7H0V1h1z" />
-            <path fill="#9fbfe0" d="M1 1h16v2H1z" />
+          <svg viewBox="0 0 15 15" width="60" height="60" shapeRendering="crispEdges" aria-hidden="true"
+            className="pointer-events-none absolute bottom-3 left-[58px] z-10">
+            {/* Humped over his shell, with the sheet turned down by his head. */}
+            <path fill="#3f5f8a" d="M1 0h6v1h4v2h2v2h1v2h1v8H0V1h1z" />
+            <path fill="#9fbfe0" d="M0 1h3v14H0z" />
           </svg>
         )}
         <button type="button" aria-label="An aphid. Drag it to Pip, or press to put food down for him."

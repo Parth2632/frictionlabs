@@ -32,11 +32,12 @@ const BUG_ROWS = 14
 const BUG_COLUMNS = 20
 
 /** Pip the ladybird, used for both the mascot and the logo. */
-export default function PixelBug({ width, pose = 0, chomp = false, asleep = false, look = { x: 0, y: 0 } }: {
+export default function PixelBug({ width, pose = 0, chomp = false, asleep = false, tucked = false, look = { x: 0, y: 0 } }: {
   width: number; pose?: number; chomp?: boolean; asleep?: boolean
+  tucked?: boolean // lying down, legs folded under him
   look?: { x: number; y: number } // where the pupils point, in pixels of the drawing
 }) {
-  const rows = [...BODY, ...MOUTH[chomp ? 1 : 0], ...LEGS[pose]]
+  const rows = [...BODY, ...MOUTH[chomp ? 1 : 0], ...(tucked ? [] : LEGS[pose])]
   // Asleep, the eyes become one closed lid each.
   const ink = (c: string, y: number) => (asleep && (c === 'w' || c === 'p') ? (y === 7 && c === 'p' ? 'l' : 'h') : c)
   return (
