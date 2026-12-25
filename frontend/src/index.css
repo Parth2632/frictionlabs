@@ -5,17 +5,17 @@
    names, so those names are redefined here: "white" is a panel, the slate scale runs dark to
    light, "indigo" is the accent. */
 @theme {
-  --color-white: #171717;
-  --color-slate-50: #0f0f0f;
-  --color-slate-100: #242424;
-  --color-slate-200: #2a2a2a;
-  --color-slate-300: #3a3a3a;
-  --color-slate-400: #808080;
-  --color-slate-500: #9b9b9b;
-  --color-slate-600: #b8b8b8;
-  --color-slate-700: #d0d0d0;
-  --color-slate-800: #e8e8e8;
-  --color-slate-900: #f5f5f5;
+  --color-white: #131716;
+  --color-slate-50: #0b0d0c;
+  --color-slate-100: #1b211f;
+  --color-slate-200: #232a28;
+  --color-slate-300: #333d3a;
+  --color-slate-400: #7d8a85;
+  --color-slate-500: #98a5a0;
+  --color-slate-600: #b5c0bc;
+  --color-slate-700: #d0d8d5;
+  --color-slate-800: #e2e8e6;
+  --color-slate-900: #eef2f0;
 
   --color-indigo-50: #12231e;
   --color-indigo-300: #2f6b58;
@@ -30,8 +30,8 @@
   --color-amber-100: #2e2610;
   --color-amber-600: #e0a93a;
   --color-amber-800: #e8c878;
-  --color-orange-100: #33200f;
-  --color-orange-800: #eeb27a;
+  --color-orange-100: #201613;
+  --color-orange-800: #ff9d7c;
   --color-red-50: #2b1616;
   --color-red-100: #351a1a;
   --color-red-600: #e77;
@@ -41,7 +41,8 @@
   --radius-lg: 8px;
   --radius-xl: 14px;
 
-  --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", sans-serif;
 }
 
 :root {
@@ -49,5 +50,35 @@
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply text-slate-800 antialiased;
+}
+
+html {
+  @apply bg-slate-50;
+}
+
+h1, h2.font-display {
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-indigo-500);
+  outline-offset: 2px;
+}
+
+/* A soft wash of the accent behind the top of every page. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  pointer-events: none;
+  background: radial-gradient(720px 480px at 78% 6%, rgb(95 211 172 / 0.09), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

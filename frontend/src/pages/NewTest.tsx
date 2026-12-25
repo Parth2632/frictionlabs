@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import DotField from '../components/DotField'
 import EvalSection from '../components/EvalSection'
+import StuckReplay from '../components/StuckReplay'
 import { Button, Card, ErrorNote } from '../components/ui'
+import { prefersReducedMotion, useReveal } from '../motion'
 
 // Ready-made targets: the planted-bug benchmark sites, so the dashboard can be tried with no
 // real website. Goals/audiences match eval/ground_truth.
@@ -32,6 +35,14 @@ export default function NewTest() {
     api.runs().then(setRuns).catch(() => {})
   }, [])
 
+  const root = useReveal(runs.length)
+  const scrollToForm = () => {
+    const form = document.getElementById('start')
+    form?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    form?.querySelector('input')?.focus({ preventScroll: true })
+  }
+  const fillDemo = (d: (typeof DEMOS)[number]) => { setUrl(base + d.path); setGoal(d.goal); setAudience(d.audience) }
+
   async function submit() {
     setBusy(true)
     setError(null)
@@ -51,16 +62,26 @@ export default function NewTest() {
   const help = 'mt-1 block text-xs font-normal text-slate-500'
 
   return (
-    <div className="space-y-12">
-      <section className="pt-6 text-center">
-        <h1 className="font-display text-4xl leading-tight sm:text-5xl">See where visitors get stuck.</h1>
-        <p className="mx-auto mt-4 max-w-xl text-slate-600">
-          AI personas try a task on your website in a real browser. You get a list of what tripped
-          them up, with screenshots, to check yourself.
-        </p>
+    <div ref={root} className="space-y-16">
+      <section className="relative isolate grid items-center gap-12 pt-4 lg:grid-cols-[1fr_1.05fr] lg:pt-10">
+        <DotField />
+        <div>
+          <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-6xl">
+            See where visitors <span className="text-indigo-500">get stuck.</span>
+          </h1>
+          <p data-reveal className="mt-5 max-w-lg text-lg text-slate-500">
+            AI personas try a task on your website in a real browser. You get a list of what tripped
+            them up, with the steps and screenshots to check it yourself.
+          </p>
+          <div data-reveal className="mt-7 flex flex-wrap gap-3">
+            <Button onClick={scrollToForm}>Test your site</Button>
+            <Button variant="secondary" onClick={() => { fillDemo(DEMOS[0]); scrollToForm() }}>Try a demo</Button>
+          </div>
+        </div>
+        <div data-reveal><StuckReplay /></div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <section id="start" className="grid scroll-mt-20 gap-6 lg:grid-cols-[3fr_2fr]">
         <Card className="space-y-5 sm:p-6">
           <h2 className="text-lg font-semibold">Start a test</h2>
           <label className="block text-sm font-medium">Website URL
@@ -95,7 +116,7 @@ export default function NewTest() {
             {DEMOS.map((d) => (
               <button key={d.name} type="button" aria-pressed={url === base + d.path}
                 className={`block w-full rounded-xl border px-4 py-3 text-left hover:border-indigo-300 ${url === base + d.path ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white'}`}
-                onClick={() => { setUrl(base + d.path); setGoal(d.goal); setAudience(d.audience) }}>
+                onClick={() => fillDemo(d)}>
                 <span className="block text-sm font-semibold">{d.name}</span>
                 <span className="block text-sm text-slate-500">{d.about}</span>
               </button>
@@ -105,10 +126,10 @@ export default function NewTest() {
       </section>
 
       <section aria-labelledby="how">
-        <h2 id="how" className="font-display text-2xl">How it works</h2>
+        <h2 id="how" className="font-display text-3xl font-semibold">How it works</h2>
         <ol className="mt-5 grid gap-6 sm:grid-cols-3">
           {HOW.map(([title, text], i) => (
-            <li key={title} className="border-t border-slate-300 pt-4">
+            <li key={title} data-reveal className="rounded-2xl border border-slate-200 bg-white p-5">
               <span className="text-sm font-semibold text-indigo-500">{i + 1}</span>
               <h3 className="mt-1 font-semibold">{title}</h3>
               <p className="mt-1 text-sm text-slate-500">{text}</p>

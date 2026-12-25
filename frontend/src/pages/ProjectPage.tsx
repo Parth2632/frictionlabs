@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, type Persona, type Project, type Traits } from '../api'
 import { Button, Card, ErrorNote, Hint, Stepper, label } from '../components/ui'
 import NotFound from '../components/NotFound'
+import { useReveal } from '../motion'
 
 const LEVELS = ['low', 'medium', 'high'] as const
 
@@ -119,6 +120,7 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
     }
   }
 
+  const root = useReveal(personas.length)
   const toggle = (pid: number) => setSelected((s) => {
     const next = new Set(s)
     if (next.has(pid)) next.delete(pid); else next.add(pid)
@@ -129,7 +131,7 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
   if (missing) return <NotFound message={`This test could not be opened: ${missing}.`} />
 
   return (
-    <div className="space-y-6">
+    <div ref={root} className="space-y-6">
       <div>
         <a href="#/" className="text-sm text-indigo-600 hover:underline">← New test</a>
         <h1 className="mt-1 text-2xl font-bold">{project?.name ?? '…'}</h1>

@@ -28,9 +28,9 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
           <a href="#/" className="flex items-center gap-2 text-base font-semibold">
-            <span className="h-3 w-3 rounded-full bg-indigo-500" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-indigo-500 shadow-[0_0_14px_var(--color-indigo-500)]" aria-hidden="true" />
             FrictionLabs
           </a>
           <nav className="flex items-center gap-5 text-sm text-slate-600">
@@ -40,7 +40,7 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-8">{page}</main>
+      <main className="mx-auto max-w-6xl px-6 py-8">{page}</main>
     </div>
   )
 }

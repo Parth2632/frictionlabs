@@ -28,7 +28,7 @@ export default function EvalSection() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <p className="text-sm text-slate-500">Planted bugs found</p>
-          <p className="text-3xl font-bold">{pct(planted.recall)}</p>
+          <p className="font-display text-4xl font-semibold">{pct(planted.recall)}</p>
           <p className="text-xs text-slate-500">{pct(planted.precision)} of findings were correct</p>
         </Card>
         <Card>

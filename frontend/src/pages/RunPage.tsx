@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { API, api, type LiveStep, type PersonaProgress, type Report } from '../api'
 import ReportView from '../components/Report'
 import { Card, ErrorNote, Hint, OutcomeBadge, Stepper } from '../components/ui'
+import { useReveal } from '../motion'
 
 export default function RunPage({ id }: { id: number }) {
   const [status, setStatus] = useState('queued')
@@ -31,6 +32,8 @@ export default function RunPage({ id }: { id: number }) {
     return () => es.close()
   }, [id])
 
+  const root = useReveal(steps.length)
+
   // A run that could not be loaded must not sit there looking "queued" forever.
   if (missing) {
     return (
@@ -43,7 +46,7 @@ export default function RunPage({ id }: { id: number }) {
 
   const live = status === 'queued' || status === 'running'
   return (
-    <div className="space-y-6">
+    <div ref={root} className="space-y-6">
       <div>
         <a href="#/" className="text-sm text-indigo-600 hover:underline">← New test</a>
         <h1 className="mt-1 text-2xl font-bold">Run #{id}</h1>
@@ -86,7 +89,7 @@ export default function RunPage({ id }: { id: number }) {
           {steps.length === 0 && <p className="text-sm text-slate-500">{live ? 'Waiting for the worker to pick this up…' : 'No steps recorded.'}</p>}
           <ol className="space-y-2">
             {[...steps].reverse().map((s) => (
-              <li key={s.id} className="flex gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+              <li key={s.id} data-reveal className="flex gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
                 {s.screenshot_url && <img src={API + s.screenshot_url} alt="" className="h-16 w-28 rounded border object-cover object-top" />}
                 <div className="min-w-0">
                   <p><b>{s.persona}</b> · step {s.step} · {s.action.type} {s.confusion > 0 && <span className="text-amber-600">(confused: {s.confusion}/3)</span>}</p>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-slate-200 bg-white p-5 ${className}`}>{children}</div>
+  return <div className={`rounded-2xl border border-slate-200 bg-white p-5 ${className}`} data-reveal>{children}</div>
 }
 
 export function Button({
@@ -15,7 +15,7 @@ export function Button({
     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400'
   return (
     <button type={type} onClick={onClick} disabled={disabled}
-      className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${style}`}>
+      className={`rounded-full px-6 py-3 text-sm font-semibold transition active:scale-[0.97] disabled:active:scale-100 ${style}`}>
       {children}
     </button>
   )
@@ -60,7 +60,7 @@ export function Stepper({ current }: { current: 1 | 2 | 3 }) {
     <ol className="flex flex-wrap gap-x-6 gap-y-1 border-b border-slate-200 text-sm" aria-label="Progress">
       {STAGES.map((name, i) => (
         <li key={name} aria-current={i + 1 === current ? 'step' : undefined}
-          className={`-mb-px border-b-2 pb-2 ${i + 1 === current ? 'border-slate-800 font-medium' : 'border-transparent text-slate-400'}`}>
+          className={`-mb-px border-b-2 pb-2 ${i + 1 === current ? 'border-indigo-500 font-medium' : 'border-transparent text-slate-400'}`}>
           {i + 1}. {name}
         </li>
       ))}

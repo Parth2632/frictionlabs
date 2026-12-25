@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { API, type Friction, type Report, type TimelineStep } from '../api'
+import CountUp from './CountUp'
 import { Card, OutcomeBadge, SeverityBadge, label } from './ui'
+import { useReveal } from '../motion'
 
 function Shot({ url, caption }: { url: string | null; caption?: string }) {
   const [open, setOpen] = useState(false)
@@ -85,8 +87,9 @@ function Timeline({ name, steps }: { name: string; steps: TimelineStep[] }) {
 
 export default function ReportView({ report }: { report: Report }) {
   const s = report.summary
+  const root = useReveal(report.test_run_id)
   return (
-    <div className="space-y-6">
+    <div ref={root} className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-4">
         {[
           ['Completed the goal', `${s.completed}/${s.personas}`],
@@ -94,7 +97,7 @@ export default function ReportView({ report }: { report: Report }) {
           ['Blockers + major', String((s.by_severity['4'] ?? 0) + (s.by_severity['3'] ?? 0))],
           ['Avg steps', String(s.avg_steps)],
         ].map(([k, v]) => (
-          <Card key={k}><p className="text-sm text-slate-500">{k}</p><p className="text-3xl font-bold">{v}</p></Card>
+          <Card key={k}><p className="text-sm text-slate-500">{k}</p><p className="font-display text-4xl font-semibold"><CountUp value={v} /></p></Card>
         ))}
       </div>
 
