@@ -4,6 +4,7 @@ import { GRAVITY, atRest, step, type Body } from '../physics'
 import { isPetting, type Stroke } from '../pet'
 import { prefersReducedMotion } from '../motion'
 import PixelBug from './PixelBug'
+import FollowPip from './FollowPip'
 
 const WIDTH = 104
 const HEIGHT = 73
@@ -490,6 +491,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
 
   return (
     <div>
+      <FollowPip home={arena} />
       <div ref={arena} className="relative h-44 border-b border-slate-200">
         {asleep && (
           <svg viewBox="0 0 32 12" width="128" height="48" shapeRendering="crispEdges" aria-hidden="true" className="absolute bottom-0 left-0">
