@@ -149,6 +149,7 @@ def publish(bug_id: str, source: str, bug: Bug, sites: Path = SITES, keys: Path 
     clean = json.loads((ROOT / "ground_truth" / f"{site}.json").read_text(encoding="utf-8"))
 
     def moved(text: str) -> str:  # point links at the copy; the fake API stays where it is
+        text = text.replace('"../assets/', '"/assets/')  # the copy sits one folder deeper
         return re.sub(rf"(?<!/api)/{site}/", f"/factory/{bug_id}/", text)
 
     folder = sites / "factory" / bug_id

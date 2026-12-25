@@ -59,3 +59,17 @@ def test_a_published_copy_links_to_itself_and_keeps_the_api(tmp_path):
     assert truth["success"]["url_contains"] == "/factory/b1/thanks.html"
     assert truth["bugs"][0]["page"] == "/factory/b1/index.html"
     assert (tmp_path / "keys" / "b1.json").is_file()
+
+
+def test_a_published_copy_keeps_its_stylesheet(tmp_path):
+    import re
+    from urllib.parse import urljoin
+
+    for source in ("control/index.html", "shop_honest_a/cart.html"):
+        site = source.split("/")[0]
+        bug = make("disabled_button", source, 0)
+        publish(f"{site}-copy", source, bug, sites=tmp_path, keys=tmp_path / "keys")
+        for page in (tmp_path / "factory" / f"{site}-copy").glob("*.html"):
+            for link in re.findall(r'(?:href|src)="([^"#]*assets/[^"]*)"', page.read_text(encoding="utf-8")):
+                served_at = urljoin(f"http://x/factory/{site}-copy/{page.name}", link)
+                assert served_at.startswith("http://x/assets/"), (page.name, link)

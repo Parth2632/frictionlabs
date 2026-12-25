@@ -34,7 +34,8 @@ _REMOVES = re.compile(r"\b(remove|delete|cancel|clear|discard|empty|reset)", re.
 def _nothing_happened(record: dict) -> bool:
     """No move, no stored change, no new or lost text, no field change and no request that worked."""
     changed = ("url", "history", "storage", "text_added", "text_removed", "filled", "emptied")
-    worked = any((r.get("status") or 999) < 400 for r in record.get("requests", []))
+    # A request with no response has no number: None, or "failed".
+    worked = any(isinstance(r.get("status"), int) and r["status"] < 400 for r in record.get("requests", []))
     return not worked and not any(record.get(key) for key in changed)
 
 

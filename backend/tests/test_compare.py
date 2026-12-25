@@ -53,3 +53,10 @@ async def test_the_browsers_own_form_popup_counts_as_an_answer(page):
     done = await log.finish_action()
     assert done["blocked_fields"] == ["Name"]
     assert compare("saves", done, SAVE) is None
+
+
+def test_a_request_with_no_response_counts_as_not_working():
+    from app.analysis.compare import _nothing_happened
+
+    assert _nothing_happened({"requests": [{"status": "failed"}, {"status": None}]})
+    assert not _nothing_happened({"requests": [{"status": "failed"}, {"status": 201}]})
