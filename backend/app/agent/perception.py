@@ -144,7 +144,11 @@ _COLLECT_JS = """
   const elements = found.slice(0, limits.maxElements).map((el, i) => {
     el.setAttribute('data-fl-id', String(i + 1));
     const name = nameOf(el);
-    return { id: i + 1, role: roleOf(el), name, state: stateOf(el), context: name ? '' : nearText(el) };
+    // A control the Tab key never reaches. Tabs, menu items and options are left out: the arrow
+    // keys move between those, so a tab index of -1 is correct for them.
+    const role = roleOf(el);
+    const mouse_only = ['button', 'link', 'switch', 'checkbox'].includes(role) && el.tabIndex < 0 && !el.disabled;
+    return { id: i + 1, role, name, state: stateOf(el), context: name ? '' : nearText(el), mouse_only };
   });
 
   // Fields that ask for bank card details. The run stops there (see blockers.py).
@@ -213,6 +217,7 @@ class Element:
     name: str
     state: str
     context: str = ""  # nearby text; only filled for unnamed controls
+    mouse_only: bool = False  # the Tab key never reaches it
 
     def label(self) -> str:
         """Short human description used in memory and logs, e.g. button "Create account"."""

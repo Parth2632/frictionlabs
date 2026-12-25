@@ -6,7 +6,7 @@ export interface Traits {
   tech_literacy: 'low' | 'medium' | 'high'
   patience: number
   reading_style: 'skims' | 'careful'
-  accessibility_needs: 'none' | 'screen_reader'
+  accessibility_needs: 'none' | 'screen_reader' | 'keyboard_only'
   language_comfort: 'native' | 'comfortable' | 'basic'
   device: string
   background: string

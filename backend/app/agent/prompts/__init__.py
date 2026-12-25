@@ -48,6 +48,11 @@ def persona_block(spec: PersonaSpec, strategy: str) -> str:
             "marked (unnamed) is announced as just 'button' or 'switch' and you cannot tell what "
             "it does, so you do not use it; say so in confusion_reason."
         )
+    if t.accessibility_needs == "keyboard_only":
+        rules.append(
+            "- You cannot use a mouse. You move with the Tab key and press Enter. If something "
+            "cannot be reached that way, say so in confusion_reason."
+        )
     if t.device == "mobile":
         rules.append(
             "- You are on a phone: a small touch screen, one thumb. You do not pinch-zoom or "

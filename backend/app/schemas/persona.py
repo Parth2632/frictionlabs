@@ -8,7 +8,7 @@ class PersonaTraits(BaseModel):
     patience: int = Field(ge=1, le=5)
     device: Literal["desktop", "mobile"] = "desktop"
     reading_style: Literal["skims", "reads_carefully"]
-    accessibility_needs: Literal["none", "screen_reader"] = "none"
+    accessibility_needs: Literal["none", "screen_reader", "keyboard_only"] = "none"
     language_comfort: Literal["native", "comfortable", "limited"] = "native"
     # "explorer" tries side paths (edit buttons, tabs, odd links, Back), not just the goal
     curiosity: Literal["focused", "explorer"] = "focused"

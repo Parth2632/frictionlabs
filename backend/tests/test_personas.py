@@ -16,7 +16,7 @@ def spec(name, **kw):
 
 
 def test_four_presets_differ_on_the_behaviour_axes():
-    assert len(PRESETS) == 6  # five desktop personas (one an explorer) + one phone-only
+    assert len(PRESETS) == 7  # six desktop personas (explorer and keyboard included) + one phone
     assert {p.traits.patience for p in PRESETS.values()} >= {1, 3, 4}
     assert sum(p.traits.accessibility_needs == "screen_reader" for p in PRESETS.values()) == 1
 

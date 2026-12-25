@@ -137,8 +137,16 @@ def _accessibility_block(
     action: Action, obs: Observation, spec: PersonaSpec
 ) -> ActionResult | None:
     """Trait -> behaviour, enforced in code: a screen-reader persona cannot operate a control that
-    has no accessible name, whatever the model decides. The failure is itself evidence."""
-    if spec.traits.accessibility_needs != "screen_reader" or not isinstance(action, Click | Type):
+    has no accessible name, and a keyboard-only one cannot use a control the Tab key skips,
+    whatever the model decides. The failure is itself evidence."""
+    if not isinstance(action, Click | Type):
+        return None
+    if spec.traits.accessibility_needs == "keyboard_only":
+        el = obs.element(action.id)
+        if el is not None and el.mouse_only:
+            return ActionResult(False, "You use only the keyboard: the Tab key never reaches "
+                                f"[{action.id}] ({el.role}).")
+    if spec.traits.accessibility_needs != "screen_reader":
         return None
     el = obs.element(action.id)
     if el is not None and not el.name:

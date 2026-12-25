@@ -27,6 +27,7 @@ from app.analysis.textutil import key_words
 from app.models import FrictionPoint, PersonaOutcome, PersonaRun, Step
 
 UNLABELLED = "unlabelled_control"
+MOUSE_ONLY = "mouse_only_control"
 MISLEADING = "misleading_label"
 HIDDEN_REQUIRED = "hidden_required_field"
 VAGUE_ERROR = "vague_error"
@@ -41,7 +42,7 @@ CODE_ERROR, FAILED_REQ = "code_error", "failed_request"  # seen by the browser, 
 LATE_CHARGE = "late_charge"
 
 BASE_SEVERITY = {
-    UNLABELLED: 2, MISLEADING: 3, HIDDEN_REQUIRED: 3, VAGUE_ERROR: 3,
+    MOUSE_ONLY: 3, UNLABELLED: 2, MISLEADING: 3, HIDDEN_REQUIRED: 3, VAGUE_ERROR: 3,
     DATA_LOSS: 3, BROKEN_NAV: 2, DEAD_END: 3, ACCESS_BARRIER: 4,
     LOW_CONTRAST: 3, OBSCURED: 3, FAKE_AFFORDANCE: 2, OVERFLOW: 3, SMALL_TARGET: 2,
     LATE_CHARGE: 4, CODE_ERROR: 2, FAILED_REQ: 2,
@@ -143,6 +144,13 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
             covering = step.outcome.split("covered by another element:")[-1].strip()
             add(OBSCURED, what, f"The {what} could not be clicked because another element is on top "
                 f"of it ({covering}).", OBSCURED)  # same key as the vision finding: one issue
+
+        # --- the keyboard persona was stopped: a control only a mouse can reach ---
+        if "the Tab key never reaches" in (step.outcome or ""):
+            tgt = sig.get("target") or {}
+            what = f'{tgt.get("role", "control")} "{tgt.get("name", "")}"'.replace(' ""', "")
+            add(MOUSE_ONLY, what, f"The {what} cannot be reached with the Tab key, so it only "
+                "works with a mouse or a finger.", what.lower())
 
         # --- unlabelled controls: listed with no accessible name ---
         for item in sig.get("unnamed", []):

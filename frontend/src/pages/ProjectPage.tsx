@@ -59,7 +59,7 @@ function PersonaCard({ p, selected, onToggle, onSaved }: {
           <label className="flex items-center justify-between">Accessibility
             <select value={traits.accessibility_needs} onChange={(e) => setTraits({ ...traits, accessibility_needs: e.target.value as Traits['accessibility_needs'] })}
               className="rounded border border-slate-300 px-2 py-1">
-              <option value="none">none</option><option value="screen_reader">screen reader</option>
+              <option value="none">none</option><option value="screen_reader">screen reader</option><option value="keyboard_only">keyboard only</option>
             </select>
           </label>
           <ErrorNote message={error} />

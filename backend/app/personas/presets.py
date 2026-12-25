@@ -68,6 +68,19 @@ PRESETS: dict[str, PersonaSpec] = {
             ),
         ),
     ),
+    "keyboard_user": PersonaSpec(
+        name="Sam (keyboard-only user)",
+        traits=PersonaTraits(
+            tech_literacy="high",
+            patience=4,
+            reading_style="reads_carefully",
+            accessibility_needs="keyboard_only",
+            background=(
+                "An accountant with a wrist injury who cannot use a mouse. They move through pages "
+                "with the Tab key and press buttons with Enter."
+            ),
+        ),
+    ),
     "busy_power_user": PersonaSpec(
         name="Karan (busy power user)",
         traits=PersonaTraits(

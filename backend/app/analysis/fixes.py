@@ -3,6 +3,8 @@ can't invent a cause the evidence doesn't show."""
 
 _FIXES = {
     "unlabelled_control": "Give the control visible text or an aria-label that says what it does.",
+    "mouse_only_control": "Use a real <button> or link, or add tabindex=\"0\" and "
+                          "handle the Enter and Space keys.",
     "misleading_label": "Rename the control so it says what actually happens when it is used.",
     "hidden_required_field": "Show every required field and mark it before the form is submitted.",
     "vague_error": "Say which field is wrong and how to fix it, next to that field.",
