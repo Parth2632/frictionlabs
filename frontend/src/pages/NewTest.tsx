@@ -148,7 +148,7 @@ export default function NewTest() {
 
       {runs.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-lg font-semibold">Recent runs</summary>
+          <summary className="w-fit cursor-pointer text-lg font-semibold">Recent runs</summary>
           <div className="mt-3 space-y-2">
             {runs.slice(0, 5).map((r) => (
               <a key={r.id} href={`#/runs/${r.id}`}
