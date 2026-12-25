@@ -136,9 +136,15 @@ function Stage({ story }: { story: (typeof STORIES)[number] }) {
       }
       timeline.add(finding.current!, { opacity: [0, 1], translateY: [26, 0], duration: 420 }, '+=450')
     }
+    // Wait until the story is actually on screen, or it can be over before anyone scrolls to it.
     let cancelled = false
-    document.fonts.ready.then(() => { if (!cancelled) start() })
-    return () => { cancelled = true; timeline?.revert() }
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      seen.disconnect()
+      document.fonts.ready.then(() => { if (!cancelled) start() })
+    }, { threshold: 0.5 })
+    seen.observe(box)
+    return () => { cancelled = true; seen.disconnect(); timeline?.revert() }
   }, [story, write])
 
   return (

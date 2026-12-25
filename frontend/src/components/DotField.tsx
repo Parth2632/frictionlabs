@@ -37,8 +37,19 @@ export default function DotField() {
       const geometry = new THREE.BufferGeometry()
       geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
       geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3))
-      const material = new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, depthWrite: false })
-      scene.add(new THREE.Points(geometry, material))
+      // Points are square unless given a round picture to wear.
+      const disc = document.createElement('canvas')
+      disc.width = disc.height = 64
+      const pen = disc.getContext('2d')!
+      pen.fillStyle = '#fff'
+      pen.arc(32, 32, 30, 0, Math.PI * 2)
+      pen.fill()
+      const round = new THREE.CanvasTexture(disc)
+      const material = new THREE.PointsMaterial({
+        size: 0.14, map: round, vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false,
+      })
+      const points = new THREE.Points(geometry, material)
+      scene.add(points)
       const flowing = new THREE.Color('#5fd3ac')
       const caught = new THREE.Color('#ff8a65')
 
@@ -52,7 +63,7 @@ export default function DotField() {
           const turn = s.a + time * (stuck ? 0.8 : 0.12)
           positions.set([-9 + t * 18, Math.sin(turn) * wide - 0.6, Math.cos(turn) * wide], i * 3)
           const c = stuck ? caught : flowing
-          const light = stuck ? 1 : 0.3 + t * 0.55
+          const light = stuck ? 1 : 0.55 + t * 0.45
           colours.set([c.r * light, c.g * light, c.b * light], i * 3)
         })
         geometry.attributes.position.needsUpdate = true
@@ -66,6 +77,8 @@ export default function DotField() {
         renderer.setSize(w, h, false)
         camera.aspect = w / h
         camera.updateProjectionMatrix()
+        // On a narrow screen the page is tall: keep the stream up beside the headline.
+        points.position.y = w < 860 ? 3 : 0
         draw()
       }
       const resize = new ResizeObserver(size)
@@ -93,6 +106,7 @@ export default function DotField() {
         onScreen.disconnect()
         geometry.dispose()
         material.dispose()
+        round.dispose()
         renderer.dispose()
       }
     })
@@ -101,7 +115,7 @@ export default function DotField() {
 
   return (
     <>
-      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-80" />
+      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
       {ready && (
         <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused}
           className="absolute -bottom-6 right-0 rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 hover:text-slate-800">
