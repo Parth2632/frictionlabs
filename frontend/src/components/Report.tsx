@@ -39,6 +39,7 @@ function FrictionCard({ f, total }: { f: Friction; total: number }) {
       </div>
       <p className="mt-2 text-sm"><b>Where:</b> {f.element}</p>
       <p className="mt-1 text-sm text-slate-700">{f.description}</p>
+      {f.fix && <p className="mt-1 text-sm"><b>Suggested fix:</b> {f.fix}</p>}
       <p className="mt-1 text-xs text-slate-500">
         {f.personas.join(', ')}{f.audience_note ? ` · ${f.audience_note}` : ''}
       </p>
