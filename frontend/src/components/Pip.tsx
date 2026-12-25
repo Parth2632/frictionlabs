@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '../motion'
 import PixelBug from './PixelBug'
 
 const WIDTH = 104
-const HEIGHT = 78
+const HEIGHT = 73
 const FOOD = 50 // width of the stem of aphids
 const MEAL = 1.8 // seconds of chewing
 const MOON = 420
@@ -21,8 +21,8 @@ export type PipTarget = (typeof HELP)[number]['to']
 const chip = (on: boolean) => `rounded-full border px-3.5 py-1.5 transition disabled:opacity-40 ${on
   ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-500 hover:border-indigo-300 hover:text-slate-800'}`
 
-/** Pip can be picked up, thrown and poked. It only moves when the visitor makes it, then walks
-    a little way back and stops, so nothing on the page moves for ever. */
+/** Pip can be picked up, thrown, poked and fed. Left alone, he now and then strolls, naps or
+    finds a snack, unless the visitor prefers reduced motion. */
 export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   const arena = useRef<HTMLDivElement>(null)
   const bug = useRef<HTMLButtonElement>(null)
@@ -48,15 +48,52 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
 
   const say = (text: string) => { setHelp(null); setLine(text) }
 
+  const [asleep, setAsleep] = useState(false)
+  const nap = useRef(0)
+  const busy = useRef(false) // the animation loop is running
+  const stroll = useRef<number | null>(null) // somewhere he has decided to wander to
+  const fed = useRef(false) // whether the visitor put the food there
+
+  function wake() {
+    clearTimeout(nap.current)
+    setAsleep(false)
+  }
+
+  // Something to do by himself. It says nothing, so screen readers are not interrupted.
+  function potter() {
+    const box_ = arena.current!.getBoundingClientRect()
+    const seen = box_.bottom > 0 && box_.top < window.innerHeight
+    if (busy.current || grip.current || food.current !== null || asleep || !seen || document.hidden) return
+    const pick = Math.random()
+    if (pick < 0.5) {
+      stroll.current = Math.random() * box().right
+      run()
+    } else if (pick < 0.75) {
+      setAsleep(true)
+      nap.current = window.setTimeout(() => setAsleep(false), 6000)
+    } else dropFood(false)
+  }
+  const habit = useRef(potter)
+  useEffect(() => { habit.current = potter })
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const timer = window.setInterval(() => habit.current(), 4500)
+    return () => { window.clearInterval(timer); clearTimeout(nap.current) }
+  }, [])
+
   function eat() {
     food.current = null
     setLeaf(null)
     setChomp(false)
+    if (!fed.current) return
     setSnacks((n) => n + 3)
     say('Burp. A real ladybird eats about 50 of those a day.')
   }
 
-  function dropFood() {
+  function dropFood(byVisitor = true) {
+    wake()
+    stroll.current = null
+    fed.current = byVisitor
     const limits = box()
     // Somewhere far enough from him to be worth the walk.
     const half = (limits.right - 2 * WIDTH) / 2
@@ -65,7 +102,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     food.current = x
     setLeaf(x)
     setAphids(3)
-    say('Aphids! My favourite.')
+    if (byVisitor) say('Aphids! My favourite.')
     run()
   }
 
@@ -86,6 +123,8 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   // Runs only while something is moving.
   function run() {
     cancelAnimationFrame(frame.current)
+    busy.current = true
+    const stop = () => { busy.current = false; draw() }
     let last = performance.now()
     let walked = 0
     let walking = false
@@ -104,17 +143,17 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
         if (b.y >= limits.floor) setKeepUp((k) => (k.now ? { ...k, now: 0 } : k))
         if (atRest(b, limits)) {
           b.angle = b.squash = b.squashSpeed = 0
-          walking = food.current !== null || Math.abs(b.x - limits.right / 2) > 90
-          if (!walking) { draw(); return }
+          walking = food.current !== null || stroll.current !== null
+          if (!walking) { stop(); return }
         }
       } else {
         // Beside the food, on whichever side it is coming from, mouth first.
         const left = food.current !== null && b.x + WIDTH / 2 < food.current + FOOD / 2
-        const goal = food.current === null ? limits.right / 2
+        const goal = food.current === null ? Math.min(stroll.current ?? b.x, limits.right)
           : Math.max(0, Math.min(limits.right, left ? food.current - WIDTH + 10 : food.current + FOOD - 10))
         const way = Math.sign(goal - b.x)
         if (way && Math.abs(goal - b.x) > 1) facing.current = way
-        const stride = Math.min(Math.abs(goal - b.x), (food.current === null ? 90 : 220) * dt)
+        const stride = Math.min(Math.abs(goal - b.x), (food.current === null ? 70 : 220) * dt)
         b.x += way * stride
         walked += stride
         setPose(Math.floor(walked / 9) % 2)
@@ -127,8 +166,8 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           setChomp(bite === 1)
           setAphids(Math.max(0, 3 - Math.floor(chewing / (MEAL / 3))))
           b.squash = bite * 0.07
-          if (chewing >= MEAL) { b.squash = 0; eat(); draw(); return }
-        } else if (there || (food.current === null && walked > 140)) { setPose(0); draw(); return }
+          if (chewing >= MEAL) { b.squash = 0; eat(); stop(); return }
+        } else if (there) { setPose(0); stroll.current = null; stop(); return }
       }
       draw()
       frame.current = requestAnimationFrame(tick)
@@ -164,6 +203,9 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
 
   function grab(e: React.PointerEvent) {
     cancelAnimationFrame(frame.current)
+    busy.current = false
+    stroll.current = null
+    wake()
     e.currentTarget.setPointerCapture(e.pointerId)
     const a = arena.current!.getBoundingClientRect()
     const b = body.current
@@ -183,7 +225,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     const x = Math.max(0, Math.min(limits.right, e.clientX - a.left - held.dx))
     const y = Math.max(0, Math.min(limits.floor, e.clientY - a.top - held.dy))
     held.moved += Math.abs(x - b.x) + Math.abs(y - b.y)
-    b.angle = Math.max(-25, Math.min(25, (x - b.x) * 2)) // it swings as it is carried
+    b.angle = Math.max(-25, Math.min(25, (x - b.x) * 2)) * Math.min(1, (limits.floor - y) / 40) // it swings as it is carried
     b.x = x
     b.y = y
     held.trail = [...held.trail.slice(-4), [x, y, e.timeStamp]]
@@ -216,6 +258,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   function poke(e: React.MouseEvent) {
     // detail is 0 for a key press, which is never the tail end of a drag.
     if (dragged.current && e.detail) { dragged.current = false; return }
+    wake()
     const now = Date.now()
     pokes.current = [...pokes.current.filter((t) => now - t < 2000), now]
     if (airborne.current) {
@@ -254,8 +297,9 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           className="absolute left-0 top-0 cursor-grab touch-none select-none active:cursor-grabbing"
           style={{ width: WIDTH, height: HEIGHT }}>
           <span ref={art} className="block origin-bottom">
-            <PixelBug width={WIDTH} pose={pose} chomp={chomp} />
+            <PixelBug width={WIDTH} pose={pose} chomp={chomp} asleep={asleep} />
           </span>
+          {asleep && <span aria-hidden="true" className="absolute -top-4 right-0 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
         </button>
       </div>
       <div aria-live="polite" className="mt-3 flex min-h-14 flex-col items-center justify-center gap-2 text-sm text-slate-600">
@@ -272,7 +316,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
         ))}
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm">
-        <button type="button" onClick={dropFood} disabled={leaf !== null} className={chip(false)}>Feed me aphids</button>
+        <button type="button" onClick={() => dropFood()} disabled={leaf !== null} className={chip(false)}>Feed me aphids</button>
         <button type="button" aria-pressed={moon} onClick={toggleMoon} className={chip(moon)}>Moon gravity</button>
         {(snacks > 0 || keepUp.best > 0) && (
           <span className="text-xs text-slate-500">

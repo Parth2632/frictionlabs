@@ -28,20 +28,21 @@ export function step(b: Body, box: Box, dt: number, gravity = GRAVITY): number {
     hit = Math.max(hit, Math.abs(b.vy))
     b.vy = -b.vy * BOUNCE
   }
-  const onFloor = b.y >= box.floor
-  if (onFloor) {
+  if (b.y >= box.floor) {
+    // Always a perfect landing: on its feet, no second bounce, hardly any slide.
     b.y = box.floor
     if (b.vy > REST) {
       hit = Math.max(hit, b.vy)
       b.squashSpeed += b.vy * 0.004
-      b.vy = -b.vy * BOUNCE
-    } else b.vy = 0
-    b.vx *= Math.pow(0.02, dt) // friction
+    }
+    b.vy = 0
+    b.vx *= Math.pow(0.001, dt)
     if (Math.abs(b.vx) < 8) b.vx = 0
-    // Roll back onto its feet, the short way round.
-    b.angle = ((((b.angle + 180) % 360) + 360) % 360) - 180
-    b.angle *= Math.pow(0.0005, dt)
-  } else b.angle += b.vx * dt * 0.5
+    b.angle = 0
+  } else {
+    // A small lean in the air, flattening out before the ground so no corner dips under it.
+    b.angle = Math.max(-14, Math.min(14, b.vx * 0.01)) * Math.min(1, (box.floor - b.y) / 40)
+  }
 
   // The squash is a damped spring.
   b.squashSpeed += (-260 * b.squash - 14 * b.squashSpeed) * dt

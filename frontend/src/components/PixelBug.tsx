@@ -17,27 +17,31 @@ const MOUTH = [
   ['mmmddmmmmmmhhkhhhkh.', '.mmmmmmmmmmmhhkkkh..'],
   ['mmmddmmmmmmhhktktkh.', '.mmmmmmmmmmmhkkkkk..'],
 ]
-// Two leg poses, swapped while it walks.
+// Two short leg poses, swapped while it walks.
 const LEGS = [
-  ['...l...l....l.......', '...l...l....l.......', '...ll..ll...ll......'],
-  ['..l.....l..l........', '.l.......l..l.......', '.ll......ll.ll......'],
+  ['...l...l....l.......', '...ll..ll...ll......'],
+  ['..l.....l..l........', '.ll......ll.ll......'],
 ]
 const INK: Record<string, string> = {
-  a: '#e8c87a', m: '#c2334a', d: '#14090b', s: '#f08796', h: '#4a2a30', w: '#f7f1f2', p: '#0d090a',
-  k: '#14090b', t: '#f7f1f2', l: '#d9a0a8',
+  a: '#e8c87a', m: '#c2334a', d: '#14090b', s: '#f08796', h: '#34343c', w: '#f7f1f2', p: '#0d090a',
+  k: '#14090b', t: '#f7f1f2', l: '#6e6e7a',
 }
 
-export const BUG_ROWS = 15
-export const BUG_COLUMNS = 20
+const BUG_ROWS = 14
+const BUG_COLUMNS = 20
 
 /** Pip the ladybird, used for both the mascot and the logo. */
-export default function PixelBug({ width, pose = 0, chomp = false }: { width: number; pose?: number; chomp?: boolean }) {
+export default function PixelBug({ width, pose = 0, chomp = false, asleep = false }: {
+  width: number; pose?: number; chomp?: boolean; asleep?: boolean
+}) {
   const rows = [...BODY, ...MOUTH[chomp ? 1 : 0], ...LEGS[pose]]
+  // Asleep, the eyes become one closed lid each.
+  const ink = (c: string, y: number) => (asleep && (c === 'w' || c === 'p') ? (y === 6 && c === 'p' ? 'l' : 'h') : c)
   return (
     <svg viewBox={`0 0 ${BUG_COLUMNS} ${BUG_ROWS}`} width={width} height={(width * BUG_ROWS) / BUG_COLUMNS}
       shapeRendering="crispEdges" aria-hidden="true">
       {rows.flatMap((row, y) => [...row].map((c, x) =>
-        c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={INK[c]} />))}
+        c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={INK[ink(c, y)]} />))}
     </svg>
   )
 }
