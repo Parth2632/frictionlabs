@@ -40,12 +40,13 @@ FAKE_AFFORDANCE, OVERFLOW, SMALL_TARGET = "fake_affordance", "layout_overflow", 
 ACCESS_BARRIER = "access_barrier"  # login wall / CAPTCHA: not a planted bug, but always reported
 CODE_ERROR, FAILED_REQ = "code_error", "failed_request"  # seen by the browser, not the persona
 LATE_CHARGE = "late_charge"
+MISSING_ALT, A11Y_RULE = "missing_alt_text", "accessibility_rule"  # from axe-core
 
 BASE_SEVERITY = {
     MOUSE_ONLY: 3, UNLABELLED: 2, MISLEADING: 3, HIDDEN_REQUIRED: 3, VAGUE_ERROR: 3,
     DATA_LOSS: 3, BROKEN_NAV: 2, DEAD_END: 3, ACCESS_BARRIER: 4,
     LOW_CONTRAST: 3, OBSCURED: 3, FAKE_AFFORDANCE: 2, OVERFLOW: 3, SMALL_TARGET: 2,
-    LATE_CHARGE: 4, CODE_ERROR: 2, FAILED_REQ: 2,
+    LATE_CHARGE: 4, CODE_ERROR: 2, FAILED_REQ: 2, MISSING_ALT: 2, A11Y_RULE: 1,
 }
 
 # A button whose name looks like "submit the form". Clicking one and seeing nothing happen is

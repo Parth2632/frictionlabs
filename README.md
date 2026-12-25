@@ -19,12 +19,13 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **An agent with guard rails.** A LangGraph loop picks from a closed, validated set of actions. Loop detection is plain code: after a persona retyped one field eleven times with slightly different text, a rule now blocks the third retype.
 * **Evidence over opinion.** Rule-based detectors read what actually happened on each step. Findings that rest on the model's judgement are labelled as such.
 * **Code presses what people skip.** After the personas, a prober with no model tries empty submits, dropdowns, tabs and the Back button on the pages they reached. It submits only on localhost, the demo sites and hosts you list; elsewhere it only follows harmless links.
+* **Accessibility facts from axe-core.** On every page a persona reached, the definite violations of the [axe-core](https://github.com/dequelabs/axe-core) checker are added: low colour contrast, images with no description, a missing page language, blocked zoom and unnamed frames.
 * **Proof on each finding.** On the demo sites the recorded steps are played back in a fresh browser with no model. A finding that happens again is marked **Replayed 2/2**, one that does not is dropped, and anything that cannot be replayed says **Unconfirmed**.
 * **Access limits enforced in code.** The screen-reader persona cannot use an unnamed control and the keyboard-only persona cannot use one the Tab key skips, whatever the model decides.
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 198 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 199 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -127,6 +128,10 @@ errors** for developers. On 31 sites never used before (one page each, checked w
 reports were confirmed and all 5 were real when their HTML was read by hand. That is a small sample,
 covering mostly controls with no accessible name; it is not a promise for every kind of report.
 
+With **axe-core** added, one page each of 32 public sites gave 24 reports on 15 of them (16 had none,
+1 timed out). All 24 held up when one example of each was checked by hand: contrast ratios worked out
+again from the page's colours, and the HTML read for the rest. It added nothing on the demo sites.
+
 Phone screens add checks for overflow and small tap targets. These run only at phone width, so a
 phone persona finds those bugs and a desktop persona cannot.
 
@@ -144,6 +149,9 @@ phone persona finds those bugs and a desktop persona cannot.
 * The keyboard check sees controls marked as buttons, links, switches or checkboxes. A clickable `div` with no role is not listed at all.
 
 ## Credits
+
+The accessibility rules are [axe-core](https://github.com/dequelabs/axe-core) 4.14.1 by Deque Systems,
+included unchanged under the Mozilla Public License 2.0 (`backend/app/vendor/axe/`).
 
 Ideas borrowed from other work, built fresh here with no code copied:
 

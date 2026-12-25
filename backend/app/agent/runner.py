@@ -22,9 +22,10 @@ from sqlalchemy.orm import Session
 from app.agent.browser import BrowserSession
 from app.agent.graph import AgentDeps, StepRecord, build_graph
 from app.agent.memory import Memory
+from app.agent.pagecheck import page_checks
 from app.agent.perception import perceive
 from app.agent.prober import probe
-from app.agent.recheck import proof_of
+from app.agent.recheck import CHECKED, proof_of
 from app.agent.replay import may_replay, replay
 from app.core.config import Settings
 from app.llm.client import LLMClient
@@ -182,16 +183,34 @@ async def recheck_points(db: Session, settings: Settings, test_run: TestRun, url
     db.commit()
 
 
+def _pages_seen(db: Session, test_run: TestRun) -> list[str]:
+    query = (select(Step.url).join(PersonaRun, PersonaRun.id == Step.persona_run_id)
+             .where(PersonaRun.test_run_id == test_run.id).order_by(Step.id))
+    return [url.split("#")[0] for url in db.scalars(query)]
+
+
+async def add_page_checks(db: Session, settings: Settings, test_run: TestRun) -> None:
+    """axe-core on the pages the personas reached. Definite violations only, so they are proved."""
+    from app.analysis.aggregator import BASE_SEVERITY
+
+    found = await page_checks(_pages_seen(db, test_run),
+                              allow_private=settings.allow_private_targets,
+                              safe_hosts=settings.replay_safe_hosts)
+    db.add_all([FrictionPoint(
+        test_run_id=test_run.id, page_url=f["page"], element_desc=f["element"],
+        category=f["category"], description=f["description"], persona_hits=0,
+        severity=BASE_SEVERITY[f["category"]], evidence_step_ids=[], replay=CHECKED,
+    ) for f in found])
+    db.commit()
+
+
 async def add_probe_findings(db: Session, settings: Settings, test_run: TestRun) -> None:
     """Probe the pages the personas reached. Kept apart from persona findings: no persona did
     any of it, so these count no personas and say "Found by probe"."""
     from app.analysis.aggregator import BASE_SEVERITY
     from app.analysis.probe_checks import probe_findings
 
-    query = (select(Step.url).join(PersonaRun, PersonaRun.id == Step.persona_run_id)
-             .where(PersonaRun.test_run_id == test_run.id).order_by(Step.id))
-    urls = [url.split("#")[0] for url in db.scalars(query)]
-    records = await probe(urls, allow_private=settings.allow_private_targets,
+    records = await probe(_pages_seen(db, test_run), allow_private=settings.allow_private_targets,
                           safe_hosts=settings.replay_safe_hosts)
     seen = list(db.scalars(
         select(FrictionPoint).where(FrictionPoint.test_run_id == test_run.id)))
@@ -372,6 +391,8 @@ async def run_test(
             await add_probe_findings(db, settings, test_run)
         if settings.recheck_findings:
             await recheck_points(db, settings, test_run, url)
+        if settings.page_checks:
+            await add_page_checks(db, settings, test_run)
     except BaseException:
         finish_test_run(db, test_run, RunStatus.failed)
         raise

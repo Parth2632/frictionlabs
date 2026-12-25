@@ -69,7 +69,7 @@ function FrictionCard({ f, total }: { f: Friction; total: number }) {
           </span>
         )}
         <span className="ml-auto rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-          {f.persona_hits ? `hit ${f.persona_hits} of ${total} personas` : 'found by probe'}
+          {f.persona_hits ? `hit ${f.persona_hits} of ${total} personas` : f.description.startsWith('Page check:') ? 'found by page check' : 'found by probe'}
         </span>
       </div>
       <p className="mt-2 text-sm"><b>Where:</b> {f.element}</p>

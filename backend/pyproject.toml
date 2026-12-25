@@ -46,7 +46,7 @@ select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008"]  # FastAPI's Depends() in defaults is the documented idiom
 
 [tool.setuptools.package-data]
-app = ["agent/prompts/*.txt"]
+app = ["agent/prompts/*.txt", "vendor/axe/*"]
 
 [tool.ruff.lint.per-file-ignores]
 "app/agent/perception.py" = ["E501"]  # long lines of embedded JavaScript
