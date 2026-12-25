@@ -36,7 +36,7 @@ export default function FollowPip({ home }: { home: RefObject<HTMLElement | null
       const covering = [...document.querySelectorAll('main a, main button, main input, main textarea, main select, main label, main summary')]
         .some((el) => {
           const r = el.getBoundingClientRect()
-          return r.width > 0 && r.left < me.right && r.right > me.left && r.top < me.bottom && r.bottom > me.top
+          return el.checkVisibility() && r.width > 0 && r.left < me.right && r.right > me.left && r.top < me.bottom && r.bottom > me.top
         })
       bug.current!.style.visibility = covering ? 'hidden' : 'visible'
     }
