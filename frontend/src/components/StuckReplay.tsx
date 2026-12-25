@@ -223,7 +223,7 @@ function YourTurn() {
         <p className="mb-3 text-lg font-semibold">Hold a ferry ticket</p>
         <input aria-label="Your name" placeholder="Your name" autoComplete="off"
           className="mb-3 block h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-indigo-500" />
-        <button type="button" onClick={() => setClicks((c) => c + 1)}
+        <button type="button" data-dead onClick={() => setClicks((c) => c + 1)}
           className="rounded-lg bg-slate-800 px-5 py-2.5 text-sm font-semibold text-slate-50 active:scale-95">
           Hold ticket
         </button>

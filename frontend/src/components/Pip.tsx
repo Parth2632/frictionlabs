@@ -18,6 +18,8 @@ const HELP = [
 ] as const
 export type PipTarget = (typeof HELP)[number]['to']
 
+const typing = () => !!document.activeElement?.matches('input, textarea, select')
+
 const chip = (on: boolean) => `rounded-full border px-3.5 py-1.5 transition disabled:opacity-40 ${on
   ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-500 hover:border-indigo-300 hover:text-slate-800'}`
 
@@ -87,7 +89,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   function potter() {
     const around = arena.current!.getBoundingClientRect()
     const seen = around.bottom > 0 && around.top < window.innerHeight
-    if (still || busy.current || grip.current || food.current !== null || asleep || !seen || document.hidden) return
+    if (still || typing() || busy.current || grip.current || food.current !== null || asleep || !seen || document.hidden) return
     const limits = box()
     const acts = [
       () => { // come over to wherever the visitor's mouse is
@@ -124,8 +126,20 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     }
   }, [])
 
+  // While the visitor is filling something in, he finishes up and keeps quiet.
+  useEffect(() => {
+    const hush = () => {
+      if (!typing()) return
+      stroll.current = null
+      setBubble('')
+      setAsleep(false)
+    }
+    document.addEventListener('focusin', hush)
+    return () => document.removeEventListener('focusin', hush)
+  }, [])
+
   function greet() {
-    if (still || busy.current || grip.current || prefersReducedMotion()) return
+    if (still || typing() || busy.current || grip.current || prefersReducedMotion()) return
     wake()
     mutter('Oh, hi!')
     gnash()

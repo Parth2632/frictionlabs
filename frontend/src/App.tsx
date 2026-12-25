@@ -17,6 +17,7 @@ function useRoute() {
 }
 
 import PixelBug from './components/PixelBug'
+import StuckSpy from './components/StuckSpy'
 
 export default function App() {
   const { parts, query } = useRoute()
@@ -42,6 +43,7 @@ export default function App() {
           </nav>
         </div>
       </header>
+      <StuckSpy />
       <main className="mx-auto max-w-6xl px-6 py-8">{page}</main>
     </div>
   )
