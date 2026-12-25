@@ -1,7 +1,9 @@
 """Browser lifecycle + the robots.txt check."""
 
 import asyncio
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 from urllib.robotparser import RobotFileParser
 
 from playwright.async_api import Browser, BrowserContext, Page, Playwright, async_playwright
@@ -14,6 +16,7 @@ VIEWPORT = {"width": 1280, "height": 800}
 # A mid-size Android phone. Playwright's own device descriptor sets the viewport, touch, the
 # pixel ratio and a mobile user agent, so sites' responsive CSS and JS behave as on a phone.
 MOBILE_DEVICE = "Pixel 7"
+ROBOTS_TIMEOUT = 10  # seconds; the standard library reader has no limit of its own
 
 
 class RobotsDisallowed(Exception):
@@ -23,9 +26,12 @@ class RobotsDisallowed(Exception):
 def _robots_allows_sync(url: str) -> bool:
     parts = urlsplit(url)
     parser = RobotFileParser(f"{parts.scheme}://{parts.netloc}/robots.txt")
-    try:
-        parser.read()  # blocking network call, so we run it in a thread below
-    except OSError:
+    try:  # blocking network call, so we run it in a thread below
+        with urlopen(parser.url, timeout=ROBOTS_TIMEOUT) as reply:
+            parser.parse(reply.read().decode("utf-8", "replace").splitlines())
+    except HTTPError as e:  # as RobotFileParser does: refused or broken means no, missing means yes
+        return e.code not in (401, 403) and 400 <= e.code < 500
+    except (OSError, ValueError):
         return True  # robots.txt unreachable: the standard says treat the site as allowed
     return parser.can_fetch(USER_AGENT_TOKEN, url)
 
