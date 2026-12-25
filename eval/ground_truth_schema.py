@@ -30,6 +30,10 @@ class Category(StrEnum):
     fake_affordance = "fake_affordance"  # clickable thing that does not look clickable
     layout_overflow = "layout_overflow"  # content cut off / needs sideways scrolling
     small_target = "small_target"  # tap target too small to hit on a phone
+    # --- v3: bugs the browser's developer tools show ---
+    late_charge = "late_charge"  # a mandatory charge first shown late
+    failed_request = "failed_request"  # the server refuses or fails and the page hides it
+    code_error = "code_error"  # the page's own script breaks
 
 
 V1_CATEGORIES = tuple(Category)[:7]
@@ -139,7 +143,7 @@ def check_consistency(gt_dir: Path, sites_dir: Path) -> list[str]:
     # No planted-bug attributes may exist in a folder with no ground-truth entry (e.g. a typo'd
     # site name), and the control must be genuinely clean.
     for folder in sites_dir.iterdir():
-        if folder.is_dir() and folder.name not in truth and folder.name != "assets":
+        if folder.is_dir() and folder.name not in truth and folder.name not in ("assets", "factory"):
             problems.append(f"{folder.name}: site folder has no ground-truth file")
     control = truth.get("control")
     if control is None:

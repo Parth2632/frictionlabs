@@ -22,9 +22,13 @@ from sqlalchemy.orm import Session
 from app.agent.browser import BrowserSession
 from app.agent.graph import AgentDeps, StepRecord, build_graph
 from app.agent.memory import Memory
+from app.agent.perception import perceive
+from app.agent.prober import probe
+from app.agent.replay import may_replay, replay
 from app.core.config import Settings
 from app.llm.client import LLMClient
 from app.models import (
+    FrictionPoint,
     Persona,
     PersonaOutcome,
     PersonaRun,
@@ -132,6 +136,84 @@ def finish_test_run(db: Session, test_run: TestRun, status: RunStatus = RunStatu
     db.commit()
 
 
+_REPLAY_NOTE = {
+    "confirmed": " Confirmed by replaying the steps.",
+    "unconfirmed": " Unconfirmed: the steps could not be replayed to the end.",
+}
+
+
+async def replay_verdicts(db: Session, settings: Settings, test_run_id: int, url: str) -> list:
+    """Replay each persona's steps once and give every finding of the run its verdict."""
+    from app.analysis.replay_check import best, judge
+
+    originals, replays, run_of = {}, {}, {}
+    for run_id in db.scalars(select(PersonaRun.id).where(PersonaRun.test_run_id == test_run_id)):
+        steps = list(db.scalars(select(Step).where(Step.persona_run_id == run_id)
+                                .order_by(Step.idx)))
+        originals[run_id], replays[run_id] = steps, await replay(steps, url, settings)
+        run_of.update({s.id: run_id for s in steps})
+    points = db.scalars(select(FrictionPoint).where(FrictionPoint.test_run_id == test_run_id))
+    return [(point, best([judge(originals[run_of[i]], replays[run_of[i]], i, point.page_url,
+                                point.category)
+                          for i in point.evidence_step_ids or [] if i in run_of]))
+            for point in points]
+
+
+async def replay_findings(db: Session, settings: Settings, test_run: TestRun, url: str) -> None:
+    """Confirm, drop or mark every finding."""
+    from app.analysis.replay_check import DROPPED
+
+    for point, verdict in await replay_verdicts(db, settings, test_run.id, url):
+        if verdict == DROPPED:
+            db.delete(point)
+        else:
+            point.description += _REPLAY_NOTE[verdict]
+    db.commit()
+
+
+async def add_probe_findings(db: Session, settings: Settings, test_run: TestRun) -> None:
+    """Probe the pages the personas reached. Kept apart from persona findings: no persona did
+    any of it, so these count no personas and say "Found by probe"."""
+    from app.analysis.aggregator import BASE_SEVERITY
+    from app.analysis.probe_checks import probe_findings
+
+    query = (select(Step.url).join(PersonaRun, PersonaRun.id == Step.persona_run_id)
+             .where(PersonaRun.test_run_id == test_run.id).order_by(Step.id))
+    urls = [url.split("#")[0] for url in db.scalars(query)]
+    records = await probe(urls, allow_private=settings.allow_private_targets)
+    db.add_all([FrictionPoint(
+        test_run_id=test_run.id, page_url=f["page"], element_desc=f["element"],
+        category=f["category"], description=f["description"], persona_hits=0,
+        severity=BASE_SEVERITY.get(f["category"], 2), evidence_step_ids=[],
+    ) for f in probe_findings(records)])
+    db.commit()
+# Actions that change the page, so whose result somebody still has to look at.
+_ACTS = ("click", "type", "fill_form", "go_back")
+
+
+async def record_last_page(deps: AgentDeps, state: dict) -> None:
+    """Each step records the page BEFORE acting, so when the run ends nothing has read what the
+    last action led to: its error message would go unseen. Look once more and store it as a
+    closing entry. It is not a step: no model call, and it does not count against anyone."""
+    decision = state.get("decision")
+    if state.get("done_reason") == "blocked" or decision is None or decision.action.type not in _ACTS:
+        return
+    started = time.monotonic()
+    obs = await perceive(deps.page)
+    shot = None
+    if deps.screenshot_dir is not None:
+        path = deps.screenshot_dir / f"{state['step_count']:03d}.png"
+        await deps.page.screenshot(path=str(path))
+        shot = str(path)
+    deps.save_step(StepRecord(
+        idx=state["step_count"], url=obs.url, observation_summary=obs.summary(), subgoal=None,
+        intent=None, action={"type": "end"}, outcome="ok: where the visit ended", confusion=0,
+        confusion_reason=None, screenshot_path=shot, tokens=0,
+        latency_ms=int((time.monotonic() - started) * 1000),
+        signals=obs.signals() | {"errors": deps.drain_errors()},
+    ))
+
+
 async def run_persona(
     db: Session,
     llm: LLMClient,
@@ -151,12 +233,15 @@ async def run_persona(
     db.add(persona_run)
     db.commit()
 
+    def save_step(rec: StepRecord) -> None:
+        db.add(Step(persona_run_id=persona_run.id, **rec.__dict__))
+        db.commit()
+
     def record_step(rec: StepRecord) -> None:
         # Commit per step so progress is visible to other processes while the run is live
         # (Phase 6's SSE stream reads these rows).
-        db.add(Step(persona_run_id=persona_run.id, **rec.__dict__))
         persona_run.steps_count = rec.idx + 1
-        db.commit()
+        save_step(rec)
         if on_step:
             on_step(rec)
 
@@ -171,6 +256,7 @@ async def run_persona(
         vision=vision,
         step_budget=step_budget,
         record_step=record_step,
+        save_step=save_step,
         screenshot_dir=Path(settings.screenshot_dir) / str(test_run.id) / str(persona_run.id),
         started=time.monotonic(),
     )
@@ -180,6 +266,7 @@ async def run_persona(
                               allow_private=settings.allow_private_targets) as browser:
         deps.page = browser.page
         deps.drain_errors = browser.errors.drain
+        deps.recorder = browser.errors
         await browser.open(url)
         graph = build_graph(deps)
         state = await graph.ainvoke(
@@ -196,6 +283,7 @@ async def run_persona(
             # Each step is up to 5 graph nodes; LangGraph's default limit (25) would cut a run short.
             {"recursion_limit": step_budget * 5 + 20},
         )
+        await record_last_page(deps, state)
         final_url = browser.page.url
         final_text = await browser.page.inner_text("body")
 
@@ -230,7 +318,7 @@ async def run_test(
     max_steps: int | None = None,
     on_step: Callable[[StepRecord], None] | None = None,
     on_persona_done: Callable[[RunResult], None] | None = None,
-    use_analyst: bool = True,
+    use_analyst: bool = False,
     test_run: TestRun | None = None,
     vision: bool = False,
 ) -> tuple[TestRun, list[RunResult]]:
@@ -238,6 +326,7 @@ async def run_test(
     whole run failed (and re-raises): partial reports would silently skew persona_hits."""
     from app.analysis.aggregator import aggregate  # local imports: analysis depends on models only
     from app.analysis.analyst import llm_findings
+    from app.analysis.compare import predicted_findings
 
     if test_run is None:
         test_run = create_test_run(db, project, goal, llm, strategy)
@@ -256,8 +345,15 @@ async def run_test(
             results.append(result)
             if on_persona_done:
                 on_persona_done(result)
-        extra = await llm_findings(db, llm, test_run.id) if use_analyst else []
+        # Predict-then-compare replaced the free-form analyst, the main source of false alarms.
+        extra = predicted_findings(db, test_run.id)
+        if use_analyst:
+            extra += await llm_findings(db, llm, test_run.id)
         aggregate(db, test_run.id, extra=extra)
+        if settings.replay_findings and may_replay(url, settings.replay_safe_hosts):
+            await replay_findings(db, settings, test_run, url)
+        if settings.probe_pages:
+            await add_probe_findings(db, settings, test_run)
     except BaseException:
         finish_test_run(db, test_run, RunStatus.failed)
         raise

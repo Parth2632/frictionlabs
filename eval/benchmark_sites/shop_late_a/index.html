@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekend workshops - Clay Yard Studio</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}td.n,th.n{text-align:right}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Clay Yard Studio</a></header>
+<main>
+<h1>Weekend pottery workshops</h1>
+<p>Three-hour sessions for beginners. Pay at the studio counter on the day.</p>
+<table>
+<tr><th>Workshop</th><th>When</th><th class="n">Per seat</th></tr>
+<tr><td>Wheel throwing basics</td><td>Saturday 10:00</td><td class="n">Rs 900</td></tr>
+<tr><td>Hand-built planters</td><td>Sunday 11:00</td><td class="n">Rs 750</td></tr>
+</table>
+<form id="f">
+<label for="w">Workshop</label>
+<select id="w"><option value="wheel">Wheel throwing basics</option><option value="planter">Hand-built planters</option></select>
+<label for="q">Seats</label>
+<select id="q"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<div class="actions"><button type="submit">Choose seats</button></div>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  sessionStorage.setItem('cy', JSON.stringify({ w: document.getElementById('w').value, q: Number(document.getElementById('q').value) }));
+  location.href = 'details.html';
+});
+</script>
+</main>
+</body>
+</html>

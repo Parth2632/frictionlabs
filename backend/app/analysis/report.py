@@ -13,6 +13,7 @@ from app.analysis.aggregator import (
     OBSCURED,
     norm_page,
 )
+from app.analysis.fixes import suggested_fix
 from app.models import (
     FrictionPoint,
     Persona,
@@ -124,6 +125,7 @@ def build_report(db: Session, test_run_id: int) -> dict:
             "personas": [h["name"] for h in hitters],
             "audience_note": _trait_note(hitters, persona_rows), "evidence": evidence,
             "judged_by_model": _judged_by_model(p.category, evidence),
+            "fix": suggested_fix(p.category),
         })
 
     n = len(persona_rows)
@@ -169,6 +171,7 @@ def render_markdown(r: dict) -> str:
     for i, f in enumerate(r["friction"], 1):
         out += [f"### {i}. [{_SEV[f['severity']]}] {f['category'].replace('_', ' ')} on `{f['page']}`",
                 f"- **Where:** {f['element']}", f"- **What:** {f['description']}",
+                *([f"- **Suggested fix:** {f['fix']}"] if f.get("fix") else []),
                 *(["- **Check this:** judged by the model, not proven by a rule."]
                   if f.get("judged_by_model") else []),
                 f"- **Hit by {f['persona_hits']} of {s['personas']}:** {', '.join(f['personas'])}"

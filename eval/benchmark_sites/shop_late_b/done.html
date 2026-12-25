@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order placed - Fernlea Nursery</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:12px 0}dt{font-weight:600}dd{margin:0;text-align:right}article{border:1px solid #ddd;border-radius:6px;padding:14px;margin:12px 0}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Fernlea Nursery</a></header>
+<main>
+<h1>Order placed</h1>
+<div class="ok">Order FL-0931 is booked for delivery.</div>
+<p>Have <strong id="t"></strong> in cash ready for the driver.</p>
+<script>
+var qty = Number(new URLSearchParams(location.search).get('qty')) || 1;
+document.getElementById('t').textContent = '\u00a3' + (24.5 * qty + 4.75).toFixed(2);
+</script>
+</main>
+</body>
+</html>

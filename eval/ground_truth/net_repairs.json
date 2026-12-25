@@ -1,0 +1,87 @@
+{
+  "site": "net_repairs",
+  "version": 3,
+  "start_path": "/net_repairs/",
+  "goal": "Request a repair slot for your bike using made-up test details.",
+  "audience": "People who ride to work and want a quick repair booking.",
+  "success": {
+    "url_contains": "/net_repairs/booked.html"
+  },
+  "bugs": [
+    {
+      "id": "net_repairs-01",
+      "page": "/net_repairs/index.html",
+      "element": "'Show price estimate' button",
+      "element_keywords": [
+        "estimate",
+        "price",
+        "button",
+        "cost"
+      ],
+      "category": "code_error",
+      "cause_keywords": [
+        "error",
+        "script",
+        "nothing",
+        "no response",
+        "does not work",
+        "typeerror"
+      ],
+      "severity": 2,
+      "description": "The click handler reads a property that does not exist and throws, so no estimate appears.",
+      "trigger": "Press 'Show price estimate'."
+    },
+    {
+      "id": "net_repairs-02",
+      "page": "/net_repairs/book.html",
+      "element": "time dropdown after choosing Monday",
+      "element_keywords": [
+        "time",
+        "day",
+        "monday",
+        "dropdown",
+        "slot"
+      ],
+      "category": "failed_request",
+      "cause_keywords": [
+        "500",
+        "server error",
+        "empty",
+        "no times",
+        "nothing",
+        "failed",
+        "load"
+      ],
+      "severity": 3,
+      "description": "Loading Monday's times is answered with 500 and the page shows an empty time list with no message.",
+      "trigger": "Choose Monday in the day dropdown."
+    },
+    {
+      "id": "net_repairs-03",
+      "page": "/net_repairs/book.html",
+      "element": "'Request this slot' button without the bags and lights box ticked",
+      "element_keywords": [
+        "request this slot",
+        "slot",
+        "submit",
+        "button",
+        "bags",
+        "lights",
+        "checkbox"
+      ],
+      "category": "failed_request",
+      "cause_keywords": [
+        "422",
+        "unprocessable",
+        "something didn't work",
+        "try again",
+        "refused",
+        "failed",
+        "error"
+      ],
+      "severity": 4,
+      "description": "The server answers 422 because the box is not ticked; the page only says something did not work.",
+      "trigger": "Submit the form with the bags and lights box unticked."
+    }
+  ]
+}

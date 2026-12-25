@@ -21,7 +21,8 @@ from urllib.parse import urlsplit
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.agent.devtools import SCRIPT_ERROR
+from app.agent.devtools import REJECTED, SCRIPT_ERROR
+from app.analysis.charges import late_charges
 from app.analysis.textutil import key_words
 from app.models import FrictionPoint, PersonaOutcome, PersonaRun, Step
 
@@ -37,12 +38,13 @@ LOW_CONTRAST, OBSCURED = "low_contrast", "obscured_element"
 FAKE_AFFORDANCE, OVERFLOW, SMALL_TARGET = "fake_affordance", "layout_overflow", "small_target"
 ACCESS_BARRIER = "access_barrier"  # login wall / CAPTCHA: not a planted bug, but always reported
 CODE_ERROR, FAILED_REQ = "code_error", "failed_request"  # seen by the browser, not the persona
+LATE_CHARGE = "late_charge"
 
 BASE_SEVERITY = {
     UNLABELLED: 2, MISLEADING: 3, HIDDEN_REQUIRED: 3, VAGUE_ERROR: 3,
     DATA_LOSS: 3, BROKEN_NAV: 2, DEAD_END: 3, ACCESS_BARRIER: 4,
     LOW_CONTRAST: 3, OBSCURED: 3, FAKE_AFFORDANCE: 2, OVERFLOW: 3, SMALL_TARGET: 2,
-    CODE_ERROR: 2, FAILED_REQ: 2,
+    LATE_CHARGE: 4, CODE_ERROR: 2, FAILED_REQ: 2,
 }
 
 # A button whose name looks like "submit the form". Clicking one and seeing nothing happen is
@@ -81,6 +83,12 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
     found: list[Finding] = []
     seen_alerts: set[tuple[str, str]] = set()
 
+    for at, label, amount in late_charges(steps, norm_page):
+        found.append(Finding(
+            persona_run_id, steps[at].id, norm_page(steps[at].url), LATE_CHARGE, label,
+            f'Possible issue: "{label}" ({amount}) first appears here; no earlier page that '
+            "showed a price mentioned it.", label.lower(), {}))
+
     for i, step in enumerate(steps):
         sig, page = _sig(step), norm_page(step.url)
         nxt = steps[i + 1] if i + 1 < len(steps) else None
@@ -104,6 +112,12 @@ def detect(persona_run_id: int, steps: list[Step]) -> list[Finding]:
                 "the page's script" if script else "a request the page made",
                 f"{'The page raised an error' if script else 'A request failed'}: "
                 f"{err['text']}{after}.", err["text"])
+
+        if silent := _silent_rejection(sig):
+            tgt = sig.get("target") or {}
+            what = f'{tgt.get("role", "control")} "{tgt.get("name", "")}"'.replace(' ""', "")
+            add(FAILED_REQ, what, f"After using {what} the server refused the request "
+                f"({silent}) and the page did not say why.", silent)
 
         # --- layout problems measured from the page itself (phone-sized screens only) ---
         if 0 < sig.get("viewport_w", 0) <= 480:
@@ -220,15 +234,44 @@ def _reached_success(steps: list[Step]) -> bool:
     return False
 
 
+def _typed(steps: list[Step]):
+    """Every (step index, step, field, text) typed, one field at a time or as a whole form."""
+    for j, step in enumerate(steps):
+        kind = step.action.get("type")
+        if kind == "type":
+            tgt = _sig(step).get("target") or {}
+            if tgt.get("name"):
+                yield j, step, tgt, step.action.get("text", "")
+        elif kind == "fill_form":
+            for f in _sig(step).get("fields", []):
+                # A ticked box or chosen option is not typed text that can be lost.
+                if f["ok"] and f["name"] and f["role"] not in ("checkbox", "radio"):
+                    yield j, step, f, f["text"]
+
+
+_REFUSAL = re.compile(r"\b(already|taken|exists|unavailable|sold out|fully booked|no longer|"
+                      r"not available|not allowed|too many)\b", re.IGNORECASE)
+
+
+def _silent_rejection(sig: dict) -> str | None:
+    """The request the server refused without the page explaining it, if there is one."""
+    record = sig.get("devtools") or {}
+    refused = [r for r in record.get("requests", []) if r["status"] in REJECTED]
+    if not refused:
+        return None
+    shown = record.get("text_added", []) + record.get("alerts", [])
+    if any((_ERRORISH.search(line) or _REFUSAL.search(line)) and key_words(line)
+           for line in shown):
+        return None  # a message that names what is wrong
+    return f'{refused[0]["method"]} {refused[0]["path"]} answered {refused[0]["status"]}'
+
+
 def _data_loss(persona_run_id: int, steps: list[Step]) -> list[Finding]:
     """The same text typed into the same field twice, after leaving and coming back."""
     out: list[Finding] = []
     typed: dict[tuple[str, str, str], int] = {}  # (page, field, text) -> step index
-    for j, step in enumerate(steps):
-        tgt = _sig(step).get("target") or {}
-        if step.action.get("type") != "type" or not tgt.get("name"):
-            continue
-        key = (norm_page(step.url), tgt["name"], step.action.get("text", ""))
+    for j, step, tgt, text in _typed(steps):
+        key = (norm_page(step.url), tgt["name"], text)
         # Retyping the same text into a field that STILL holds it is just a hesitant user; data
         # was lost only if the field was empty again when the persona came back to it.
         refilled = "empty" in (tgt.get("state") or "empty")  # old rows have no state: assume empty

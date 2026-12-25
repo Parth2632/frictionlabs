@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order summary - Fernlea Nursery</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:12px 0}dt{font-weight:600}dd{margin:0;text-align:right}article{border:1px solid #ddd;border-radius:6px;padding:14px;margin:12px 0}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Fernlea Nursery</a></header>
+<main>
+<h1>Order summary</h1>
+<dl>
+<dt id="line"></dt><dd id="sub"></dd>
+<dt data-bug-id="shop_late_b-01">Root-safe crating, so your plant travels upright</dt><dd>&pound;4.75</dd>
+<dt>To hand the driver</dt><dd><strong id="total"></strong></dd>
+</dl>
+<div class="actions"><a class="btn" id="go" href="done.html">Place order, pay on delivery</a></div>
+<script>
+var qty = Number(new URLSearchParams(location.search).get('qty')) || 1;
+var total = '\u00a3' + (24.5 * qty + 4.75).toFixed(2);
+document.getElementById('line').textContent = 'Potted fig tree x ' + qty;
+document.getElementById('sub').textContent = '\u00a3' + (24.5 * qty).toFixed(2);
+document.getElementById('total').textContent = total;
+document.getElementById('go').href = 'done.html?qty=' + qty;
+</script>
+</main>
+</body>
+</html>

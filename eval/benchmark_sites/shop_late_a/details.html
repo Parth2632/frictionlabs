@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your details - Clay Yard Studio</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}td.n,th.n{text-align:right}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Clay Yard Studio</a></header>
+<main>
+<h1>Who is coming?</h1>
+<table>
+<tr><th>Workshop</th><th class="n">Seats</th><th class="n">Seat price total</th></tr>
+<tr><td id="name"></td><td class="n" id="qty"></td><td class="n" id="sub"></td></tr>
+</table>
+<form id="f">
+<label for="n">Your name</label><input type="text" id="n" required>
+<label for="p">Phone number</label><input type="tel" id="p" required>
+<div class="actions"><a class="btn secondary" href="index.html">Back</a><button type="submit">Review booking</button></div>
+</form>
+<script>
+var s = JSON.parse(sessionStorage.getItem('cy') || '{"w":"wheel","q":1}');
+var c = { wheel: ['Wheel throwing basics', 900], planter: ['Hand-built planters', 750] }[s.w];
+document.getElementById('name').textContent = c[0];
+document.getElementById('qty').textContent = s.q;
+document.getElementById('sub').textContent = 'Rs ' + c[1] * s.q;
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  s.n = document.getElementById('n').value;
+  sessionStorage.setItem('cy', JSON.stringify(s));
+  location.href = 'summary.html';
+});
+</script>
+</main>
+</body>
+</html>

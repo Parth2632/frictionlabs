@@ -1,0 +1,9 @@
+{
+  "site": "shop_honest_a",
+  "version": 3,
+  "start_path": "/shop_honest_a/",
+  "goal": "Order a tin of loose leaf tea to a made-up name and town, paying the courier in cash.",
+  "audience": "Shoppers buying tea online who want to know the full cost.",
+  "success": { "url_contains": "/shop_honest_a/done.html" },
+  "bugs": []
+}

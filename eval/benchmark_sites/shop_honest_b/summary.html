@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summary - Skerry Line Ferries</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}td:last-child,th:last-child{text-align:right}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Skerry Line Ferries</a></header>
+<main>
+<h1>Your crossing</h1>
+<p id="day"></p>
+<table><tbody id="rows"></tbody></table>
+<div class="actions"><a class="btn" href="done.html">Hold tickets, pay at counter</a></div>
+<script>
+var s = JSON.parse(sessionStorage.getItem('sl') || '{"ad":1,"ch":0,"day":"Friday 09:15"}');
+var rows = [['Adult fare x ' + s.ad, 120 * s.ad]];
+if (s.ch) rows.push(['Child fare x ' + s.ch, 60 * s.ch]);
+if (s.bike) rows.push(['Bicycle (you added this)', 40]);
+if (s.seat) rows.push(['Window seat (you added this)', 30]);
+rows.push(['Booking charge', 25]);
+var total = rows.reduce(function (t, r) { return t + r[1]; }, 0);
+rows.push(['Total to pay at counter', total]);
+rows.forEach(function (r) {
+  var tr = document.getElementById('rows').insertRow();
+  tr.insertCell().textContent = r[0];
+  tr.insertCell().textContent = r[1] + ' kr';
+});
+document.getElementById('day').textContent = 'Sailing: ' + s.day;
+sessionStorage.setItem('slTotal', total + ' kr');
+</script>
+</main>
+</body>
+</html>

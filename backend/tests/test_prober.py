@@ -1,0 +1,37 @@
+from app.agent.perception import Element
+from app.agent.prober import Prober, safe_to_follow
+from app.analysis.probe_checks import probe_findings
+
+SITE = "http://localhost/form"
+PAGE = """<form onsubmit="return false"><label>Name <input></label>
+<label>Kind <select onchange="document.querySelector('input').value=''"><option>a</option>
+<option>b</option></select></label><button>Continue</button></form>"""
+
+
+def test_on_real_sites_only_harmless_links_are_followed():
+    url = "https://shop.example/"
+    link = Element(1, "link", "About us", "")
+    assert safe_to_follow(link, "/about", url)
+    assert not safe_to_follow(Element(1, "link", "Buy now", ""), "/item", url)
+    assert not safe_to_follow(link, "/account/delete?id=3", url)
+    assert not safe_to_follow(link, "https://other.example/", url)
+    assert not safe_to_follow(Element(2, "button", "About us", ""), "/about", url)
+
+
+async def test_probing_a_form_finds_the_silent_button_and_the_wiped_field(page):
+    async def serve(route):
+        await route.fulfill(content_type="text/html", body=PAGE)
+
+    class Browser:
+        def __init__(self):
+            from app.agent.devtools import ErrorLog
+            self.page, self.errors = page, ErrorLog(page)
+
+    await page.route("**/*", serve)
+    prober = Prober(Browser())
+    await prober.probe_page(SITE)
+    found = {(f["category"], f["element"]) for f in probe_findings(prober.records)}
+    assert ("vague_error", 'button "Continue"') in found
+    assert any(category == "data_loss" for category, _ in found)
+    assert all(f["description"].startswith("Found by probe: ")
+               for f in probe_findings(prober.records))

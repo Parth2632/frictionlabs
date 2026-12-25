@@ -91,7 +91,7 @@ async def llm_findings(db: Session, llm: LLMClient, test_run_id: int) -> list[Fi
     for p_no, run in enumerate(runs, start=1):
         steps = list(db.scalars(select(Step).where(Step.persona_run_id == run.id).order_by(Step.idx)))
         for i, s in enumerate(steps):
-            if s.action.get("type") in ("scroll", "wait", "done", "give_up", "blocked"):
+            if s.action.get("type") in ("scroll", "wait", "done", "give_up", "blocked", "end"):
                 continue
             following = steps[i + 1] if i + 1 < len(steps) else None
             after = (following.signals or {}).get("text_excerpt", "") if following else ""

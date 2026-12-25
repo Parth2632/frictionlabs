@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order summary - Harbour Leaf Teas</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ddd}.note{border-left:4px solid #2f5bea;padding:8px 12px;background:#eef1fb}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Harbour Leaf Teas</a></header>
+<main>
+<h1>Order summary</h1>
+<div class="line"><span>Tea</span><span id="sub"></span></div>
+<div class="line hidden" id="wrapline"><span>Gift wrap (you added this)</span><span>&euro;2.00</span></div>
+<div class="line"><span>VAT 7%</span><span id="vat"></span></div>
+<div class="line"><span>Courier charge</span><span>&euro;3.90</span></div>
+<div class="line"><strong>Cash to the courier</strong><strong id="total"></strong></div>
+<div class="actions"><a class="btn" id="go" href="done.html">Confirm order, pay on delivery</a></div>
+<script>
+var p = new URLSearchParams(location.search);
+var a = p.has('a') ? Number(p.get('a')) : 1, b = Number(p.get('b')) || 0, wrap = p.get('wrap') === '1';
+var goods = 8 * a + 6.5 * b + (wrap ? 2 : 0), vat = Math.round(goods * 7) / 100;
+var total = '\u20ac' + (goods + vat + 3.9).toFixed(2);
+document.getElementById('sub').textContent = '\u20ac' + (8 * a + 6.5 * b).toFixed(2);
+if (wrap) document.getElementById('wrapline').classList.remove('hidden');
+document.getElementById('vat').textContent = '\u20ac' + vat.toFixed(2);
+document.getElementById('total').textContent = total;
+document.getElementById('go').href = 'done.html?total=' + encodeURIComponent(total);
+</script>
+</main>
+</body>
+</html>

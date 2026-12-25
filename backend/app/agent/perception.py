@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 
 from playwright.async_api import Page
 
+from app.analysis.charges import money_lines
 from app.analysis.textutil import words
 
 MAX_ELEMENTS = 80
@@ -101,6 +102,7 @@ _COLLECT_JS = """
     const type = (el.getAttribute('type') || 'text').toLowerCase();
     const s = [];
     if (el.disabled) s.push('disabled');
+    if (tag === 'input' && type === 'password') s.push('password');
     if (el.required || el.getAttribute('aria-required') === 'true') s.push('required');
     if (tag === 'input' && ['checkbox', 'radio'].includes(type)) s.push(el.checked ? 'checked' : 'unchecked');
     const ac = el.getAttribute('aria-checked');
@@ -195,6 +197,7 @@ _COLLECT_JS = """
     headings: shown('h1,h2,h3').filter(Boolean).slice(0, 8),
     alerts: shown('[role=alert],[role=status]').filter(Boolean).slice(0, 5),
     text: lines.join('\\n').slice(0, limits.maxText),
+    full_text: lines.join('\\n').slice(0, 8000),
     elements,
     omitted: Math.max(0, found.length - elements.length),
     scroll,
@@ -235,6 +238,7 @@ class Observation:
     viewport_w: int = 0
     card_field: bool = False  # the page asks for bank card details
     _by_id: dict[int, Element] = field(default_factory=dict, repr=False)
+    full_text: str = ""  # everything on screen, for the detectors; never put in a prompt
 
     def __post_init__(self):
         self._by_id = {e.id: e for e in self.elements}
@@ -299,6 +303,10 @@ class Observation:
             "words": sorted(words(self._text_without_alerts() + " " + " ".join(self.headings)
                                   + " " + " ".join(e.name for e in self.elements)))[:300],
             "text_excerpt": self._text_without_alerts()[:300],
+            "money_words": sorted(words(self.full_text))[:1500],
+            "money": money_lines(self.full_text or self.text, tuple(
+                e.name for e in self.elements
+                if e.role in ("checkbox", "radio") and "unchecked" in e.state))[:30],
             "target": {"role": target.role, "name": target.name, "context": target.context,
                        "state": target.state}
             if target

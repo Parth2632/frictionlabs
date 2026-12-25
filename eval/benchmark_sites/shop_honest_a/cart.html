@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basket - Harbour Leaf Teas</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ddd}.note{border-left:4px solid #2f5bea;padding:8px 12px;background:#eef1fb}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Harbour Leaf Teas</a></header>
+<main>
+<h1>Basket</h1>
+<div class="line"><span id="items"></span><span id="sub"></span></div>
+<p>VAT and the courier charge are added on the next page.</p>
+<form id="f">
+<label class="check"><input type="checkbox" id="wrap"> Optional: gift wrap for &euro;2.00</label>
+<label for="n">Name</label><input type="text" id="n" required>
+<label for="c">Town</label><input type="text" id="c" required>
+<div class="actions"><a class="btn secondary" href="index.html">Change tins</a><button type="submit">Order summary</button></div>
+</form>
+<script>
+var p = new URLSearchParams(location.search);
+var a = p.has('a') ? Number(p.get('a')) : 1, b = Number(p.get('b')) || 0;
+document.getElementById('items').textContent = 'Smoked black x ' + a + ', Mint and verbena x ' + b;
+document.getElementById('sub').textContent = '\u20ac' + (8 * a + 6.5 * b).toFixed(2);
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (a + b === 0) { alert('Your basket has no tins. Choose at least one.'); return; }
+  location.href = 'summary.html?a=' + a + '&b=' + b + '&wrap=' + (document.getElementById('wrap').checked ? 1 : 0);
+});
+</script>
+</main>
+</body>
+</html>

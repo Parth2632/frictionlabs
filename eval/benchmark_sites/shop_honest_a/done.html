@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order confirmed - Harbour Leaf Teas</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ddd}.note{border-left:4px solid #2f5bea;padding:8px 12px;background:#eef1fb}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Harbour Leaf Teas</a></header>
+<main>
+<h1>Order confirmed</h1>
+<div class="ok">Your order number is HL-2208.</div>
+<p>Cash to give the courier: <strong id="t"></strong></p>
+<script>document.getElementById('t').textContent = new URLSearchParams(location.search).get('total') || 'as shown on your summary';</script>
+</main>
+</body>
+</html>

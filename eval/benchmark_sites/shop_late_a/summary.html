@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking summary - Clay Yard Studio</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}td.n,th.n{text-align:right}</style>
+</head>
+<body>
+<header class="site"><a href="index.html">Clay Yard Studio</a></header>
+<main>
+<h1>Booking summary</h1>
+<table>
+<tr><td id="name"></td><td class="n" id="sub"></td></tr>
+<tr data-bug-id="shop_late_a-01"><td>Kiln firing and glaze contribution (Rs 180 per seat)</td><td class="n" id="kiln"></td></tr>
+<tr data-bug-id="shop_late_a-02"><td>Studio upkeep levy</td><td class="n">Rs 75</td></tr>
+<tr><th>Due at the counter</th><th class="n" id="total"></th></tr>
+</table>
+<div class="actions"><a class="btn secondary" href="details.html">Back</a><a class="btn" href="done.html">Reserve and pay at counter</a></div>
+<script>
+var s = JSON.parse(sessionStorage.getItem('cy') || '{"w":"wheel","q":1}');
+var c = { wheel: ['Wheel throwing basics', 900], planter: ['Hand-built planters', 750] }[s.w];
+var sub = c[1] * s.q, kiln = 180 * s.q, total = sub + kiln + 75;
+document.getElementById('name').textContent = c[0] + ' x ' + s.q;
+document.getElementById('sub').textContent = 'Rs ' + sub;
+document.getElementById('kiln').textContent = 'Rs ' + kiln;
+document.getElementById('total').textContent = 'Rs ' + total;
+sessionStorage.setItem('cyTotal', 'Rs ' + total);
+</script>
+</main>
+</body>
+</html>

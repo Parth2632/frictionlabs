@@ -13,7 +13,17 @@ from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Page
 
 from app.core.config import Settings
-from app.schemas.actions import Action, Click, Done, GiveUp, GoBack, Scroll, Type, Wait
+from app.schemas.actions import (
+    Action,
+    Click,
+    Done,
+    FillForm,
+    GiveUp,
+    GoBack,
+    Scroll,
+    Type,
+    Wait,
+)
 
 ACTION_TIMEOUT_MS = 3000
 
@@ -22,6 +32,7 @@ ACTION_TIMEOUT_MS = 3000
 class ActionResult:
     ok: bool
     message: str
+    fields: list[dict] | None = None  # fill_form only: what happened to each field
 
 
 def _locator(page: Page, element_id: int):
@@ -58,9 +69,36 @@ async def execute(page: Page, action: Action, settings: Settings) -> ActionResul
             message += f" It is covered by another element: {covering}"
         result = ActionResult(False, message)
     # Politeness / safety: a minimum pause between real browser actions.
-    if isinstance(action, Click | Type | Scroll | GoBack):
+    if isinstance(action, Click | Type | FillForm | Scroll | GoBack):
         await asyncio.sleep(settings.action_delay_seconds)
     return result
+
+
+def form_result(results: list[tuple[int, "ActionResult"]]) -> "ActionResult":
+    failed = [r.message for _, r in results if not r.ok]
+    message = f"Filled {len(results) - len(failed)} of {len(results)} fields."
+    return ActionResult(not failed, " ".join([message, *failed]),
+                        fields=[{"id": i, "ok": r.ok} for i, r in results])
+
+
+async def _fill(page: Page, element_id: int, text: str) -> ActionResult:
+    loc = _locator(page, element_id)
+    if await loc.count() == 0:
+        return ActionResult(False, f"There is no element [{element_id}] on this page.")
+    tag, kind = await loc.evaluate("e => [e.tagName.toLowerCase(), e.type || '']")
+    if tag == "select":
+        try:
+            await loc.select_option(label=text, timeout=ACTION_TIMEOUT_MS)
+        except PlaywrightError:
+            return ActionResult(False, f"[{element_id}] has no option called '{text}'.")
+    elif kind in ("checkbox", "radio"):
+        await loc.set_checked(text.strip().lower() not in ("", "no", "off", "false"),
+                              timeout=ACTION_TIMEOUT_MS)
+    elif tag in ("input", "textarea"):
+        await loc.fill(text, timeout=ACTION_TIMEOUT_MS)
+    else:
+        return ActionResult(False, f"[{element_id}] is not a text field; you cannot type in it.")
+    return ActionResult(True, f"Typed into [{element_id}].")
 
 
 async def _execute(page: Page, action: Action) -> ActionResult:
@@ -73,24 +111,25 @@ async def _execute(page: Page, action: Action) -> ActionResult:
         return ActionResult(True, f"Clicked [{action.id}].")
 
     if isinstance(action, Type):
-        loc = _locator(page, action.id)
-        if await loc.count() == 0:
-            return ActionResult(False, f"There is no element [{action.id}] on this page.")
-        tag = await loc.evaluate("e => e.tagName.toLowerCase()")
-        if tag == "select":
+        result = await _fill(page, action.id, action.text)
+        if result.ok and action.enter:
+            loc = _locator(page, action.id)
+            if await loc.evaluate("e => e.tagName !== 'SELECT'"):
+                await loc.press("Enter", timeout=ACTION_TIMEOUT_MS)
+                await _settle(page)
+                return ActionResult(True, f"Typed into [{action.id}] and pressed Enter.")
+        return result
+
+    if isinstance(action, FillForm):
+        # One failed field must not stop the rest: each gets its own result.
+        results = []
+        for value in action.fields:
             try:
-                await loc.select_option(label=action.text, timeout=ACTION_TIMEOUT_MS)
-            except PlaywrightError:
-                return ActionResult(False, f"[{action.id}] has no option called '{action.text}'.")
-        elif tag in ("input", "textarea"):
-            await loc.fill(action.text, timeout=ACTION_TIMEOUT_MS)
-        else:
-            return ActionResult(False, f"[{action.id}] is not a text field; you cannot type in it.")
-        if action.enter and tag != "select":
-            await loc.press("Enter", timeout=ACTION_TIMEOUT_MS)
-            await _settle(page)
-            return ActionResult(True, f"Typed into [{action.id}] and pressed Enter.")
-        return ActionResult(True, f"Typed into [{action.id}].")
+                results.append((value.id, await _fill(page, value.id, value.text)))
+            except PlaywrightError as e:
+                message = f"[{value.id}] could not be filled: {str(e).splitlines()[0]}"
+                results.append((value.id, ActionResult(False, message)))
+        return form_result(results)
 
     if isinstance(action, Scroll):
         await page.mouse.wheel(0, 600 if action.direction == "down" else -600)

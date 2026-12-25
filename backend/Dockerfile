@@ -4,9 +4,9 @@ WORKDIR /app
 
 # Editable install: dependencies are baked into the image, and the code comes from the
 # bind-mounted /app in dev (so --reload sees edits) or from COPY below when deployed.
-COPY pyproject.toml ./
+COPY pyproject.toml requirements.lock ./
 COPY app ./app
-RUN pip install --no-cache-dir -e .
+RUN pip install --no-cache-dir -c requirements.lock -e .
 
 # Only the worker drives a browser; the API image stays small. Set INSTALL_BROWSER=1 to add
 # Chromium and its system libraries.

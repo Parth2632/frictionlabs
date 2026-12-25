@@ -1,0 +1,11 @@
+{
+  "site": "net_repairs_clean",
+  "version": 3,
+  "start_path": "/net_repairs_clean/",
+  "goal": "Request a repair slot for your bike using made-up test details.",
+  "audience": "People who ride to work and want a quick repair booking.",
+  "success": {
+    "url_contains": "/net_repairs_clean/booked.html"
+  },
+  "bugs": []
+}
