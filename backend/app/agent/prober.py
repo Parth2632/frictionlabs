@@ -4,8 +4,9 @@ use Back, leave and come back, change a dropdown after typing.
 No model is involved. This file only performs and records; app/analysis/probe_checks.py decides
 what the records mean, so another recorder could feed the same checks.
 
-Safety: on a site that is not on this computer it only follows links, and only ones that do not
-look like they buy, delete, send or sign out. Nothing is typed or submitted there.
+Safety: on a site that is neither on this computer nor listed by the owner as safe, it only follows
+links, and only ones that do not look like they buy, delete, send or sign out. Nothing is typed or
+submitted there.
 """
 
 import asyncio
@@ -44,8 +45,10 @@ _STATE_JS = """
 """
 
 
-def is_local(url: str) -> bool:
-    return (urlsplit(url).hostname or "") in LOCAL_HOSTS
+def may_press(url: str, safe_hosts: list[str] | None = None) -> bool:
+    """This computer, or a host whose owner allows it to be clicked through."""
+    host = urlsplit(url).hostname or ""
+    return host in LOCAL_HOSTS or host in (safe_hosts or [])
 
 
 def safe_to_follow(element: Element, href: str, url: str) -> bool:
@@ -59,7 +62,8 @@ def safe_to_follow(element: Element, href: str, url: str) -> bool:
 
 
 class Prober:
-    def __init__(self, browser: BrowserSession):
+    def __init__(self, browser: BrowserSession, safe_hosts: list[str] | None = None):
+        self.safe_hosts = safe_hosts or []
         self.page: Page = browser.page
         self._log = browser.errors
         self.records: list[dict] = []
@@ -114,7 +118,7 @@ class Prober:
     async def probe_page(self, url: str) -> None:
         elements = await self._open(url)
         buttons = [e for e in elements if e.role == "button"][:MAX_CONTROLS]
-        if is_local(url):
+        if may_press(url, self.safe_hosts):
             for button in buttons:
                 await self._submit_empty(url, button)
             await self._dropdowns(url)
@@ -156,7 +160,7 @@ class Prober:
         for e in elements:
             if e.role == "link":
                 hrefs[e.id] = await self._locate(e).get_attribute("href")
-        if is_local(url):
+        if may_press(url, self.safe_hosts):
             movers = [e for e in elements if e.role in ("link", "button", "tab")]
         else:
             movers = [e for e in elements if safe_to_follow(e, hrefs.get(e.id) or "", url)]
@@ -171,9 +175,10 @@ class Prober:
                 if href == hrefs.get(mover.id):
                     fresh = e
                     break
-            if fresh is None or (not is_local(url) and not await self._plain_link(fresh, url)):
+            if fresh is None or (not may_press(url, self.safe_hosts)
+                                 and not await self._plain_link(fresh, url)):
                 continue
-            typed = is_local(url) and await self._type_into_fields(elements)
+            typed = may_press(url, self.safe_hosts) and await self._type_into_fields(elements)
             # The tab that is selected now is the way back when the address does not change.
             current = self.page.locator('[aria-selected="true"],[aria-current="page"]').first
             current_name = (await current.inner_text()).strip() if await current.count() else ""
@@ -192,7 +197,7 @@ class Prober:
                     back = await self._state()
                 except PlaywrightError:
                     pass
-            elif current_name and is_local(url):
+            elif current_name and may_press(url, self.safe_hosts):
                 try:
                     await self.page.get_by_text(current_name, exact=True).first.click(timeout=TIMEOUT_MS)
                     await asyncio.sleep(0.4)
@@ -203,30 +208,35 @@ class Prober:
                       after=away, back=back, returned=back_again)
 
 
-async def block_remote_writes(route) -> None:
-    """The last line of defence: nothing but reading ever leaves for another computer."""
-    if route.request.method not in ("GET", "HEAD", "OPTIONS") and not is_local(route.request.url):
-        await route.abort()
-    else:
-        await route.fallback()
+def block_remote_writes(safe_hosts: list[str]):
+    """The last line of defence: nothing but reading leaves for a host that is not safe to press."""
+    async def handle(route) -> None:
+        if (route.request.method not in ("GET", "HEAD", "OPTIONS")
+                and not may_press(route.request.url, safe_hosts)):
+            await route.abort()
+        else:
+            await route.fallback()
+    return handle
 
 
-def pages_to_probe(urls: list[str]) -> list[str]:
+def pages_to_probe(urls: list[str], safe_hosts: list[str] | None = None) -> list[str]:
     """The first page's own site only, and on real sites nothing whose address sounds like it acts."""
     unique = list(dict.fromkeys(urls))
     if not unique:
         return []
     home = urlsplit(unique[0]).netloc
     return [u for u in unique if urlsplit(u).netloc == home and (
-        is_local(u) or not _DANGEROUS.search(f"{urlsplit(u).path}?{urlsplit(u).query}"))][:MAX_PAGES]
+        may_press(u, safe_hosts)
+        or not _DANGEROUS.search(f"{urlsplit(u).path}?{urlsplit(u).query}"))][:MAX_PAGES]
 
 
-async def probe(urls: list[str], *, headless: bool = True, allow_private: bool = True) -> list[dict]:
+async def probe(urls: list[str], *, headless: bool = True, allow_private: bool = True,
+                safe_hosts: list[str] | None = None) -> list[dict]:
     """Probe each page once, in a fresh browser. Returns plain records for the checks."""
     async with BrowserSession(headless=headless, allow_private=allow_private) as browser:
-        await browser.page.route("**/*", block_remote_writes)
-        prober = Prober(browser)
-        for url in pages_to_probe(urls):
+        await browser.page.route("**/*", block_remote_writes(safe_hosts or []))
+        prober = Prober(browser, safe_hosts)
+        for url in pages_to_probe(urls, safe_hosts):
             if not await robots_allows(url):
                 continue
             try:

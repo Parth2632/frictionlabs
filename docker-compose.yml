@@ -60,6 +60,7 @@ services:
       SCREENSHOT_DIR: /data/screenshots
       # Replay each finding to prove it. Only on the demo sites here: replay repeats every submit.
       REPLAY_FINDINGS: "true"
+      PROBE_PAGES: "true"
       REPLAY_SAFE_HOSTS: '["benchmark-sites"]'
     extra_hosts:
       - "host.docker.internal:host-gateway"

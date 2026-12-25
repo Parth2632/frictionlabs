@@ -175,7 +175,8 @@ async def add_probe_findings(db: Session, settings: Settings, test_run: TestRun)
     query = (select(Step.url).join(PersonaRun, PersonaRun.id == Step.persona_run_id)
              .where(PersonaRun.test_run_id == test_run.id).order_by(Step.id))
     urls = [url.split("#")[0] for url in db.scalars(query)]
-    records = await probe(urls, allow_private=settings.allow_private_targets)
+    records = await probe(urls, allow_private=settings.allow_private_targets,
+                          safe_hosts=settings.replay_safe_hosts)
     db.add_all([FrictionPoint(
         test_run_id=test_run.id, page_url=f["page"], element_desc=f["element"],
         category=f["category"], description=f["description"], persona_hits=0,

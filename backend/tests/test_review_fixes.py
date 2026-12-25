@@ -33,7 +33,7 @@ async def test_the_prober_cannot_write_to_another_computer():
                              ("GET", "https://shop.example/x", "allow"),
                              ("POST", "http://localhost:8080/x", "allow")]:
         route = _Route(method, url)
-        await block_remote_writes(route)
+        await block_remote_writes([])(route)
         assert route.did == did
 
 

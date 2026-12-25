@@ -15,7 +15,7 @@ from app.agent.actions import execute
 from app.agent.blockers import dismiss_overlay
 from app.agent.browser import BrowserSession, robots_allows
 from app.agent.perception import Element, Observation, perceive
-from app.agent.prober import LOCAL_HOSTS
+from app.agent.prober import may_press
 from app.core.config import Settings
 from app.schemas.actions import Action, Click, FillForm, Type
 
@@ -23,8 +23,7 @@ _ACTION = TypeAdapter(Action)
 
 
 def may_replay(url: str, safe_hosts: list[str]) -> bool:
-    host = urlsplit(url).hostname or ""
-    return host in LOCAL_HOSTS or host in safe_hosts
+    return may_press(url, safe_hosts)
 
 
 def find(obs: Observation, target: dict, old_id: int) -> Element | None:
