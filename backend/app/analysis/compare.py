@@ -39,7 +39,8 @@ def _nothing_happened(record: dict) -> bool:
 
 
 def _silent(record: dict, control: str) -> Verdict | None:
-    if _nothing_happened(record) and not record.get("alerts"):
+    answered = record.get("alerts") or record.get("blocked_fields")  # the latter: a browser popup
+    if _nothing_happened(record) and not answered:
         return Verdict("vague_error", f"Pressing the {control} changed nothing and said nothing.")
     return None
 

@@ -1,5 +1,6 @@
 """compare(): what the persona expected a click to do, against what the record says it did."""
 
+from app.agent.devtools import ErrorLog
 from app.analysis.compare import compare
 from exercises.test_compare import record
 
@@ -39,3 +40,16 @@ def test_an_unchanged_record_is_not_reported_where_the_change_may_be_invisible()
 def test_an_unknown_expectation_or_empty_record_is_silent():
     assert compare("", record(), SAVE) is None
     assert compare("saves", {}, SAVE) is None
+
+
+async def test_the_browsers_own_form_popup_counts_as_an_answer(page):
+    """A required field left empty: the browser shows a popup that is not part of the page text."""
+    await page.route("http://form.test/", lambda route: route.fulfill(
+        content_type="text/html", body="<form><input required aria-label=Name><button>Save</button></form>"))
+    await page.goto("http://form.test/")
+    log = ErrorLog(page)
+    await log.start_action()
+    await page.click("button")
+    done = await log.finish_action()
+    assert done["blocked_fields"] == ["Name"]
+    assert compare("saves", done, SAVE) is None

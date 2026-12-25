@@ -39,10 +39,12 @@ _SNAPSHOT_JS = """
     }
   }
   const fields = {};
+  const blocked = [];  // fields for which the browser itself refuses to send the form
   for (const el of document.querySelectorAll('input:not([type=hidden]):not([type=submit]),textarea,select')) {
     const name = clean(el.getAttribute('aria-label') || (el.labels && el.labels[0] && el.labels[0].innerText)
       || el.getAttribute('placeholder') || el.name || el.id || el.type).slice(0, 50);
     fields[name] = ['checkbox', 'radio'].includes(el.type) ? el.checked : el.value !== '';
+    if (el.form && !el.form.noValidate && !el.validity.valid) blocked.push(name);
   }
   const shown = e => e.getClientRects().length > 0;
   return {
@@ -50,6 +52,7 @@ _SNAPSHOT_JS = """
     history: history.length,
     storage,
     fields,
+    blocked,
     alerts: [...document.querySelectorAll('[role=alert],[role=status]')].filter(shown)
       .map(e => clean(e.innerText)).filter(Boolean).slice(0, 5),
     lines: (document.body ? document.body.innerText : '').split('\\n').map(clean).filter(Boolean),
@@ -81,6 +84,7 @@ def diff(before: dict, after: dict) -> dict:
         "text_added": [line[:200] for line in after["lines"] if line not in before["lines"]],
         "text_removed": [line[:200] for line in before["lines"] if line not in after["lines"]],
         "alerts": after["alerts"],
+        "blocked_fields": after.get("blocked", []),
         "filled": [], "emptied": [],
     }
     # On another page the fields are different fields: comparing them would invent lost data.
