@@ -18,12 +18,13 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 
 * **An agent with guard rails.** A LangGraph loop picks from a closed, validated set of actions. Loop detection is plain code: after a persona retyped one field eleven times with slightly different text, a rule now blocks the third retype.
 * **Evidence over opinion.** Rule-based detectors read what actually happened on each step. Findings that rest on the model's judgement are labelled as such.
+* **Code presses what people skip.** After the personas, a prober with no model tries empty submits, dropdowns, tabs and the Back button on the pages they reached. It submits only on localhost, the demo sites and hosts you list; elsewhere it only follows harmless links.
 * **Proof on each finding.** On the demo sites the recorded steps are played back in a fresh browser with no model. A finding that happens again is marked **Replayed 2/2**, one that does not is dropped, and anything that cannot be replayed says **Unconfirmed**.
 * **Access limits enforced in code.** The screen-reader persona cannot use an unnamed control and the keyboard-only persona cannot use one the Tab key skips, whatever the model decides.
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 185 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 190 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -85,31 +86,38 @@ site's own script errors and failed requests, with the control that was in use. 
 
 ## How well it works
 
-Measured with a 7B model (`qwen2.5:7b-instruct`) on a laptop, against demo sites with known planted bugs:
+Measured with a 7B model (`qwen2.5:7b-instruct`) on a laptop, against demo sites with known planted
+bugs. Three runs each; the average is shown, with the range. The **prober** is plain code that
+afterwards presses buttons, tabs and dropdowns and uses Back on the pages the personas reached.
 
-| Measure | Result |
-|---|---|
-| Planted bugs found (18 bugs across 3 sites) | 7 of 18 (39%) |
-| Findings that match a planted bug (clean site included) | 64% |
-| False alarms on the clean site | 1 per run |
-| Testers who completed the task on the demo sites | 0 of 8 |
-| Real public sites where the tester ended on the right page | 6 of 14 |
-| Planted bugs found on 2 unseen sites, never used for tuning (8 bugs) | 0 of 8 |
+| 18 planted bugs on 3 sites, plus a clean site | Personas only | Personas and prober |
+|---|---|---|
+| Bugs found | 5.7 (5 to 7), 31% | **11.7 (11 to 13), 65%** |
+| Findings that match a planted bug | 94% | 98% |
+| False alarms on the clean site | 0 | 0 |
 
-Full tables, every model tried and the method are in [eval/results.md](eval/results.md). In the demo-site table,
-only the `qwen2.5:7b-instruct` row is current: the other rows were run while the prompts still named some
-of the planted controls, so treat them as inflated.
+| 8 planted bugs on 2 other demo sites | Personas only | Personas and prober |
+|---|---|---|
+| Bugs found | 2.3 (2 to 3), 29% | 2.3 (2 to 3), 29% |
+| Findings that match a planted bug | 63% | 53% |
 
-**Read these with care.** One run each, small samples, and the model is not deterministic. The demo
-sites were also used during development, so expect weaker results on unfamiliar sites. A bug counts
-only if the finding names both the right control and what is wrong with it.
+Personas finished the task in 2 of 24 demo-site visits. On 14 real public sites the tester ended on
+the right page on 5 (one run).
+
+**Read these with care.** The samples are small and the model is not deterministic. All these demo
+sites were used while building the tool, and the prober was improved by looking at what it missed on
+the 3 main ones, so **65% is not what to expect on a site it has never seen**. The second table is
+closer to that: there the prober added reports and no new bugs. A bug counts only if the finding
+names both the right control and what is wrong with it. Older runs with other models are in
+[eval/results.md](eval/results.md); they were made while the prompts still named some planted
+controls, so treat them as inflated.
 
 Phone screens add checks for overflow and small tap targets. These run only at phone width, so a
 phone persona finds those bugs and a desktop persona cannot.
 
 ## Limitations
 
-* It misses more than half of the planted problems. **Treat each finding as a lead to check, not a verdict.**
+* It misses about a third of the planted problems on the sites it was built with, and most of them on others. **Treat each finding as a lead to check, not a verdict.**
 * Personas usually run out of steps before finishing a task.
 * On real public sites most findings were false alarms when checked by hand.
 * Simulated visitors do not replace watching real people.
