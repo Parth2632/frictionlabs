@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import EvalSection from '../components/EvalSection'
-import StuckReplay from '../components/StuckReplay'
+import Story from '../components/Story'
 import { Button, Card, ErrorNote } from '../components/ui'
 import { prefersReducedMotion, useReveal } from '../motion'
 
@@ -62,22 +62,22 @@ export default function NewTest() {
 
   return (
     <div ref={root} className="space-y-16">
-      <section className="relative isolate grid items-center gap-12 pt-4 lg:grid-cols-[1fr_1.05fr] lg:pt-10">
-        <div>
-          <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-6xl">
-            See where visitors <span className="text-indigo-500">get stuck.</span>
-          </h1>
-          <p data-reveal className="mt-5 max-w-lg text-lg text-slate-500">
-            AI personas try a task on your website in a real browser. You get a list of what tripped
-            them up, with the steps and screenshots to check it yourself.
-          </p>
-          <div data-reveal className="mt-7 flex flex-wrap gap-3">
-            <Button onClick={scrollToForm}>Test your site</Button>
-            <Button variant="secondary" onClick={() => { fillDemo(DEMOS[0]); scrollToForm() }}>Try a demo</Button>
-          </div>
+      <section className="mx-auto max-w-3xl pt-6 text-center lg:pt-14">
+        <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-7xl">
+          See where visitors <span className="block text-indigo-500">get stuck.</span>
+        </h1>
+        <p data-reveal className="mx-auto mt-5 max-w-xl text-lg text-slate-500">
+          AI personas try a task on your website in a real browser. You get a list of what tripped
+          them up, with the steps and screenshots to check it yourself.
+        </p>
+        <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3">
+          <Button onClick={scrollToForm}>Test your site</Button>
+          <Button variant="secondary" onClick={() => { fillDemo(DEMOS[0]); scrollToForm() }}>Try a demo</Button>
         </div>
-        <div data-reveal><StuckReplay /></div>
+        <p data-reveal className="mt-10 text-sm text-slate-500">Scroll to watch one bug get found ↓</p>
       </section>
+
+      <Story onSkip={scrollToForm} />
 
       <section id="start" className="grid scroll-mt-20 gap-6 lg:grid-cols-[3fr_2fr]">
         <Card className="space-y-5 sm:p-6">
