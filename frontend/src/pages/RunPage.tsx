@@ -52,14 +52,14 @@ export default function RunPage({ id }: { id: number }) {
       <Stepper current={3} />
       {live && (
         <Hint>
-          Your testers are browsing now, one after another. Each step appears below as it happens.
+          Personas browse one at a time and each step appears below.
           You can leave this page and come back from <b>Recent runs</b> on the home page.
         </Hint>
       )}
       {report && (
         <Hint>
-          Start with the <b>friction points</b>: the worst come first. Check each against its screenshot,
-          because this tool can be wrong.
+          Problems are listed worst first. Check each against its screenshot, because this tool can be
+          wrong.
         </Hint>
       )}
       <ErrorNote message={error} />

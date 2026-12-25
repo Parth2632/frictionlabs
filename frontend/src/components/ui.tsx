@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>{children}</div>
+  return <div className={`rounded-xl border border-slate-200 bg-white p-5 ${className}`}>{children}</div>
 }
 
 export function Button({
@@ -11,11 +11,11 @@ export function Button({
   variant?: 'primary' | 'secondary'; type?: 'button' | 'submit'
 }) {
   const style = variant === 'primary'
-    ? 'bg-indigo-600 text-[#fff] hover:bg-indigo-700 disabled:bg-indigo-300 disabled:text-slate-400'
+    ? 'bg-indigo-600 text-slate-50 hover:bg-indigo-700 disabled:bg-slate-100 disabled:text-slate-400'
     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400'
   return (
     <button type={type} onClick={onClick} disabled={disabled}
-      className={`rounded-lg px-4 py-2 text-sm font-medium transition ${style}`}>
+      className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${style}`}>
       {children}
     </button>
   )
@@ -52,37 +52,25 @@ export function OutcomeBadge({ outcome }: { outcome: string | null }) {
   )
 }
 
-const STAGES = ['Describe your test', 'Pick your testers', 'Watch and read the report']
+const STAGES = ['Describe', 'Choose personas', 'Run and report']
 
 /** Where the user is in the three-step flow. */
 export function Stepper({ current }: { current: 1 | 2 | 3 }) {
   return (
-    <ol className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" aria-label="Progress">
-      {STAGES.map((name, i) => {
-        const n = i + 1
-        const active = n === current
-        return (
-          <li key={name} className="flex items-center gap-2" aria-current={active ? 'step' : undefined}>
-            {i > 0 && <span className="hidden h-px w-8 bg-slate-300 sm:block" />}
-            <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-              active ? 'bg-indigo-600 text-[#fff]' : n < current ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>
-              {n < current ? '✓' : n}
-            </span>
-            <span className={active ? 'font-semibold' : 'text-slate-500'}>{name}</span>
-          </li>
-        )
-      })}
+    <ol className="flex flex-wrap gap-x-6 gap-y-1 border-b border-slate-200 text-sm" aria-label="Progress">
+      {STAGES.map((name, i) => (
+        <li key={name} aria-current={i + 1 === current ? 'step' : undefined}
+          className={`-mb-px border-b-2 pb-2 ${i + 1 === current ? 'border-slate-800 font-medium' : 'border-transparent text-slate-400'}`}>
+          {i + 1}. {name}
+        </li>
+      ))}
     </ol>
   )
 }
 
 /** A short "what to do here" note. */
 export function Hint({ children }: { children: ReactNode }) {
-  return (
-    <p className="flex gap-3 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-3 text-sm text-slate-700">
-      <span aria-hidden>💡</span><span>{children}</span>
-    </p>
-  )
+  return <p className="max-w-2xl text-sm text-slate-500">{children}</p>
 }
 
 export const label = (s: string) => s.replace(/_/g, ' ')

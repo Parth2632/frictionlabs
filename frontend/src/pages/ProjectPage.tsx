@@ -135,8 +135,8 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
 
       <Stepper current={2} />
       <Hint>
-        Two testers are already ticked, so you can press <b>Run test</b> right away. For a quicker first
-        try, set the step limit to 6. A run on a local model takes a few minutes.
+        Two personas are already selected, so you can run the test as it is. A step limit of 6 is
+        quicker for a first try. On a local model a run takes several minutes.
       </Hint>
 
       <Card className="space-y-3">

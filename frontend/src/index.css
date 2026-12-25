@@ -1,37 +1,47 @@
 @import "tailwindcss";
 
-/* Dark theme. The components use Tailwind's usual light-theme class names, so the theme is changed
-   here, in one place, by redefining what those colours mean: "white" is the card surface, the slate
-   scale runs from dark (50) to light (900), and pale tints become deep ones. */
+/* Dark theme: neutral greys, one accent colour for actions, and other colour only where it means
+   something (severity and outcome). The components use Tailwind's light-theme class
+   names, so those names are redefined here: "white" is a panel, the slate scale runs dark to
+   light, "indigo" is the accent. */
 @theme {
-  --color-white: #151b2b;
-  --color-slate-50: #0b0f19;
-  --color-slate-100: #222b3f;
-  --color-slate-200: #293349;
-  --color-slate-300: #3a465f;
-  --color-slate-400: #7c89a3;
-  --color-slate-500: #98a4bc;
-  --color-slate-600: #b4bed2;
-  --color-slate-700: #cdd5e4;
-  --color-slate-800: #e5e9f2;
-  --color-slate-900: #f3f5fa;
+  --color-white: #171717;
+  --color-slate-50: #0f0f0f;
+  --color-slate-100: #242424;
+  --color-slate-200: #2a2a2a;
+  --color-slate-300: #3a3a3a;
+  --color-slate-400: #808080;
+  --color-slate-500: #9b9b9b;
+  --color-slate-600: #b8b8b8;
+  --color-slate-700: #d0d0d0;
+  --color-slate-800: #e8e8e8;
+  --color-slate-900: #f5f5f5;
 
-  --color-indigo-50: #1e2150;
-  --color-indigo-300: #3b3f8f;
-  --color-sky-100: #0c3550;
-  --color-sky-800: #a5ddfb;
-  --color-emerald-100: #0f3d2e;
-  --color-emerald-800: #9ce9c5;
-  --color-amber-100: #45320a;
-  --color-amber-600: #f5b942;
-  --color-amber-800: #fcd98a;
-  --color-orange-100: #4a2710;
-  --color-orange-800: #fdc28f;
-  --color-red-50: #331419;
-  --color-red-100: #4a1a20;
-  --color-red-600: #f87171;
-  --color-red-700: #fca5a5;
-  --color-red-800: #fecaca;
+  --color-indigo-50: #12231e;
+  --color-indigo-300: #2f6b58;
+  --color-indigo-500: #5fd3ac;
+  --color-indigo-600: #5fd3ac;
+  --color-indigo-700: #83e3c3;
+
+  --color-sky-100: #172833;
+  --color-sky-800: #9fd0ea;
+  --color-emerald-100: #16291f;
+  --color-emerald-800: #93d5b0;
+  --color-amber-100: #2e2610;
+  --color-amber-600: #e0a93a;
+  --color-amber-800: #e8c878;
+  --color-orange-100: #33200f;
+  --color-orange-800: #eeb27a;
+  --color-red-50: #2b1616;
+  --color-red-100: #351a1a;
+  --color-red-600: #e77;
+  --color-red-700: #f0a0a0;
+  --color-red-800: #f4b4b4;
+
+  --radius-lg: 8px;
+  --radius-xl: 14px;
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 }
 
 :root {
@@ -40,17 +50,4 @@
 
 body {
   @apply bg-slate-50 text-slate-800 antialiased;
-  /* A soft glow behind the top of every page, so it is not one flat slab. */
-  background-image:
-    radial-gradient(60rem 30rem at 15% -10%, rgb(79 70 229 / 0.28), transparent),
-    radial-gradient(50rem 28rem at 95% 0%, rgb(14 165 233 / 0.16), transparent);
-  background-repeat: no-repeat;
-}
-
-/* Indigo is both a button colour (kept) and a text colour (needs to be lighter on dark). */
-.text-indigo-600 {
-  color: #a5b4fc;
-}
-.text-indigo-700 {
-  color: #c7d2fe;
 }

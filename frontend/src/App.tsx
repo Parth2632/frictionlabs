@@ -25,13 +25,17 @@ export default function App() {
   }
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 py-4">
-          <a href="#/" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-sky-500 text-sm font-bold text-[#fff]">FL</span>
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
+          <a href="#/" className="flex items-center gap-2 text-base font-semibold">
+            <span className="h-3 w-3 rounded-full bg-indigo-500" aria-hidden="true" />
             FrictionLabs
           </a>
-          <span className="text-sm text-slate-500">AI personas that test your site like real users</span>
+          <nav className="flex items-center gap-5 text-sm text-slate-600">
+            <a href="#/" className="hover:text-slate-900">New test</a>
+            <a href="https://github.com/Parth2632/frictionlabs" target="_blank" rel="noreferrer"
+              className="hover:text-slate-900">GitHub</a>
+          </nav>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-6 py-8">{page}</main>
