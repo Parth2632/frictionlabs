@@ -8,7 +8,8 @@ services:
       POSTGRES_PASSWORD: frictionlabs
       POSTGRES_DB: frictionlabs
     ports:
-      - "5433:5432" # 5433 on the host to avoid clashing with a locally installed Postgres
+      # Every port is bound to 127.0.0.1: there is no login, so no other machine may connect.
+      - "127.0.0.1:5433:5432" # 5433 to avoid clashing with a locally installed Postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -36,7 +37,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway" # needed on Linux; Docker Desktop has it already
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/app # live code reload during development
       - screenshots:/data/screenshots
@@ -81,13 +82,13 @@ services:
       - ./frontend:/app
       - /app/node_modules # keep the container's own node_modules, not the host's
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
 
   # Static planted-bug sites (eval/benchmark_sites) at http://localhost:8080/signup/ etc.
   benchmark-sites:
     image: nginx:alpine
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     volumes:
       - ./eval/benchmark_sites:/usr/share/nginx/html:ro
       - ./eval/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro

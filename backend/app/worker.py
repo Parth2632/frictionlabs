@@ -10,14 +10,14 @@ import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.agent.runner import finish_test_run, run_test
 from app.core.config import Settings, get_settings
 from app.db.session import _session_factory
 from app.llm.client import LLMClient
-from app.models import Job, Persona, Project, RunStatus, TestRun
+from app.models import Job, Persona, PersonaRun, Project, RunStatus, TestRun
 
 log = logging.getLogger("frictionlabs.worker")
 MAX_ATTEMPTS = 2
@@ -59,6 +59,9 @@ async def process_job(db: Session, job: Job, settings: Settings) -> None:
     project = db.get(Project, test_run.project_id)
     payload = job.payload or {}
     personas = [db.get(Persona, pid) for pid in payload.get("persona_ids", [])]
+    # A retry starts over: visits left by a worker that died would be counted a second time.
+    db.execute(delete(PersonaRun).where(PersonaRun.test_run_id == test_run.id))
+    db.commit()
     llm = LLMClient(settings)
     try:
         await run_test(

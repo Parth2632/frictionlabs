@@ -110,3 +110,14 @@ async def test_process_job_marks_run_failed_when_the_model_dies(db, site_url, ag
     await worker.process_job(db, worker.claim_job(db), agent_settings)
     assert job.status is RunStatus.failed
     assert db.get(TestRun, job.test_run_id).status is RunStatus.failed
+
+
+async def test_a_retried_job_does_not_keep_the_crashed_attempts_visits(db, site_url, agent_settings,
+                                                                       monkeypatch):
+    (job,) = queue(db, url=site_url + "/signup/")
+    persona_id = job.payload["persona_ids"][0]
+    db.add(PersonaRun(test_run_id=job.test_run_id, persona_id=persona_id))  # left by a dead worker
+    db.flush()
+    monkeypatch.setattr(worker, "LLMClient", lambda settings: _Client([give_up("nope")]))
+    await worker.process_job(db, worker.claim_job(db), agent_settings)
+    assert db.query(PersonaRun).filter_by(test_run_id=job.test_run_id).one().outcome is not None
