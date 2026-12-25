@@ -64,7 +64,11 @@ export default function NewTest() {
   return (
     <div ref={root} className="space-y-16">
       <section className="mx-auto max-w-3xl pt-6 text-center lg:pt-14">
-        <div className="mb-6"><Pip /></div>
+        <div className="mb-6"><Pip onGo={(to) => {
+          if (to === 'demo') { fillDemo(DEMOS[0]); scrollToForm() }
+          else if (to === 'form') scrollToForm()
+          else document.getElementById('examples')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+        }} /></div>
         <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-7xl">
           See where visitors <span className="block text-indigo-500">get stuck.</span>
         </h1>
@@ -79,7 +83,7 @@ export default function NewTest() {
       </section>
 
 
-      <section className="mx-auto max-w-2xl">
+      <section id="examples" className="mx-auto max-w-2xl scroll-mt-20">
         <StuckReplay />
       </section>
 

@@ -1,3 +1,4 @@
+import PixelBug from './PixelBug'
 import type { ReactNode } from 'react'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -70,7 +71,12 @@ export function Stepper({ current }: { current: 1 | 2 | 3 }) {
 
 /** A short "what to do here" note. */
 export function Hint({ children }: { children: ReactNode }) {
-  return <p className="max-w-2xl text-sm text-slate-500">{children}</p>
+  return (
+    <div className="flex max-w-2xl items-start gap-3">
+      <span className="mt-0.5 shrink-0" title="Pip says"><PixelBug width={28} /></span>
+      <p className="rounded-xl rounded-tl-none border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-600">{children}</p>
+    </div>
+  )
 }
 
 export const label = (s: string) => s.replace(/_/g, ' ')

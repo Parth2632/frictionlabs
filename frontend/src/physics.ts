@@ -7,14 +7,14 @@ export type Body = {
 }
 export type Box = { right: number; floor: number } // the furthest x and y the body may reach
 
-const GRAVITY = 2400
+export const GRAVITY = 2400
 const BOUNCE = 0.55 // share of speed kept after hitting something
 const REST = 90 // slower than this, a bounce just stops
 
 /** Moves the body on by dt seconds. Returns how hard it hit something, or 0. */
-export function step(b: Body, box: Box, dt: number): number {
+export function step(b: Body, box: Box, dt: number, gravity = GRAVITY): number {
   let hit = 0
-  b.vy += GRAVITY * dt
+  b.vy += gravity * dt
   b.x += b.vx * dt
   b.y += b.vy * dt
 
