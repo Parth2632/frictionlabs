@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 192 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 195 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -119,6 +119,12 @@ tester reports held up when checked in Chrome (nameless links, dropdowns, radio 
 fields, and a missing analytics script that two of them describe), but it missed that page's other
 documented barriers. The prober added about 27 reports there that were all that one script error,
 once per link. That repeat was fixed after the test; the numbers here are from before the fix.
+
+**Which reports to believe.** The report has three lists: **confirmed by code** (seen again on a
+fresh, read-only load of the page, or by replaying the steps), **check these yourself**, and **browser
+errors** for developers. On 31 sites never used before (one page each, checked without a model), 5
+reports were confirmed and all 5 were real when their HTML was read by hand. That is a small sample,
+covering mostly controls with no accessible name; it is not a promise for every kind of report.
 
 Phone screens add checks for overflow and small tap targets. These run only at phone width, so a
 phone persona finds those bugs and a desktop persona cannot.
