@@ -4,8 +4,10 @@ import { GRAVITY, atRest, step, type Body } from '../physics'
 import { prefersReducedMotion } from '../motion'
 import PixelBug from './PixelBug'
 
-const WIDTH = 80
-const HEIGHT = 70
+const WIDTH = 104
+const HEIGHT = 78
+const FOOD = 50 // width of the stem of aphids
+const MEAL = 1.8 // seconds of chewing
 const MOON = 420
 
 // Pip's answers. They are fixed text, so he never makes anything up.
@@ -40,25 +42,30 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   const gravity = useRef(GRAVITY)
   const food = useRef<number | null>(null) // where the leaf is, if there is one
   const airborne = useRef(false) // was it off the floor when last grabbed
+  const facing = useRef(1) // 1 right, -1 left
+  const [chomp, setChomp] = useState(false)
+  const [aphids, setAphids] = useState(3)
 
   const say = (text: string) => { setHelp(null); setLine(text) }
 
   function eat() {
     food.current = null
     setLeaf(null)
-    setSnacks((n) => n + 1)
-    say('Nom. Crunchy.')
+    setChomp(false)
+    setSnacks((n) => n + 3)
+    say('Burp. A real ladybird eats about 50 of those a day.')
   }
 
-  function dropLeaf() {
+  function dropFood() {
     const limits = box()
     // Somewhere far enough from him to be worth the walk.
-    const far = body.current.x > limits.right / 2 ? 0 : limits.right / 2
-    const x = far + Math.random() * (limits.right / 2)
+    const half = (limits.right - 2 * WIDTH) / 2
+    const x = WIDTH + (body.current.x > limits.right / 2 ? 0 : half) + Math.random() * half
     if (prefersReducedMotion()) { eat(); return }
     food.current = x
     setLeaf(x)
-    say('A leaf! Coming.')
+    setAphids(3)
+    say('Aphids! My favourite.')
     run()
   }
 
@@ -73,7 +80,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   function draw() {
     const b = body.current
     bug.current!.style.transform = `translate(${b.x}px, ${b.y}px)`
-    art.current!.style.transform = `rotate(${b.angle}deg) scale(${1 + b.squash}, ${1 - b.squash})`
+    art.current!.style.transform = `rotate(${b.angle}deg) scale(${facing.current * (1 + b.squash)}, ${1 - b.squash})`
   }
 
   // Runs only while something is moving.
@@ -82,6 +89,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     let last = performance.now()
     let walked = 0
     let walking = false
+    let chewing = 0 // seconds spent on this meal
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000)
       last = now
@@ -100,15 +108,27 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           if (!walking) { draw(); return }
         }
       } else {
-        const goal = food.current ?? limits.right / 2
+        // Beside the food, on whichever side it is coming from, mouth first.
+        const left = food.current !== null && b.x + WIDTH / 2 < food.current + FOOD / 2
+        const goal = food.current === null ? limits.right / 2
+          : Math.max(0, Math.min(limits.right, left ? food.current - WIDTH + 10 : food.current + FOOD - 10))
         const way = Math.sign(goal - b.x)
+        if (way && Math.abs(goal - b.x) > 1) facing.current = way
         const stride = Math.min(Math.abs(goal - b.x), (food.current === null ? 90 : 220) * dt)
         b.x += way * stride
         walked += stride
         setPose(Math.floor(walked / 9) % 2)
         const there = Math.abs(b.x - goal) < 2
-        if (there && food.current !== null) eat()
-        if (there || (food.current === null && walked > 140)) { setPose(0); draw(); return }
+        if (there && food.current !== null) {
+          setPose(0)
+          facing.current = left ? 1 : -1
+          chewing += dt
+          const bite = Math.floor(chewing / 0.18) % 2
+          setChomp(bite === 1)
+          setAphids(Math.max(0, 3 - Math.floor(chewing / (MEAL / 3))))
+          b.squash = bite * 0.07
+          if (chewing >= MEAL) { b.squash = 0; eat(); draw(); return }
+        } else if (there || (food.current === null && walked > 140)) { setPose(0); draw(); return }
       }
       draw()
       frame.current = requestAnimationFrame(tick)
@@ -149,6 +169,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     const b = body.current
     grip.current = { dx: e.clientX - a.left - b.x, dy: e.clientY - a.top - b.y, moved: 0, trail: [] }
     dragged.current = false
+    setChomp(false)
     airborne.current = b.y < box().floor - 12
     setPose(1)
   }
@@ -216,10 +237,16 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     <div>
       <div ref={arena} className="relative h-44 border-b border-slate-200">
         {leaf !== null && (
-          <svg viewBox="0 0 8 8" width="32" height="32" shapeRendering="crispEdges" aria-hidden="true"
-            className="absolute bottom-0" style={{ left: leaf + 24 }}>
-            <path fill="#6fbf6a" d="M4 1h3v1h1v3H7v1H6v1H3V6H2V3h1V2h1z" />
-            <path fill="#2f5d34" d="M6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM3 5h1v1H3zM2 6h1v1H2zM1 7h1v1H1z" />
+          <svg viewBox="0 0 10 12" width={FOOD} height="60" shapeRendering="crispEdges" aria-hidden="true"
+            className="absolute bottom-0" style={{ left: leaf }}>
+            {/* A stem with two leaves, and the aphids still left on it. */}
+            <path fill="#3f7a43" d="M4 3h1v9H4zM1 8h3v1H1zM2 7h2v1H2zM5 5h3v1H5zM5 4h2v1H5z" />
+            {[[3, 2], [6, 3], [1, 6]].slice(0, aphids).map(([x, y]) => (
+              <g key={`${x}-${y}`}>
+                <path fill="#b7e26a" d={`M${x} ${y}h3v1h-3z`} />
+                <path fill="#14090b" d={`M${x + 2} ${y}h1v1h-1z`} />
+              </g>
+            ))}
           </svg>
         )}
         <button ref={bug} type="button" aria-label="Pip the beetle. Press to make it hop."
@@ -227,7 +254,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           className="absolute left-0 top-0 cursor-grab touch-none select-none active:cursor-grabbing"
           style={{ width: WIDTH, height: HEIGHT }}>
           <span ref={art} className="block origin-bottom">
-            <PixelBug width={WIDTH} pose={pose} />
+            <PixelBug width={WIDTH} pose={pose} chomp={chomp} />
           </span>
         </button>
       </div>
@@ -245,11 +272,11 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
         ))}
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm">
-        <button type="button" onClick={dropLeaf} disabled={leaf !== null} className={chip(false)}>Drop a leaf</button>
+        <button type="button" onClick={dropFood} disabled={leaf !== null} className={chip(false)}>Feed me aphids</button>
         <button type="button" aria-pressed={moon} onClick={toggleMoon} className={chip(moon)}>Moon gravity</button>
         {(snacks > 0 || keepUp.best > 0) && (
           <span className="text-xs text-slate-500">
-            {snacks > 0 && `Leaves eaten: ${snacks}`}{snacks > 0 && keepUp.best > 0 && ' · '}{keepUp.best > 0 && `Best keep-up: ${keepUp.best}`}
+            {snacks > 0 && `Aphids eaten: ${snacks}`}{snacks > 0 && keepUp.best > 0 && ' · '}{keepUp.best > 0 && `Best keep-up: ${keepUp.best}`}
           </span>
         )}
       </div>
