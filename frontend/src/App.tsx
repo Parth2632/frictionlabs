@@ -16,6 +16,8 @@ function useRoute() {
   return { parts: path.split('/').filter(Boolean), query: new URLSearchParams(query) }
 }
 
+import PixelSnag from './components/PixelSnag'
+
 export default function App() {
   const { parts, query } = useRoute()
   const id = /^\d+$/.test(parts[1] ?? '') ? Number(parts[1]) : null
@@ -30,8 +32,8 @@ export default function App() {
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
           <a href="#/" className="flex items-center gap-2 text-base font-semibold">
-            <span className="h-2.5 w-2.5 rounded-full bg-indigo-500 shadow-[0_0_14px_var(--color-indigo-500)]" aria-hidden="true" />
-            FrictionLabs
+            <PixelSnag size={24} />
+            <span className="font-display text-lg tracking-tight">Friction<span className="text-indigo-500">Labs</span></span>
           </a>
           <nav className="flex items-center gap-5 text-sm text-slate-600">
             <a href="#/" className="hover:text-slate-900">New test</a>

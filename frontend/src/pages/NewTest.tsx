@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import EvalSection from '../components/EvalSection'
 import Snag from '../components/Snag'
+import StuckReplay from '../components/StuckReplay'
 import { Button, Card, ErrorNote } from '../components/ui'
 import { prefersReducedMotion, useReveal } from '../motion'
 
@@ -77,6 +78,10 @@ export default function NewTest() {
         </div>
       </section>
 
+
+      <section className="mx-auto max-w-2xl">
+        <StuckReplay />
+      </section>
 
       <section id="start" className="grid scroll-mt-20 gap-6 lg:grid-cols-[3fr_2fr]">
         <Card className="space-y-5 sm:p-6">
