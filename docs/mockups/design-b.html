@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design B: the visitor stream</title><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d0c;--panel:#131716;--line:#232a28;--text:#eef2f0;--muted:#98a5a0;--mint:#5fd3ac;--hot:#ff8a65}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;max-width:1140px;margin:auto;padding:18px 24px;position:relative;z-index:2}
+.logo{font-weight:700;display:flex;gap:9px;align-items:center}.logo i{width:11px;height:11px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}
+nav{display:flex;gap:22px;color:var(--muted);font-size:14px}
+h1{font:600 clamp(38px,6vw,68px)/1.04 'Bricolage Grotesque','Instrument Sans',sans-serif;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--mint)}
+.lead{color:var(--muted);font-size:18px;max-width:500px;margin:20px 0 28px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:13px 24px;font:600 15px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;background:var(--mint);color:#06231a;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.steps{max-width:1140px;margin:0 auto;padding:40px 24px 70px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative;z-index:2}
+.step{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:22px}
+.step b{display:block;color:var(--mint);font-size:13px}.step h3{font-size:18px;margin:6px 0}.step p{color:var(--muted);font-size:14px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.hero{max-width:1140px;margin:auto;padding:90px 24px 130px;min-height:72vh;position:relative;z-index:2;pointer-events:none}
+.hero .btn,.hero .lead{pointer-events:auto}
+#pause{position:fixed;right:16px;bottom:16px;z-index:3;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;cursor:pointer}
+#legend{font-size:13px;color:var(--muted);margin-top:22px}#legend b{color:var(--hot)}
+</style></head><body>
+<header><a class="logo" href="#"><i></i>FrictionLabs</a><nav><a href="#">New test</a><a href="#">Results</a><a href="#">GitHub</a></nav></header><canvas id="c" aria-hidden="true"></canvas><main class="hero"><h1>See where visitors <em>get stuck.</em></h1>
+<p class="lead">AI personas try a task on your website in a real browser. Code checks what actually happened, and you get the proof.</p>
+<div class="row"><button class="btn">Test your site</button><button class="btn ghost">Try a demo</button></div><p id="legend">Each dot is a visitor. <b>Orange</b> ones are stuck. An illustration, not data.</p></main>
+<button id="pause" aria-pressed="false">Pause motion</button><section class="steps">
+<div class="step"><b>1</b><h3>Describe one task</h3><p>Your site, what a visitor should get done, and who your visitors are.</p></div>
+<div class="step"><b>2</b><h3>Personas try it</h3><p>Each one clicks and types in its own real browser.</p></div>
+<div class="step"><b>3</b><h3>Read the proof</h3><p>Problems ranked by severity, with the steps and screenshots behind each.</p></div>
+</section><script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const canvas=document.getElementById('c'), r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(50,1,.1,100); cam.position.set(0,1.6,12);
+const N=1100, pos=new Float32Array(N*3), col=new Float32Array(N*3), seed=[...Array(N)].map(()=>({t:Math.random(),a:Math.random()*6.283,r:Math.random(),stuck:Math.random()<.16,v:.025+Math.random()*.035}));
+const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+const dot=document.createElement('canvas');dot.width=dot.height=64;const x=dot.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(32,32,28,0,7);x.fill();
+const pts=new THREE.Points(g,new THREE.PointsMaterial({size:.085,vertexColors:true,transparent:true,opacity:.95,map:new THREE.CanvasTexture(dot),depthWrite:false}));
+scene.add(pts);
+const mint=new THREE.Color('#5fd3ac'), hot=new THREE.Color('#ff8a65');
+function place(time){
+  seed.forEach((s,i)=>{
+    let t=(s.t+time*s.v)%1, k=s.stuck&&t>.62;
+    if(k) t=.62+Math.sin(time*2+s.a*7)*.012;
+    const wide=3.6*Math.pow(1-t,1.6)+.25, wob=k?.55+s.r*.5:wide*Math.sqrt(s.r);
+    pos[i*3]=-3+t*11; pos[i*3+1]=Math.sin(s.a+time*(k?.9:.15))*wob-.4; pos[i*3+2]=Math.cos(s.a+time*(k?.9:.15))*wob;
+    const c=k?hot:mint, f=k?1:.35+t*.65; col[i*3]=c.r*f; col[i*3+1]=c.g*f; col[i*3+2]=c.b*f;
+  });
+  g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;
+}
+function size(){const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();pts.position.x=w<860?-2:1.6;pts.position.y=w<860?-3.4:-.6;draw()}
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches, time=9, last=0, mx=0, my=0;
+function draw(){place(time);cam.position.x=mx;cam.position.y=1.6+my;cam.lookAt(0,0,0);r.render(scene,cam)}
+function loop(now){if(!paused){time+=Math.min((now-last)/1000,.05);draw()}last=now;requestAnimationFrame(loop)}
+addEventListener('resize',size); addEventListener('pointermove',e=>{if(!paused){mx=(e.clientX/innerWidth-.5)*1.2;my=-(e.clientY/innerHeight-.5)*.8}});
+const b=document.getElementById('pause'), label=()=>{b.textContent=paused?'Play motion':'Pause motion';b.setAttribute('aria-pressed',paused)};
+b.onclick=()=>{paused=!paused;label()}; label(); size(); requestAnimationFrame(loop);
+</script></body></html>
