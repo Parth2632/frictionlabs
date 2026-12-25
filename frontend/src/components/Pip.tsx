@@ -107,6 +107,9 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     run()
   }
 
+  // How far he can go before he meets a wall or the floor.
+  const box = () => ({ right: arena.current!.clientWidth - WIDTH, floor: arena.current!.clientHeight - HEIGHT })
+
   // Whenever he is free he starts the next thing on his list.
   function potter() {
     const around = arena.current!.getBoundingClientRect()
@@ -300,8 +303,6 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     setMoon(!moon)
     say(moon ? 'Back to Earth.' : 'Moon gravity. Throw me now.')
   }
-
-  const box = () => ({ right: arena.current!.clientWidth - WIDTH, floor: arena.current!.clientHeight - HEIGHT })
 
   function draw() {
     const b = body.current
@@ -520,7 +521,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           <span aria-hidden="true" className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 ${bubble ? '' : 'hidden'}`}>{bubble}</span>
           {asleep && <span aria-hidden="true" className="absolute -right-6 -top-5 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
         </button>
-        {asleep && body.current.x < BEDSIDE + 8 && (
+        {asleep && ( // he only ever sleeps once he has reached the bed
           <svg viewBox="0 0 15 15" width="60" height="60" shapeRendering="crispEdges" aria-hidden="true"
             className="pointer-events-none absolute bottom-3 left-[58px] z-10">
             {/* Humped over his shell, with the sheet turned down by his head. */}

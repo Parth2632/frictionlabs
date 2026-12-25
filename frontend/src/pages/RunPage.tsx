@@ -100,7 +100,9 @@ export default function RunPage({ id }: { id: number }) {
           <ol className="space-y-2">
             {[...steps].reverse().map((s) => (
               <li key={s.id} data-reveal className="flex gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
-                {s.screenshot_url && <img src={API + s.screenshot_url} alt="" className="h-16 w-28 rounded border object-cover object-top" />}
+                {s.screenshot_url && <img src={API + s.screenshot_url} alt="" className="h-16 w-28 rounded border object-cover object-top"
+                  // As in the report: a screenshot that is gone is hidden, not shown broken.
+                  onError={(e) => { e.currentTarget.style.display = 'none' }} />}
                 <div className="min-w-0">
                   <p><b>{s.persona}</b> · step {s.step} · {s.action.type} {s.confusion > 0 && <span className="text-amber-600">(confused: {s.confusion}/3)</span>}</p>
                   <p className="text-slate-600">{s.intent}</p>
