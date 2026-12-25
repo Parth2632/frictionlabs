@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { animate } from 'animejs'
 import { GRAVITY, atRest, step, type Body } from '../physics'
 import { prefersReducedMotion } from '../motion'
-import PixelBug from './PixelBug'
+import PixelBug, { type Look } from './PixelBug'
 
 const WIDTH = 104
 const HEIGHT = 73
@@ -33,7 +33,9 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   const dragged = useRef(false)
   const pokes = useRef<number[]>([])
   const [line, setLine] = useState('I’m Pip. Pick me up and throw me.')
-  const [pose, setPose] = useState(0)
+  const [crawl, setCrawl] = useState<number | null>(null) // null: sitting
+  const [look, setLook] = useState<Look>({ x: 0, y: 0 })
+  const [blink, setBlink] = useState(false)
   const [help, setHelp] = useState<(typeof HELP)[number] | null>(null)
   const [moon, setMoon] = useState(false)
   const [leaf, setLeaf] = useState<number | null>(null)
@@ -65,14 +67,33 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     const seen = box_.bottom > 0 && box_.top < window.innerHeight
     if (busy.current || grip.current || food.current !== null || asleep || !seen || document.hidden) return
     const pick = Math.random()
-    if (pick < 0.5) {
+    if (pick < 0.6) return
+    if (pick < 0.75) {
       stroll.current = Math.random() * box().right
       run()
-    } else if (pick < 0.75) {
+    } else if (pick < 0.9) {
       setAsleep(true)
       nap.current = window.setTimeout(() => setAsleep(false), 6000)
     } else dropFood(false)
   }
+  // He watches the pointer, and blinks now and then.
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const watch = (e: PointerEvent) => {
+      const r = bug.current!.getBoundingClientRect()
+      const step_ = (d: number) => (Math.abs(d) < 30 ? 0 : Math.sign(d) * 0.5)
+      const x = step_(e.clientX - (r.left + r.width / 2))
+      const y = step_(e.clientY - (r.top + r.height / 2))
+      setLook((was) => (was.x === x && was.y === y ? was : { x, y }))
+    }
+    let open = 0
+    const lids = window.setInterval(() => {
+      setBlink(true)
+      open = window.setTimeout(() => setBlink(false), 160)
+    }, 3400)
+    window.addEventListener('pointermove', watch, { passive: true })
+    return () => { window.removeEventListener('pointermove', watch); window.clearInterval(lids); clearTimeout(open) }
+  }, [])
   const habit = useRef(potter)
   useEffect(() => { habit.current = potter })
   useEffect(() => {
@@ -124,7 +145,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   function run() {
     cancelAnimationFrame(frame.current)
     busy.current = true
-    const stop = () => { busy.current = false; draw() }
+    const stop = () => { busy.current = false; setCrawl(null); draw() }
     let last = performance.now()
     let walked = 0
     let walking = false
@@ -156,10 +177,10 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
         const stride = Math.min(Math.abs(goal - b.x), (food.current === null ? 70 : 220) * dt)
         b.x += way * stride
         walked += stride
-        setPose(Math.floor(walked / 9) % 2)
+        setCrawl(Math.floor(walked / 7) % 2)
         const there = Math.abs(b.x - goal) < 2
         if (there && food.current !== null) {
-          setPose(0)
+          setCrawl(0)
           facing.current = left ? 1 : -1
           chewing += dt
           const bite = Math.floor(chewing / 0.18) % 2
@@ -167,7 +188,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           setAphids(Math.max(0, 3 - Math.floor(chewing / (MEAL / 3))))
           b.squash = bite * 0.07
           if (chewing >= MEAL) { b.squash = 0; eat(); stop(); return }
-        } else if (there) { setPose(0); stroll.current = null; stop(); return }
+        } else if (there) { stroll.current = null; stop(); return }
       }
       draw()
       frame.current = requestAnimationFrame(tick)
@@ -213,7 +234,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     dragged.current = false
     setChomp(false)
     airborne.current = b.y < box().floor - 12
-    setPose(1)
+    setCrawl(null)
   }
 
   function drag(e: React.PointerEvent) {
@@ -236,7 +257,6 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     const held = grip.current
     if (!held) return
     grip.current = null
-    setPose(0)
     dragged.current = held.moved > 6
     const b = body.current
     if (prefersReducedMotion()) {
@@ -297,7 +317,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           className="absolute left-0 top-0 cursor-grab touch-none select-none active:cursor-grabbing"
           style={{ width: WIDTH, height: HEIGHT }}>
           <span ref={art} className="block origin-bottom">
-            <PixelBug width={WIDTH} pose={pose} chomp={chomp} asleep={asleep} />
+            <PixelBug width={WIDTH} crawl={crawl} chomp={chomp} asleep={asleep || (blink && crawl === null)} look={look} />
           </span>
           {asleep && <span aria-hidden="true" className="absolute -right-6 -top-5 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
         </button>
