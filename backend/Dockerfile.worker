@@ -4,9 +4,9 @@
 FROM python:3.11-slim
 
 WORKDIR /app
-COPY pyproject.toml alembic.ini ./
+COPY pyproject.toml requirements.lock alembic.ini ./
 COPY app ./app
-RUN pip install --no-cache-dir -e .
+RUN pip install --no-cache-dir -c requirements.lock -e .
 
 # libatomic1: Playwright's bundled Node will not even start without it on the slim image.
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
