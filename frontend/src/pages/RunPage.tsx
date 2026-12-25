@@ -3,6 +3,7 @@ import { API, api, type LiveStep, type PersonaProgress, type Report } from '../a
 import ReportView from '../components/Report'
 import { Card, ErrorNote, Hint, OutcomeBadge, Stepper } from '../components/ui'
 import { useReveal } from '../motion'
+import { praise } from '../praise'
 
 export default function RunPage({ id }: { id: number }) {
   const [status, setStatus] = useState('queued')
@@ -12,20 +13,29 @@ export default function RunPage({ id }: { id: number }) {
   const [report, setReport] = useState<Report | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [missing, setMissing] = useState(false)
+  const [watched, setWatched] = useState(false) // saw it running, and not yet praised for it
 
   useEffect(() => {
-    api.run(id).then((r) => { setGoal(r.goal); setStatus(r.status); setPersonas(r.personas) })
+    // Remembered in the browser, so leaving and coming back to a finished run still counts.
+    const key = `pip-watched-${id}`
+    const notice = (s: string) => { if (s === 'queued' || s === 'running') localStorage.setItem(key, '1') }
+    api.run(id).then((r) => { notice(r.status); setGoal(r.goal); setStatus(r.status); setPersonas(r.personas) })
       .catch((e: Error) => { setError(e.message); setMissing(true) })
     // Server-sent events: the API pushes each step the moment the worker commits it.
     const es = new EventSource(`${API}/test-runs/${id}/stream`)
     es.addEventListener('step', (e) => setSteps((prev) => [...prev, JSON.parse((e as MessageEvent).data)]))
     es.addEventListener('progress', (e) => {
       const d = JSON.parse((e as MessageEvent).data)
-      setStatus(d.status); setPersonas(d.personas)
+      notice(d.status); setStatus(d.status); setPersonas(d.personas)
     })
     es.addEventListener('end', async (e) => {
       es.close()
-      setStatus(JSON.parse((e as MessageEvent).data).status)
+      const final = JSON.parse((e as MessageEvent).data).status
+      setStatus(final)
+      if (final === 'done' && localStorage.getItem(key)) {
+        localStorage.removeItem(key) // once per run, never again
+        setWatched(true)
+      }
       try { setReport(await api.report(id)) } catch (err) { setError((err as Error).message) }
     })
     es.onerror = () => { if (es.readyState === EventSource.CLOSED) es.close() }
@@ -61,8 +71,8 @@ export default function RunPage({ id }: { id: number }) {
       )}
       {report && (
         <Hint>
-          Problems are listed worst first. Check each against its screenshot, because this tool can be
-          wrong.
+          {watched ? praise(report.friction.length)
+            : 'Problems are listed worst first. Check each against its screenshot, because this tool can be wrong.'}
         </Hint>
       )}
       <ErrorNote message={error} />
