@@ -64,11 +64,6 @@ export default function NewTest() {
   return (
     <div ref={root} className="space-y-16">
       <section className="mx-auto max-w-3xl pt-6 text-center lg:pt-14">
-        <div className="mb-6"><Pip onGo={(to) => {
-          if (to === 'demo') { fillDemo(DEMOS[0]); scrollToForm() }
-          else if (to === 'form') scrollToForm()
-          else document.getElementById('examples')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-        }} /></div>
         <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-7xl">
           See where visitors <span className="block text-indigo-500">get stuck.</span>
         </h1>
@@ -80,6 +75,11 @@ export default function NewTest() {
           <Button onClick={scrollToForm}>Test your site</Button>
           <Button variant="secondary" onClick={() => { fillDemo(DEMOS[0]); scrollToForm() }}>Try a demo</Button>
         </div>
+        <div className="mt-10"><Pip onGo={(to) => {
+          if (to === 'demo') { fillDemo(DEMOS[0]); scrollToForm() }
+          else if (to === 'form') scrollToForm()
+          else document.getElementById('examples')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+        }} /></div>
       </section>
 
 

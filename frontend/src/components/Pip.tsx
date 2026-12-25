@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { animate } from 'animejs'
 import { GRAVITY, atRest, step, type Body } from '../physics'
+import { isPetting, type Stroke } from '../pet'
 import { prefersReducedMotion } from '../motion'
 import PixelBug from './PixelBug'
 
@@ -9,6 +10,8 @@ const HEIGHT = 73
 const FOOD = 50 // width of the stem of aphids
 const MEAL = 1.8 // seconds of chewing
 const MOON = 420
+
+const HEART = '<svg viewBox="0 0 7 6" width="18" height="15" shape-rendering="crispEdges"><path fill="#f08796" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>'
 
 // Pip's answers. They are fixed text, so he never makes anything up.
 const HELP = [
@@ -23,7 +26,17 @@ const typing = () => !!document.activeElement?.matches('input, textarea, select'
 const chip = (on: boolean) => `rounded-full border px-3.5 py-1.5 transition disabled:opacity-40 ${on
   ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-500 hover:border-indigo-300 hover:text-slate-800'}`
 
-/** Pip can be picked up, thrown, poked and fed. Left alone, he now and then strolls, naps or
+function Aphid() {
+  return (
+    <svg viewBox="0 0 8 5" width="32" height="20" shapeRendering="crispEdges" aria-hidden="true">
+      <path fill="#b7e26a" d="M2 0h3v1h1v1h2v2H1V1h1z" />
+      <path fill="#14090b" d="M6 2h1v1H6z" />
+      <path fill="#6e8f3a" d="M2 4h1v1H2zM5 4h1v1H5z" />
+    </svg>
+  )
+}
+
+/** Pip can be picked up, thrown, poked, petted and hand-fed. Left alone, he strolls, naps or
     finds a snack, unless the visitor prefers reduced motion. */
 export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   const arena = useRef<HTMLDivElement>(null)
@@ -47,6 +60,14 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   const facing = useRef(1) // 1 right, -1 left
   const [chomp, setChomp] = useState(false)
   const [aphids, setAphids] = useState(3)
+  const [happy, setHappy] = useState(false) // being petted
+  const [look, setLook] = useState({ x: 0, y: 0 })
+  const [treat, setTreat] = useState<{ x: number; y: number } | null>(null) // the aphid being carried
+  const carry = useRef<{ x: number; y: number; moved: number } | null>(null)
+  const carried = useRef(false)
+  const strokes = useRef<Stroke[]>([])
+  const calm = useRef(0)
+  const wiggle = useRef<HTMLSpanElement>(null)
 
   const say = (text: string) => { setHelp(null); setLine(text) }
 
@@ -89,7 +110,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
   function potter() {
     const around = arena.current!.getBoundingClientRect()
     const seen = around.bottom > 0 && around.top < window.innerHeight
-    if (still || typing() || busy.current || grip.current || food.current !== null || asleep || !seen || document.hidden) return
+    if (still || typing() || busy.current || grip.current || carry.current || happy || food.current !== null || asleep || !seen || document.hidden) return
     const limits = box()
     const acts = [
       () => { // come over to wherever the visitor's mouse is
@@ -154,20 +175,113 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     say('Burp. A real ladybird eats about 50 of those a day.')
   }
 
-  function dropFood(byVisitor = true) {
+  function dropFood(byVisitor = true, at?: number) {
     wake()
     stroll.current = null
     fed.current = byVisitor
     const limits = box()
     // Somewhere far enough from him to be worth the walk.
     const half = (limits.right - 2 * WIDTH) / 2
-    const x = WIDTH + (body.current.x > limits.right / 2 ? 0 : half) + Math.random() * half
+    const x = at ?? WIDTH + (body.current.x > limits.right / 2 ? 0 : half) + Math.random() * half
     if (prefersReducedMotion()) { eat(); return }
     food.current = x
     setLeaf(x)
     setAphids(3)
     if (byVisitor) say('Aphids! My favourite.')
     run()
+  }
+
+  // Petting: rub the pointer back and forth over him.
+  function stroke(e: React.PointerEvent) {
+    if (grip.current || e.buttons || e.pointerType !== 'mouse') return
+    strokes.current = [...strokes.current.slice(-30), { x: e.clientX, at: e.timeStamp }]
+    if (!isPetting(strokes.current) || body.current.y < box().floor - 4) return
+    strokes.current = []
+    cancelAnimationFrame(frame.current)
+    busy.current = false
+    stroll.current = null
+    wake()
+    setPose(0)
+    setHappy(true)
+    mutter('Mmm, more.')
+    clearTimeout(calm.current)
+    calm.current = window.setTimeout(() => setHappy(false), 1600)
+    if (prefersReducedMotion()) return
+    animate(wiggle.current!, { rotate: [0, -7, 7, -4, 0], duration: 500, ease: 'inOut(2)' })
+    for (let i = 0; i < 3; i++) {
+      const heart = document.createElement('i')
+      heart.className = 'pointer-events-none absolute'
+      heart.innerHTML = HEART
+      heart.style.left = `${body.current.x + 20 + i * 28}px`
+      heart.style.top = `${body.current.y - 6}px`
+      arena.current!.append(heart)
+      animate(heart, {
+        translateY: [0, -46 - Math.random() * 20], opacity: [1, 0], scale: [0.6, 1.2],
+        delay: i * 110, duration: 800, ease: 'out(2)', onComplete: () => heart.remove(),
+      })
+    }
+  }
+
+  // Hand-feeding: carry an aphid to his mouth, or put it down and he will walk to it.
+  const mouth = () => ({ x: body.current.x + WIDTH * (facing.current > 0 ? 0.85 : 0.15), y: body.current.y + HEIGHT * 0.7 })
+
+  function spot(e: React.PointerEvent) {
+    const a = arena.current!.getBoundingClientRect()
+    return {
+      x: Math.max(0, Math.min(arena.current!.clientWidth, e.clientX - a.left)),
+      y: Math.max(0, Math.min(arena.current!.clientHeight, e.clientY - a.top)),
+    }
+  }
+
+  function pick(e: React.PointerEvent) {
+    e.currentTarget.setPointerCapture(e.pointerId)
+    carry.current = { ...spot(e), moved: 0 }
+    carried.current = false
+    cancelAnimationFrame(frame.current)
+    busy.current = false
+    stroll.current = food.current = null
+    setLeaf(null)
+    setPose(0)
+    wake()
+  }
+
+  function offer(e: React.PointerEvent) {
+    const held = carry.current
+    if (!held) return
+    const at = spot(e)
+    carry.current = { ...at, moved: held.moved + Math.abs(at.x - held.x) + Math.abs(at.y - held.y) }
+    if (carry.current.moved <= 6) return
+    setTreat(at)
+    // He turns to watch it, and opens up when it is near.
+    facing.current = at.x > body.current.x + WIDTH / 2 ? 1 : -1
+    draw()
+    const m = mouth()
+    const toward = (d: number) => (Math.abs(d) < 12 ? 0 : Math.sign(d) * 0.5)
+    // The drawing is mirrored when he faces left, so sideways is mirrored too.
+    setLook({ x: toward(at.x - m.x) * facing.current, y: toward(at.y - m.y) })
+    setChomp(Math.hypot(at.x - m.x, at.y - m.y) < 60)
+  }
+
+  function letGo() {
+    const held = carry.current
+    if (!held) return
+    carry.current = null
+    setTreat(null)
+    setLook({ x: 0, y: 0 })
+    setChomp(false)
+    if (held.moved <= 6) return // a plain press: the click handles it
+    carried.current = true
+    const m = mouth()
+    if (Math.hypot(held.x - m.x, held.y - m.y) < 45) {
+      setSnacks((n) => n + 1)
+      say('Nom. Thank you.')
+      gnash()
+    } else dropFood(true, Math.max(0, Math.min(arena.current!.clientWidth - FOOD, held.x - FOOD / 2)))
+  }
+
+  function press(e: React.MouseEvent) {
+    if (carried.current && e.detail) { carried.current = false; return }
+    dropFood()
   }
 
   function toggleMoon() {
@@ -271,6 +385,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     stroll.current = null
     wake()
     e.currentTarget.setPointerCapture(e.pointerId)
+    setHappy(false)
     const a = arena.current!.getBoundingClientRect()
     const b = body.current
     grip.current = { dx: e.clientX - a.left - b.x, dy: e.clientY - a.top - b.y, moved: 0, trail: [] }
@@ -357,16 +472,29 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           </svg>
         )}
         <button ref={bug} type="button" aria-label="Pip the beetle. Press to make it hop."
-          onPointerDown={grab} onPointerMove={drag} onPointerUp={release} onPointerCancel={release} onClick={poke} onPointerEnter={greet}
+          onPointerDown={grab} onPointerMove={(e) => { drag(e); stroke(e) }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onClick={poke} onPointerEnter={greet}
           className="absolute left-0 top-0 cursor-grab touch-none select-none active:cursor-grabbing"
           style={{ width: WIDTH, height: HEIGHT }}>
           <span ref={art} className="block origin-bottom">
-            <PixelBug width={WIDTH} pose={pose} chomp={chomp} asleep={asleep} />
+            <span ref={wiggle} className="block origin-bottom">
+              <PixelBug width={WIDTH} pose={pose} chomp={chomp} asleep={asleep || happy} look={look} />
+            </span>
           </span>
           <span aria-hidden="true" className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 ${bubble ? '' : 'hidden'}`}>{bubble}</span>
           {asleep && <span aria-hidden="true" className="absolute -right-6 -top-5 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
         </button>
+        <button type="button" aria-label="An aphid. Drag it to Pip, or press to put food down for him."
+          onPointerDown={pick} onPointerMove={offer} onPointerUp={letGo} onPointerCancel={letGo} onLostPointerCapture={letGo} onClick={press}
+          className="absolute bottom-1 right-1 z-10 cursor-grab touch-none select-none rounded-lg border border-dashed border-slate-300 p-2 active:cursor-grabbing">
+          <Aphid />
+        </button>
+        {treat && (
+          <span aria-hidden="true" className="pointer-events-none absolute z-20 -ml-4 -mt-3" style={{ left: treat.x, top: treat.y }}>
+            <Aphid />
+          </span>
+        )}
       </div>
+      <p className="mt-1 text-right text-xs text-slate-500">Rub me to pet me. Drag the aphid to feed me.</p>
       <div aria-live="polite" className="mt-3 flex min-h-14 flex-col items-center justify-center gap-2 text-sm text-slate-600">
         <p>{help ? help.say : line}</p>
         {help && (
@@ -381,7 +509,6 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
         ))}
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm">
-        <button type="button" onClick={() => dropFood()} disabled={leaf !== null} className={chip(false)}>Feed me aphids</button>
         <button type="button" aria-pressed={still} onClick={() => { wake(); setBubble(''); setStill(!still) }} className={chip(still)}>Sit still</button>
         <button type="button" aria-pressed={moon} onClick={toggleMoon} className={chip(moon)}>Moon gravity</button>
         {(snacks > 0 || keepUp.best > 0) && (

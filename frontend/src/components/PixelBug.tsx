@@ -32,8 +32,9 @@ const BUG_ROWS = 14
 const BUG_COLUMNS = 20
 
 /** Pip the ladybird, used for both the mascot and the logo. */
-export default function PixelBug({ width, pose = 0, chomp = false, asleep = false }: {
+export default function PixelBug({ width, pose = 0, chomp = false, asleep = false, look = { x: 0, y: 0 } }: {
   width: number; pose?: number; chomp?: boolean; asleep?: boolean
+  look?: { x: number; y: number } // where the pupils point, in pixels of the drawing
 }) {
   const rows = [...BODY, ...MOUTH[chomp ? 1 : 0], ...LEGS[pose]]
   // Asleep, the eyes become one closed lid each.
@@ -41,8 +42,15 @@ export default function PixelBug({ width, pose = 0, chomp = false, asleep = fals
   return (
     <svg viewBox={`0 0 ${BUG_COLUMNS} ${BUG_ROWS}`} width={width} height={(width * BUG_ROWS) / BUG_COLUMNS}
       shapeRendering="crispEdges" aria-hidden="true">
-      {rows.flatMap((row, y) => [...row].map((c, x) =>
-        c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={INK[ink(c, y)]} />))}
+      {rows.flatMap((row, y) => [...row].map((c, x) => c === '.' ? null : (
+        // Behind an open eye's pupil is more white, so the pupil can move across it.
+        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={INK[c === 'p' && !asleep ? 'w' : ink(c, y)]} />
+      )))}
+      {!asleep && (
+        <g transform={`translate(${look.x} ${look.y})`} fill={INK.p}>
+          {rows.flatMap((row, y) => [...row].map((c, x) => c === 'p' ? <rect key={`p${x}-${y}`} x={x} y={y} width="1" height="1" /> : null))}
+        </g>
+      )}
     </svg>
   )
 }
