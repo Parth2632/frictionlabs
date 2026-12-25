@@ -1,5 +1,5 @@
 // Pip is a ladybird seen from the side, facing right. One character per pixel:
-// a antenna, m shell, d spots, s shell shine, h head, w eye, p pupil, k mouth, t tooth, l leg.
+// a antenna, m shell, d spots, s shell shine, h head, w eye, p pupil, k mouth, l leg.
 const BODY = [
   '....................',
   '............aa...aa.',
@@ -16,7 +16,7 @@ const BODY = [
 // The bottom of the body and head, with the mouth shut or open wide.
 const MOUTH = [
   ['mmmddmmmmmmhhkhhhkh.', '.mmmmmmmmmmmhhkkkh..'],
-  ['mmmddmmmmmmhhktktkh.', '.mmmmmmmmmmmhkkkkk..'],
+  ['mmmddmmmmmmhhkkkkkh.', '.mmmmmmmmmmmhkkkkk..'],
 ]
 // One-pixel stubs, shuffled while he walks, so he looks like he is crawling.
 const LEGS = [

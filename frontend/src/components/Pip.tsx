@@ -59,28 +59,77 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
     setAsleep(false)
   }
 
-  // Something to do by himself. It says nothing, so screen readers are not interrupted.
+  const [bubble, setBubble] = useState('')
+  const [still, setStill] = useState(false) // the visitor has asked him to stop
+  const pointer = useRef<{ x: number; at: number } | null>(null)
+  const turn = useRef(0)
+  const timers = useRef<number[]>([])
+
+  const later = (ms: number, then: () => void) => { timers.current.push(window.setTimeout(then, ms)) }
+
+  // What he mutters. It is not announced to screen readers, which would never get any peace.
+  function mutter(text: string) {
+    setBubble(text)
+    later(1700, () => setBubble((now) => (now === text ? '' : now)))
+  }
+
+  function gnash() {
+    for (let i = 0; i < 8; i++) later(i * 140, () => setChomp(i % 2 === 0))
+  }
+
+  function hop(speed = 520) {
+    body.current.vy = -speed
+    body.current.squashSpeed = -1.5
+    run()
+  }
+
+  // Whenever he is free he starts the next thing on his list.
   function potter() {
-    const box_ = arena.current!.getBoundingClientRect()
-    const seen = box_.bottom > 0 && box_.top < window.innerHeight
-    if (busy.current || grip.current || food.current !== null || asleep || !seen || document.hidden) return
-    const pick = Math.random()
-    if (pick < 0.6) return // mostly he just sits
-    if (pick < 0.75) {
-      stroll.current = Math.random() * box().right
-      run()
-    } else if (pick < 0.9) {
-      setAsleep(true)
-      nap.current = window.setTimeout(() => setAsleep(false), 6000)
-    } else dropFood(false)
+    const around = arena.current!.getBoundingClientRect()
+    const seen = around.bottom > 0 && around.top < window.innerHeight
+    if (still || busy.current || grip.current || food.current !== null || asleep || !seen || document.hidden) return
+    const limits = box()
+    const acts = [
+      () => { // come over to wherever the visitor's mouse is
+        const p = pointer.current
+        const near = p && Date.now() - p.at < 8000
+        stroll.current = near ? Math.max(0, Math.min(limits.right, p.x - around.left - WIDTH / 2)) : Math.random() * limits.right
+        mutter(near ? 'Whatcha doing?' : 'Patrolling...')
+        run()
+      },
+      () => { mutter('Boing!'); hop() },
+      () => { mutter('Snack time'); dropFood(false) },
+      () => { mutter('Poke me!'); hop(300); gnash() },
+      () => {
+        stroll.current = Math.random() * limits.right
+        mutter('Any bugs here?')
+        run()
+      },
+      () => { setAsleep(true); nap.current = window.setTimeout(() => { setAsleep(false); mutter('I was not asleep') }, 3000) },
+    ]
+    acts[turn.current++ % acts.length]()
   }
   const habit = useRef(potter)
   useEffect(() => { habit.current = potter })
   useEffect(() => {
-    if (prefersReducedMotion()) return
-    const timer = window.setInterval(() => habit.current(), 4500)
-    return () => { window.clearInterval(timer); clearTimeout(nap.current) }
+    const watch = (e: PointerEvent) => { pointer.current = { x: e.clientX, at: Date.now() } }
+    window.addEventListener('pointermove', watch, { passive: true })
+    const pending = timers.current
+    const timer = prefersReducedMotion() ? 0 : window.setInterval(() => habit.current(), 1800)
+    return () => {
+      window.removeEventListener('pointermove', watch)
+      window.clearInterval(timer)
+      clearTimeout(nap.current)
+      pending.forEach(clearTimeout)
+    }
   }, [])
+
+  function greet() {
+    if (still || busy.current || grip.current || prefersReducedMotion()) return
+    wake()
+    mutter('Oh, hi!')
+    gnash()
+  }
 
   function eat() {
     food.current = null
@@ -294,12 +343,13 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           </svg>
         )}
         <button ref={bug} type="button" aria-label="Pip the beetle. Press to make it hop."
-          onPointerDown={grab} onPointerMove={drag} onPointerUp={release} onPointerCancel={release} onClick={poke}
+          onPointerDown={grab} onPointerMove={drag} onPointerUp={release} onPointerCancel={release} onClick={poke} onPointerEnter={greet}
           className="absolute left-0 top-0 cursor-grab touch-none select-none active:cursor-grabbing"
           style={{ width: WIDTH, height: HEIGHT }}>
           <span ref={art} className="block origin-bottom">
             <PixelBug width={WIDTH} pose={pose} chomp={chomp} asleep={asleep} />
           </span>
+          <span aria-hidden="true" className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 ${bubble ? '' : 'hidden'}`}>{bubble}</span>
           {asleep && <span aria-hidden="true" className="absolute -right-6 -top-5 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
         </button>
       </div>
@@ -318,6 +368,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm">
         <button type="button" onClick={() => dropFood()} disabled={leaf !== null} className={chip(false)}>Feed me aphids</button>
+        <button type="button" aria-pressed={still} onClick={() => { wake(); setBubble(''); setStill(!still) }} className={chip(still)}>Sit still</button>
         <button type="button" aria-pressed={moon} onClick={toggleMoon} className={chip(moon)}>Moon gravity</button>
         {(snacks > 0 || keepUp.best > 0) && (
           <span className="text-xs text-slate-500">
