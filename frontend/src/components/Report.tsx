@@ -158,7 +158,7 @@ export default function ReportView({ report }: { report: Report }) {
             <section key={title} className="mb-6">
               <h2 className="text-lg font-semibold">{title} ({found.length})</h2>
               <p className="mb-3 text-sm text-slate-500">{note}</p>
-              <div className="space-y-3">
+              <div className="grid items-start gap-3 xl:grid-cols-2">
                 {found.map((f) => <FrictionCard key={f.id} f={f} total={s.personas} />)}
               </div>
             </section>

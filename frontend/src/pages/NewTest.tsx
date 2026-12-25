@@ -77,28 +77,31 @@ export default function NewTest() {
 
   return (
     <div ref={root} className="space-y-16">
-      <section className="mx-auto max-w-3xl pt-6 text-center lg:pt-14">
-        <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-7xl">
+      {/* Wide screens: the pitch and an example side by side, so the page uses its width. */}
+      <section className="pt-6 lg:pt-8">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+        <div className="text-center lg:text-left">
+        <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-7xl lg:text-6xl xl:text-7xl">
           See where visitors <span className="block text-indigo-500">get stuck.</span>
         </h1>
-        <p data-reveal className="mx-auto mt-5 max-w-xl text-lg text-slate-500">
+        <p data-reveal className="mx-auto mt-5 max-w-xl text-lg text-slate-500 lg:mx-0 xl:text-xl">
           AI personas try a task on your website in a real browser. You get a list of what tripped
           them up, with the steps and screenshots to check it yourself.
         </p>
-        <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3">
+        <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
           <Button onClick={scrollToForm}>Test your site</Button>
           <Button variant="secondary" onClick={() => { fillDemo(DEMOS[0]); scrollToForm() }}>Try a demo</Button>
+        </div>
+        </div>
+        <div id="examples" className="mx-auto w-full max-w-2xl scroll-mt-20">
+          <StuckReplay />
+        </div>
         </div>
         <div className="mt-10"><Pip onGo={(to) => {
           if (to === 'demo') { fillDemo(DEMOS[0]); scrollToForm() }
           else if (to === 'form') scrollToForm()
           else document.getElementById('examples')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
         }} /></div>
-      </section>
-
-
-      <section id="examples" className="mx-auto max-w-2xl scroll-mt-20">
-        <StuckReplay />
       </section>
 
       <section id="start" className="grid scroll-mt-20 gap-6 lg:grid-cols-[3fr_2fr]">

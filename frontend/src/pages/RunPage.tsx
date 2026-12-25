@@ -103,7 +103,7 @@ export default function RunPage({ id }: { id: number }) {
         <div>
           <h2 className="mb-3 text-lg font-semibold">Live steps</h2>
           {steps.length === 0 && <p className="text-sm text-slate-500">{live ? 'Waiting for the worker to pick this up…' : 'No steps recorded.'}</p>}
-          <ol className="space-y-2">
+          <ol className="grid gap-2 xl:grid-cols-2">
             {[...steps].reverse().map((s) => (
               <li key={s.id} data-reveal className="flex gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
                 {s.screenshot_url && <img src={API + s.screenshot_url} alt="" className="h-16 w-28 rounded border object-cover object-top"

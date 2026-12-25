@@ -31,7 +31,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
+        <div className="mx-auto flex max-w-[96rem] items-center justify-between gap-4 px-6 py-3.5 lg:px-10">
           <a href="#/" className="flex items-center gap-2 text-base font-semibold">
             <PixelBug width={36} />
             <span className="font-display text-lg tracking-tight">Friction<span className="text-indigo-500">Labs</span></span>
@@ -44,7 +44,7 @@ export default function App() {
         </div>
       </header>
       <StuckSpy />
-      <main className="mx-auto max-w-6xl px-6 py-8">{page}</main>
+      <main className="mx-auto max-w-[96rem] px-6 py-8 lg:px-10">{page}</main>
     </div>
   )
 }

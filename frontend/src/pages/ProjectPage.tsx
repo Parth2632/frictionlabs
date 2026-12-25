@@ -187,7 +187,7 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
         </p>
       )}
       <ErrorNote message={error} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {personas.map((p) => (
           <PersonaCard key={p.id} p={p} selected={selected.has(p.id)} onToggle={() => toggle(p.id)}
             onSaved={(u) => setPersonas((all) => all.map((x) => (x.id === u.id ? u : x)))} />
