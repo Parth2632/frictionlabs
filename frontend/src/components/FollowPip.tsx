@@ -45,9 +45,12 @@ export default function FollowPip({ home }: { home: RefObject<HTMLElement | null
       last.current = x
       bug.current!.style.transform = `translateX(${x}px)`
       // Never sit on something the visitor might want to press.
-      const top = window.innerHeight - 36
-      const covering = [x, x + WIDTH / 2, x + WIDTH].some((px) => [top, top + 28].some((py) =>
-        document.elementsFromPoint(px, py).some((el) => el !== bug.current && !bug.current!.contains(el) && el.matches('a, button, input, textarea, select, label'))))
+      const me = bug.current!.getBoundingClientRect()
+      const covering = [...document.querySelectorAll('main a, main button, main input, main textarea, main select, main label, main summary')]
+        .some((el) => {
+          const r = el.getBoundingClientRect()
+          return r.width > 0 && r.left < me.right && r.right > me.left && r.top < me.bottom && r.bottom > me.top
+        })
       bug.current!.style.visibility = covering ? 'hidden' : 'visible'
       if (prefersReducedMotion() || !moved) return
       walked.current += Math.abs(moved)
