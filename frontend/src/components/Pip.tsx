@@ -299,7 +299,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           <span ref={art} className="block origin-bottom">
             <PixelBug width={WIDTH} pose={pose} chomp={chomp} asleep={asleep} />
           </span>
-          {asleep && <span aria-hidden="true" className="absolute -top-4 right-0 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
+          {asleep && <span aria-hidden="true" className="absolute -right-6 -top-5 animate-pulse font-display text-lg text-slate-500">z z Z</span>}
         </button>
       </div>
       <div aria-live="polite" className="mt-3 flex min-h-14 flex-col items-center justify-center gap-2 text-sm text-slate-600">
