@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     # Local dev and the benchmark sites need localhost, so the default is permissive; set
     # ALLOW_PRIVATE_TARGETS=false when hosting.
     allow_private_targets: bool = True
+    recheck_findings: bool = True  # load each finding's page again, read-only, to prove it
     probe_pages: bool = False  # after the personas, try each page they reached (no model)
     replay_findings: bool = False  # replay the steps and drop what does not happen again
     replay_safe_hosts: list[str] = []  # besides localhost, hosts whose owner allows replay

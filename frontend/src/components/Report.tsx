@@ -29,6 +29,19 @@ function Shot({ url, caption }: { url: string | null; caption?: string }) {
   )
 }
 
+// Proved by code, a guess to check, or something only a developer would notice.
+const DEV = ['code_error', 'failed_request']
+const proved = (f: Friction) => !!f.replay && !f.replay.startsWith('0/')
+
+const SHELVES: { title: string; note: string; has: (f: Friction) => boolean }[] = [
+  { title: 'Confirmed by code', note: 'Seen again on a fresh load or by replaying the steps.',
+    has: (f) => proved(f) && !DEV.includes(f.category) },
+  { title: 'Check these yourself', note: 'Seen once, or a judgement. Some will be wrong.',
+    has: (f) => !proved(f) && !DEV.includes(f.category) },
+  { title: 'Browser errors, for developers', note: 'Real errors the browser logged. Visitors may not notice them.',
+    has: (f) => DEV.includes(f.category) },
+]
+
 function FrictionCard({ f, total }: { f: Friction; total: number }) {
   return (
     <Card>
@@ -36,15 +49,16 @@ function FrictionCard({ f, total }: { f: Friction; total: number }) {
         <SeverityBadge level={f.severity} />
         <span className="font-semibold capitalize">{label(f.category)}</span>
         <span className="text-sm text-slate-500">on <code>{f.page}</code></span>
-        {f.replay && !f.replay.startsWith('0/') ? (
+        {proved(f) ? (
           <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800"
-            title="The recorded steps were played again in a fresh browser, and it happened again.">
-            ✓ Replayed {f.replay}
+            title={f.replay === 'checked' ? 'The page was loaded again, untouched, and it was still there.'
+              : 'The recorded steps were played again in a fresh browser, and it happened again.'}>
+            {f.replay === 'checked' ? '✓ Checked again' : `✓ Replayed ${f.replay}`}
           </span>
         ) : (
           <span className="rounded-full border border-slate-300 px-2.5 py-0.5 text-xs text-slate-500"
             title={f.replay ? 'Replaying the steps did not settle it either way.'
-              : 'Not replayed. Replay runs only on demo sites and sites marked as safe.'}>
+              : 'A second page load cannot prove this kind, and replay runs only on sites marked as safe.'}>
             Unconfirmed
           </span>
         )}
@@ -132,11 +146,19 @@ export default function ReportView({ report }: { report: Report }) {
       </div>
 
       <div>
-        <h2 className="mb-3 text-lg font-semibold">Friction points, worst first</h2>
-        <div className="space-y-3">
-          {report.friction.length === 0 && <Card>No friction found. Either the site is clean, or the personas did not get far enough to see its problems.</Card>}
-          {report.friction.map((f) => <FrictionCard key={f.id} f={f} total={s.personas} />)}
-        </div>
+        {report.friction.length === 0 && <Card>No friction found. Either the site is clean, or the personas did not get far enough to see its problems.</Card>}
+        {SHELVES.map(({ title, note, has }) => {
+          const found = report.friction.filter(has)
+          return found.length > 0 && (
+            <section key={title} className="mb-6">
+              <h2 className="text-lg font-semibold">{title} ({found.length})</h2>
+              <p className="mb-3 text-sm text-slate-500">{note}</p>
+              <div className="space-y-3">
+                {found.map((f) => <FrictionCard key={f.id} f={f} total={s.personas} />)}
+              </div>
+            </section>
+          )
+        })}
       </div>
 
       <div>

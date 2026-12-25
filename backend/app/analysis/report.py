@@ -156,6 +156,8 @@ _SEV = {4: "BLOCKER", 3: "MAJOR", 2: "MINOR", 1: "COSMETIC"}
 
 def _proof(replay: str | None) -> str:
     """The same words as the badge in the web report."""
+    if replay == "checked":
+        return "Checked again on a fresh page"
     return f"Replayed {replay}" if replay and not replay.startswith("0/") else "Unconfirmed"
 
 

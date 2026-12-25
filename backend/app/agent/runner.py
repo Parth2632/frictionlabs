@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -24,6 +24,7 @@ from app.agent.graph import AgentDeps, StepRecord, build_graph
 from app.agent.memory import Memory
 from app.agent.perception import perceive
 from app.agent.prober import probe
+from app.agent.recheck import proof_of
 from app.agent.replay import may_replay, replay
 from app.core.config import Settings
 from app.llm.client import LLMClient
@@ -163,6 +164,21 @@ async def replay_findings(db: Session, settings: Settings, test_run: TestRun, ur
     for point, verdict in await replay_verdicts(db, settings, test_run.id, url):
         if verdict == DROPPED:
             db.delete(point)
+    db.commit()
+
+
+async def recheck_points(db: Session, settings: Settings, test_run: TestRun, url: str) -> None:
+    """Mark what a fresh, untouched load of the page still shows. Read-only, so any site."""
+    points = [p for p in db.scalars(
+        select(FrictionPoint).where(FrictionPoint.test_run_id == test_run.id))
+        if not p.replay or p.replay.startswith("0/")]
+    pages = []
+    for p in points:  # the recorded address keeps what the short page name drops
+        step = db.get(Step, p.evidence_step_ids[0]) if p.evidence_step_ids else None
+        pages.append((p.category, step.url if step else urljoin(url, p.page_url), p.element_desc))
+    for point, proof in zip(points, await proof_of(
+            pages, allow_private=settings.allow_private_targets), strict=True):
+        point.replay = proof or point.replay
     db.commit()
 
 
@@ -351,6 +367,8 @@ async def run_test(
             await replay_findings(db, settings, test_run, url)
         if settings.probe_pages:
             await add_probe_findings(db, settings, test_run)
+        if settings.recheck_findings:
+            await recheck_points(db, settings, test_run, url)
     except BaseException:
         finish_test_run(db, test_run, RunStatus.failed)
         raise
