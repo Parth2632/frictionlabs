@@ -1,6 +1,7 @@
 """What the prober's records show. Pure functions: no browser, no model."""
 
 from app.agent.devtools import SCRIPT_ERROR
+from app.agent.prober import PROBE_VALUES
 from app.analysis.aggregator import (
     _ERRORISH,
     BROKEN_NAV,
@@ -19,7 +20,7 @@ PREFIX = "Found by probe: "
 
 def _lost(typed: dict, now: dict) -> list[str]:
     """Fields still on screen that no longer hold what the probe typed."""
-    return [n for n, v in typed.items() if v == "Probe text" and n in now and now[n] != v]
+    return [n for n, v in typed.items() if v in PROBE_VALUES and n in now and now[n] != v]
 
 
 def _check(record: dict) -> list[tuple[str, str]]:

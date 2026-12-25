@@ -35,3 +35,34 @@ async def test_probing_a_form_finds_the_silent_button_and_the_wiped_field(page):
     assert any(category == "data_loss" for category, _ in found)
     assert all(f["description"].startswith("Found by probe: ")
                for f in probe_findings(prober.records))
+
+
+async def _probe(page, pages: dict):
+    from app.agent.devtools import ErrorLog
+
+    async def serve(route):
+        path = "/" + route.request.url.split("/", 3)[3].split("?")[0]
+        await route.fulfill(content_type="text/html", body=pages.get(path, ""))
+
+    browser = type("B", (), {"page": page, "errors": ErrorLog(page)})()
+    await page.route("**/*", serve)
+    prober = Prober(browser)
+    await prober.probe_page("http://localhost/start")
+    return {f["category"] for f in probe_findings(prober.records)}
+
+
+async def test_fields_get_values_of_their_own_kind_so_the_form_moves_on(page):
+    # The browser refuses "Probe text" as an email address, and the next page was never seen.
+    pages = {"/start": '<form action="/next"><label>Email <input type="email" required></label>'
+                       '<label>Password <input type="password" required></label>'
+                       "<button>Continue</button></form>",
+             "/next": "<p>All done</p>"}
+    assert "dead_end" in await _probe(page, pages)
+
+
+async def test_controls_inside_a_tab_are_pressed_too(page):
+    pages = {"/start": '<div role="tablist"><button role="tab" aria-selected="true">One</button>'
+                       '<button role="tab" onclick="document.getElementById(\'two\').hidden=false">'
+                       'Two</button></div><div id="two" hidden><a href="/export">Export</a></div>',
+             "/export": "<p>Your file</p>"}
+    assert "dead_end" in await _probe(page, pages)

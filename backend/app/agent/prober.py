@@ -22,6 +22,10 @@ from app.agent.perception import Element, perceive
 
 MAX_PAGES, MAX_CONTROLS = 8, 8
 TIMEOUT_MS = 3000
+# A field refuses a value of the wrong kind, and then the form never moves on.
+VALUES = {"email": "probe@example.com", "password": "Probe-pass-123!", "number": "1",
+          "tel": "5550100", "url": "https://example.com", "date": "2026-01-15"}
+PROBE_VALUES = {"Probe text", *VALUES.values()}
 LOCAL_HOSTS = ("localhost", "127.0.0.1")
 _DANGEROUS = re.compile(
     r"buy|delete|remove|send|pay|order|checkout|cart|purchase|donate|subscri|unsubscribe|"
@@ -67,9 +71,19 @@ class Prober:
         self.page: Page = browser.page
         self._log = browser.errors
         self.records: list[dict] = []
+        self._tab: Element | None = None  # opened again after every reload
 
     async def _open(self, url: str) -> list[Element]:
         await self.page.goto(url, wait_until="load", timeout=15000)
+        self._log.drain()
+        elements = (await perceive(self.page)).elements
+        if self._tab is None:
+            return elements
+        tab = next((e for e in elements if (e.role, e.name) == ("tab", self._tab.name)), None)
+        if tab is None:
+            return elements
+        await self._locate(tab).click(timeout=TIMEOUT_MS)
+        await asyncio.sleep(0.3)
         self._log.drain()
         return (await perceive(self.page)).elements
 
@@ -97,7 +111,9 @@ class Prober:
         typed = 0
         for element in [e for e in elements if e.role in ("textbox", "searchbox")][:MAX_CONTROLS]:
             try:
-                await self._locate(element).fill("Probe text", timeout=TIMEOUT_MS)
+                box = self._locate(element)
+                kind = await box.get_attribute("type", timeout=TIMEOUT_MS) or ""
+                await box.fill(VALUES.get(kind, "Probe text"), timeout=TIMEOUT_MS)
                 typed += 1
             except PlaywrightError:  # date or number fields refuse plain text
                 pass
@@ -116,13 +132,34 @@ class Prober:
                              "errors": self._log.drain(), **facts})
 
     async def probe_page(self, url: str) -> None:
-        elements = await self._open(url)
+        self._tab = None
+        first = await self._open(url)
+        await self._probe_view(url, first)
+        if not may_press(url, self.safe_hosts):
+            return
+        seen = {(e.role, e.name) for e in first}
+        for tab in [e for e in first if e.role == "tab" and "selected" != e.state][:MAX_CONTROLS]:
+            self._tab = tab
+            try:
+                inside = await self._open(url)
+            except PlaywrightError:
+                continue
+            new = [e for e in inside if (e.role, e.name) not in seen]
+            if new:
+                await self._probe_view(url, inside, only={(e.role, e.name) for e in new})
+        self._tab = None
+
+    async def _probe_view(self, url: str, elements: list[Element],
+                          only: set[tuple[str, str]] | None = None) -> None:
+        """Press what is on screen; inside a tab, only what that tab added."""
+        if only is not None:
+            elements = [e for e in elements if (e.role, e.name) in only]
         buttons = [e for e in elements if e.role == "button"][:MAX_CONTROLS]
         if may_press(url, self.safe_hosts):
             for button in buttons:
                 await self._submit_empty(url, button)
             await self._dropdowns(url)
-        await self._back_and_return(url)
+        await self._back_and_return(url, only)
 
     async def _submit_empty(self, url: str, button: Element) -> None:
         elements = await self._open(url)
@@ -154,7 +191,7 @@ class Prober:
             await asyncio.sleep(0.4)
             self._add("dropdown", url, dropdown, before=before, after=await self._state())
 
-    async def _back_and_return(self, url: str) -> None:
+    async def _back_and_return(self, url: str, only: set[tuple[str, str]] | None = None) -> None:
         elements = await self._open(url)
         hrefs = {}
         for e in elements:
@@ -164,6 +201,8 @@ class Prober:
             movers = [e for e in elements if e.role in ("link", "button", "tab")]
         else:
             movers = [e for e in elements if safe_to_follow(e, hrefs.get(e.id) or "", url)]
+        if only is not None:
+            movers = [e for e in movers if (e.role, e.name) in only]
         for mover in movers[:MAX_CONTROLS]:
             elements = await self._open(url)
             # Reloading renumbers the page: find the same control again by what it is.
