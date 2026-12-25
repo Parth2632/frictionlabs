@@ -5,23 +5,23 @@
    names, so those names are redefined here: "white" is a panel, the slate scale runs dark to
    light, "indigo" is the accent. */
 @theme {
-  --color-white: #131716;
-  --color-slate-50: #0b0d0c;
-  --color-slate-100: #1b211f;
-  --color-slate-200: #232a28;
-  --color-slate-300: #333d3a;
-  --color-slate-400: #7d8a85;
-  --color-slate-500: #98a5a0;
-  --color-slate-600: #b5c0bc;
-  --color-slate-700: #d0d8d5;
-  --color-slate-800: #e2e8e6;
-  --color-slate-900: #eef2f0;
+  --color-white: #171113;
+  --color-slate-50: #0d090a;
+  --color-slate-100: #211a1c;
+  --color-slate-200: #2e2427;
+  --color-slate-300: #403236;
+  --color-slate-400: #8a7d80;
+  --color-slate-500: #a8999c;
+  --color-slate-600: #c4b6b9;
+  --color-slate-700: #dbd0d2;
+  --color-slate-800: #ebe3e4;
+  --color-slate-900: #f7f1f2;
 
-  --color-indigo-50: #12231e;
-  --color-indigo-300: #2f6b58;
-  --color-indigo-500: #5fd3ac;
-  --color-indigo-600: #5fd3ac;
-  --color-indigo-700: #83e3c3;
+  --color-indigo-50: #2a1116;
+  --color-indigo-300: #7a2838;
+  --color-indigo-500: #e5546a;
+  --color-indigo-600: #e5546a;
+  --color-indigo-700: #f28a99;
 
   --color-sky-100: #172833;
   --color-sky-800: #9fd0ea;
@@ -29,14 +29,18 @@
   --color-emerald-800: #93d5b0;
   --color-amber-100: #2e2610;
   --color-amber-600: #e0a93a;
-  --color-amber-800: #e8c878;
-  --color-orange-100: #201613;
-  --color-orange-800: #ff9d7c;
+  --color-amber-800: #e6d98a;
+  --color-orange-100: #2a1b0d;
+  --color-orange-800: #ffa94d;
   --color-red-50: #2b1616;
-  --color-red-100: #351a1a;
+  --color-red-100: #5a1420;
   --color-red-600: #e77;
   --color-red-700: #f0a0a0;
-  --color-red-800: #f4b4b4;
+  --color-red-800: #ffd5da;
+
+  /* The deep red of filled buttons; the lighter indigo-500 above is for text on black. */
+  --color-crimson-700: #a1172f;
+  --color-crimson-800: #bb1f3b;
 
   --radius-lg: 8px;
   --radius-xl: 14px;
@@ -73,7 +77,7 @@ body::before {
   inset: 0;
   z-index: -20;
   pointer-events: none;
-  background: radial-gradient(720px 480px at 78% 6%, rgb(95 211 172 / 0.09), transparent 70%);
+  background: radial-gradient(720px 480px at 78% 6%, rgb(161 23 47 / 0.22), transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {

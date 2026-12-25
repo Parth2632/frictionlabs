@@ -11,7 +11,7 @@ export function Button({
   variant?: 'primary' | 'secondary'; type?: 'button' | 'submit'
 }) {
   const style = variant === 'primary'
-    ? 'bg-indigo-600 text-slate-50 hover:bg-indigo-700 disabled:bg-slate-100 disabled:text-slate-400'
+    ? 'bg-crimson-700 text-slate-900 hover:bg-crimson-800 disabled:bg-slate-100 disabled:text-slate-400'
     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400'
   return (
     <button type={type} onClick={onClick} disabled={disabled}

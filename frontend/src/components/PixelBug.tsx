@@ -1,55 +1,36 @@
-// One character per pixel: a antenna, m body, d shade, w eye, p pupil, l feet.
-const HEAD = [
-  '..a......a..',
-  '...a....a...',
-  '...mmmmmm...',
-  '..mmmmmmmm..',
-  '.mwwmmmmwwm.',
-  '.mwpmmmmpwm.',
-  'mmmmmmmmmmmm',
-  'mmmmpmmpmmmm',
-  '.mmmmppmmmm.',
-  '..mmmmmmmm..',
-  '...mmmmmm...',
-  '............',
+// One character per pixel: a antenna, h head, w eye, p pupil, m shell, d spots and seam.
+const ART = [
+  '....a......a....',
+  '.....a....a.....',
+  '.....hhhhhh.....',
+  '....hwwhhwwh....',
+  '....hwphhpwh....',
+  '..mmmhhhhhhmmm..',
+  '.mmmmmmddmmmmmm.',
+  'mmddmmmddmmmddmm',
+  'mmddmmmddmmmddmm',
+  'mmmmmmmddmmmmmmm',
+  '.mmddmmddmmddmm.',
+  '..mmmmmddmmmmm..',
 ]
-const BODY = [
-  '............',
-  '............',
-  '....mmmm....',
-  '..mmmmmmmm..',
-  '.mmmmddmmmm.',
-  '.mmmddddmmm.',
-  '.mmmmddmmmm.',
-  '.mmmmmmmmmm.',
-  '..mmmmmmmm..',
-  '....mmmm....',
-  '...l....l...',
-  '..ll....ll..',
+// Two leg poses, swapped while it walks.
+const LEGS = [
+  ['..l..l....l..l..', '.l...l....l...l.'],
+  ['...l.l....l.l...', '...l..l..l..l...'],
 ]
 const INK: Record<string, string> = {
-  a: '#ff9d7c', m: '#5fd3ac', d: '#2f6b58', w: '#eef2f0', p: '#0b0d0c', l: '#83e3c3',
+  a: '#e8c87a', h: '#4a2a30', w: '#f7f1f2', p: '#0d090a', m: '#c2334a', d: '#14090b', l: '#d9a0a8',
 }
 
-const pixels = (rows: string[], left = 0) => rows.flatMap((row, y) => [...row].map((c, x) =>
-  c === '.' ? null : <rect key={`${left}-${x}-${y}`} x={x + left} y={y} width="1" height="1" fill={INK[c]} />))
+const pixels = (rows: string[], top: number) => rows.flatMap((row, y) => [...row].map((c, x) =>
+  c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y + top} width="1" height="1" fill={INK[c]} />))
 
-/** One piece of the caterpillar. */
-export function Segment({ head, size }: { head: boolean; size: number }) {
+/** Pip the beetle, used for both the mascot and the logo. */
+export default function PixelBug({ width, pose = 0 }: { width: number; pose?: number }) {
   return (
-    <svg viewBox="0 0 12 12" width={size} height={size} shapeRendering="crispEdges" aria-hidden="true">
-      {pixels(head ? HEAD : BODY)}
-    </svg>
-  )
-}
-
-/** The whole caterpillar, small, for the logo. */
-export default function PixelBug({ width }: { width: number }) {
-  return (
-    <svg viewBox="0 0 28 12" width={width} height={(width * 12) / 28} shapeRendering="crispEdges" aria-hidden="true">
-      {pixels(BODY, 0)}
-      {pixels(BODY, 8)}
-      {pixels(HEAD, 16)}
+    <svg viewBox="0 0 16 14" width={width} height={(width * 14) / 16} shapeRendering="crispEdges" aria-hidden="true">
+      {pixels(ART, 0)}
+      {pixels(LEGS[pose], 12)}
     </svg>
   )
 }

@@ -32,7 +32,7 @@ export default function App() {
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
           <a href="#/" className="flex items-center gap-2 text-base font-semibold">
-            <PixelBug width={44} />
+            <PixelBug width={30} />
             <span className="font-display text-lg tracking-tight">Friction<span className="text-indigo-500">Labs</span></span>
           </a>
           <nav className="flex items-center gap-5 text-sm text-slate-600">
