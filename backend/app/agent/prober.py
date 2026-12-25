@@ -222,6 +222,8 @@ class Prober:
             current = self.page.locator('[aria-selected="true"],[aria-current="page"]').first
             current_name = (await current.inner_text()).strip() if await current.count() else ""
             start = await self._state()
+            # A form that was sent ought to be empty afterwards, so note it before clicking.
+            sends = await self._locate(fresh).evaluate("e => !!e.form && e.type === 'submit'")
             change = await self._click(fresh)
             if change is None:
                 continue
@@ -243,7 +245,7 @@ class Prober:
                     back_again = await self._state()
                 except PlaywrightError:
                     pass
-            self._add("navigate", url, mover, change=change, typed=bool(typed), before=start,
+            self._add("navigate", url, mover, change=change, typed=bool(typed) and not sends, before=start,
                       after=away, back=back, returned=back_again)
 
 

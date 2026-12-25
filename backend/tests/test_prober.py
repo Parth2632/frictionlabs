@@ -66,3 +66,10 @@ async def test_controls_inside_a_tab_are_pressed_too(page):
                        'Two</button></div><div id="two" hidden><a href="/export">Export</a></div>',
              "/export": "<p>Your file</p>"}
     assert "dead_end" in await _probe(page, pages)
+
+
+async def test_a_sent_form_coming_back_empty_is_not_lost_data(page):
+    pages = {"/start": '<form action="/thanks"><label>Email <input type="email" name="e" '
+                       'autocomplete="off"></label><button>Subscribe</button></form>',
+             "/thanks": '<p>Thanks</p><a href="/start">Back</a>'}
+    assert "data_loss" not in await _probe(page, pages)
