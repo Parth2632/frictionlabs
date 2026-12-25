@@ -11,6 +11,7 @@ import hashlib
 import json
 import random
 import re
+import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,7 +21,7 @@ from playwright.async_api import Page, async_playwright
 
 ROOT = Path(__file__).resolve().parent
 SITES = ROOT / "benchmark_sites"
-OUT = ROOT / "factory"
+OUT = ROOT / "factory"  # the answer keys
 HOST = "http://factory.test/"
 # Working pages with a form. They were all seen during development; only new sites are blind.
 SOURCES = ["control/index.html", "net_events_clean/register.html", "net_repairs_clean/book.html",
@@ -142,8 +143,33 @@ async def shows_only_when_broken(page: Page, kind: str, path: str, clean: str, b
             and await _observe(page, kind, path, broken) is True)
 
 
+def publish(bug_id: str, source: str, bug: Bug, sites: Path = SITES, keys: Path = OUT) -> dict:
+    """A servable copy of the whole site with the one broken page, and its answer key."""
+    site, page = source.split("/", 1)
+    clean = json.loads((ROOT / "ground_truth" / f"{site}.json").read_text(encoding="utf-8"))
+
+    def moved(text: str) -> str:  # point links at the copy; the fake API stays where it is
+        return re.sub(rf"(?<!/api)/{site}/", f"/factory/{bug_id}/", text)
+
+    folder = sites / "factory" / bug_id
+    shutil.copytree(SITES / site, folder, dirs_exist_ok=True)
+    for path in folder.glob("*.html"):
+        html = bug.html if path.name == page else path.read_text(encoding="utf-8")
+        path.write_text(moved(html), encoding="utf-8")
+    truth = json.loads(moved(json.dumps(clean)))
+    truth["site"] = bug_id
+    truth["bugs"] = [{
+        "id": f"{bug_id}-01", "page": f"/factory/{bug_id}/{page}", "element": bug.key["element"],
+        "element_keywords": bug.key["element_keywords"], "category": bug.key["category"],
+        "severity": 3, "description": f"{bug.key['kind']} on {bug.key['element']}",
+    }]
+    keys.mkdir(parents=True, exist_ok=True)
+    (keys / f"{bug_id}.json").write_text(json.dumps(truth, indent=2), encoding="utf-8")
+    return truth
+
+
 async def build(seeds: int) -> list[dict]:
-    """Every proven bug, with its broken page written under eval/factory/."""
+    """Every proven bug, published under benchmark_sites/factory/ with its key in eval/factory/."""
     keys, seen = [], set()
     async with async_playwright() as p:
         browser = await p.chromium.launch()
@@ -159,8 +185,7 @@ async def build(seeds: int) -> list[dict]:
                     if not await shows_only_when_broken(page, kind, source, clean, bug.html):
                         continue
                     name = f"{source.removesuffix('.html').replace('/', '-')}-{kind}-{seed}"
-                    OUT.mkdir(exist_ok=True)
-                    (OUT / f"{name}.html").write_text(bug.html, encoding="utf-8")
+                    publish(name, source, bug)
                     keys.append(bug.key | {"id": name, "split": split(source, kind, seed)})
         await browser.close()
     if keys:

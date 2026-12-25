@@ -69,6 +69,18 @@ class QuotaExhausted(Exception):
     pass
 
 
+def truth_path(site: str) -> Path:
+    """Hand-written answer keys, or the ones the bug factory generated."""
+    path = EVAL / "ground_truth" / f"{site}.json"
+    return path if path.exists() else EVAL / "factory" / f"{site}.json"
+
+
+def factory_sites() -> list[str]:
+    """Every proven broken copy, then the untouched sites they were made from."""
+    keys = json.loads((EVAL / "factory" / "keys.json").read_text(encoding="utf-8"))
+    return [k["id"] for k in keys] + sorted({k["page"].split("/")[1] for k in keys})
+
+
 def success_met(success: dict, final_url: str, final_text: str) -> bool:
     if success.get("url_contains") and success["url_contains"] in final_url:
         return True
@@ -157,7 +169,7 @@ def cached_or_run(path: Path, args, **kw) -> dict | None:
 def run_planted(args, model_spec, strategy, suite="planted", sites=PLANTED_SITES):
     keys = args.personas.split(",")
     for site in sites:
-        gt = json.loads((EVAL / "ground_truth" / f"{site}.json").read_text(encoding="utf-8"))
+        gt = json.loads(truth_path(site).read_text(encoding="utf-8"))
         tag = f"{len(keys)}p{args.max_steps}s-{'+'.join(keys)}"
         path = cache_path(suite, site, model_spec, strategy, tag)
         print(f"[{suite}] {site} | {model_spec} | {strategy}" + ("  (cached)" if path.exists() else ""))
@@ -177,7 +189,7 @@ def run_v2(args, model_spec, strategy):
                    ("phone-persona+vision", True, [MOBILE_PERSONA])],
     }
     for site in args.v2_sites.split(","):
-        gt = json.loads((EVAL / "ground_truth" / f"{site}.json").read_text(encoding="utf-8"))
+        gt = json.loads(truth_path(site).read_text(encoding="utf-8"))
         for variant, vision, persona_keys in variants[site]:
             if (vision and model_spec.startswith("ollama:")
                     and model_spec != f"ollama:{get_settings().ollama_vision_model}"):
@@ -243,7 +255,7 @@ def _merge(recs: list[dict]) -> dict:
 def _planted_row(model, strategy, panel, sites) -> dict | None:
     scores, control, ppl = [], [], []
     for site, rec in sites.items():
-        gt = json.loads((EVAL / "ground_truth" / f"{site}.json").read_text(encoding="utf-8"))
+        gt = json.loads(truth_path(site).read_text(encoding="utf-8"))
         ppl += rec["personas"]
         if not gt["bugs"]:
             control.append(len(rec["issues"]))
@@ -262,7 +274,7 @@ def _planted_row(model, strategy, panel, sites) -> dict | None:
         "avg_tokens_per_persona": round(sum(p["tokens"] for p in ppl) / n),
         "ambiguous": [a for s in scores for a in s.ambiguous],
         "missed": {s.site: sorted({b["id"] for b in json.loads(
-            (EVAL / "ground_truth" / f"{s.site}.json").read_text(encoding="utf-8"))["bugs"]}
+            truth_path(s.site).read_text(encoding="utf-8"))["bugs"]}
             - set(s.detected)) for s in scores},
     }
 
@@ -312,7 +324,7 @@ def v2_rows(records) -> list[dict]:
     for r in sorted((r for r in records if r["suite"] == "v2" and not r.get("error")),
                     key=lambda r: (r["site"], r["model"])):
         site, variant = r["site"].split("-", 1)
-        gt = json.loads((EVAL / "ground_truth" / f"{site}.json").read_text(encoding="utf-8"))
+        gt = json.loads(truth_path(site).read_text(encoding="utf-8"))
         bugs = [Bug(b["id"], b["page"], b["category"], b["element_keywords"]) for b in gt["bugs"]]
         score = score_site(site, bugs, to_issues(r))
         ppl = r["personas"]
@@ -479,6 +491,7 @@ def main():
         args.dry_run = True
 
     every = ["planted", "v2", "real", "personalization", "holdout", "devtools", "shops"]
+    # "factory" is not part of "all": its sites exist only after eval/bug_factory.py has run.
     suites = every if args.suite == "all" else [args.suite]
     try:
         for model in args.models.split(","):
@@ -487,8 +500,11 @@ def main():
                     holdout = functools.partial(run_planted, suite="holdout", sites=HOLDOUT_SITES)
                     devtools = functools.partial(run_planted, suite="devtools", sites=DEVTOOLS_SITES)
                     shops = functools.partial(run_planted, suite="shops", sites=SHOP_SITES)
+                    def factory(a, m, s):
+                        run_planted(a, m, s, suite="factory", sites=factory_sites())
+
                     {"planted": run_planted, "v2": run_v2, "real": run_real, "holdout": holdout,
-                     "devtools": devtools, "shops": shops,
+                     "devtools": devtools, "shops": shops, "factory": factory,
                      "personalization": run_personalization}[suite](args, model, strategy)
     except QuotaExhausted:
         pass

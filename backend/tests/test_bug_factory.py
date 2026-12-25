@@ -5,7 +5,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "eval"))
 
-from bug_factory import MUTATIONS, SITES, make, shows_only_when_broken, split  # noqa: E402
+from bug_factory import (  # noqa: E402
+    MUTATIONS,
+    SITES,
+    Bug,
+    make,
+    publish,
+    shows_only_when_broken,
+    split,
+)
 
 PAGE = "control/index.html"
 HTML = (SITES / PAGE).read_text(encoding="utf-8")
@@ -38,3 +46,16 @@ def test_every_bug_lands_in_one_fixed_split():
     names = [split("control/index.html", "hidden_error", seed) for seed in range(40)]
     assert set(names) == {"tuning", "unseen"}
     assert names == [split("control/index.html", "hidden_error", seed) for seed in range(40)]
+
+
+def test_a_published_copy_links_to_itself_and_keeps_the_api(tmp_path):
+    html = '<a href="/control/">x</a><script>const api = "/api/control/";</script>'
+    bug = Bug(html, make("disabled_button", PAGE, 1).key)
+    truth = publish("b1", PAGE, bug, sites=tmp_path / "sites", keys=tmp_path / "keys")
+    page = (tmp_path / "sites" / "factory" / "b1" / "index.html").read_text(encoding="utf-8")
+    assert '"/factory/b1/"' in page and '"/api/control/"' in page
+    assert (tmp_path / "sites" / "factory" / "b1" / "thanks.html").is_file()
+    assert truth["start_path"] == "/factory/b1/" and truth["goal"].startswith("Subscribe")
+    assert truth["success"]["url_contains"] == "/factory/b1/thanks.html"
+    assert truth["bugs"][0]["page"] == "/factory/b1/index.html"
+    assert (tmp_path / "keys" / "b1.json").is_file()

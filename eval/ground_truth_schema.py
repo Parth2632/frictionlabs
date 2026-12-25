@@ -143,7 +143,7 @@ def check_consistency(gt_dir: Path, sites_dir: Path) -> list[str]:
     # No planted-bug attributes may exist in a folder with no ground-truth entry (e.g. a typo'd
     # site name), and the control must be genuinely clean.
     for folder in sites_dir.iterdir():
-        if folder.is_dir() and folder.name not in truth and folder.name != "assets":
+        if folder.is_dir() and folder.name not in truth and folder.name not in ("assets", "factory"):
             problems.append(f"{folder.name}: site folder has no ground-truth file")
     control = truth.get("control")
     if control is None:
