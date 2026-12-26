@@ -129,7 +129,7 @@ export default function NewTest() {
             {!ready && <span className="text-xs text-slate-500">Testers need all three fields. A quick check needs only the URL.</span>}
           </div>
           <p className="text-xs text-slate-500">
-            A quick check has no testers. It reads up to 8 pages with code, in under a minute on a small demo site and about 4 minutes on a larger public one. It found about
+            A quick check has no testers. It reads up to 8 pages with code, in under a minute on a small demo site and 4 to 6 minutes on a larger public one. It found about
             half of the bugs we planted on demo sites, against about seven in ten with testers.
           </p>
           <p className="text-xs text-slate-500">
