@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 112,
-  "seconds": 68,
+  "test_run_id": 550,
+  "seconds": 151,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 10610,
+      "tokens": 11576,
       "goal_reached": false
     }
   ],
-  "tokens": 10610,
+  "tokens": 11576,
   "traits": [
     {
       "device": "desktop",
@@ -27,5 +27,14 @@
       "accessibility_needs": "none"
     }
   ],
-  "issues": []
+  "issues": [
+    {
+      "page": "/",
+      "category": "low_contrast",
+      "element": "a[href$=\"login\"]",
+      "description": "Page check: Elements must meet minimum color contrast ratio thresholds. 63 on this page, seen on 4 pages.",
+      "personas": [],
+      "severity": 3
+    }
+  ]
 }

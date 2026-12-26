@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 125,
-  "seconds": 64,
+  "test_run_id": 563,
+  "seconds": 61,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "blocked",
-      "steps": 6,
-      "tokens": 11916,
+      "steps": 3,
+      "tokens": 6445,
       "goal_reached": false
     }
   ],
-  "tokens": 11916,
+  "tokens": 6445,
   "traits": [
     {
       "device": "desktop",
@@ -29,14 +29,20 @@
   ],
   "issues": [
     {
-      "page": "/search/",
-      "category": "access_barrier",
-      "element": "captcha on /search/",
-      "description": "The page asks to prove you are human (CAPTCHA).",
-      "personas": [
-        "Priya (first-year student)"
-      ],
-      "severity": 4
+      "page": "/",
+      "category": "dead_end",
+      "element": "link \"browse projects\"",
+      "description": "Found by probe: link \"browse projects\" leads to a page with nothing to click.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/",
+      "category": "low_contrast",
+      "element": ".footer__tagline",
+      "description": "Page check: Elements must meet minimum color contrast ratio thresholds. 14 on this page.",
+      "personas": [],
+      "severity": 3
     }
   ]
 }

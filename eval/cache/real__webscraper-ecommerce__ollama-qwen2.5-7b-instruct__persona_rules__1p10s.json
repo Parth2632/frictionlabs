@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 114,
-  "seconds": 72,
+  "test_run_id": 552,
+  "seconds": 134,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 11478,
-      "goal_reached": true
+      "tokens": 11795,
+      "goal_reached": false
     }
   ],
-  "tokens": 11478,
+  "tokens": 11795,
   "traits": [
     {
       "device": "desktop",
@@ -27,5 +27,24 @@
       "accessibility_needs": "none"
     }
   ],
-  "issues": []
+  "issues": [
+    {
+      "page": "/test-sites/e-commerce/static/product/40",
+      "category": "obscured_element",
+      "element": "button \"Products\"",
+      "description": "The button \"Products\" could not be clicked because another element is on top of it (<h2 class=\"v2-footer__heading\">\u2026</h2>).",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/test-sites/e-commerce/static",
+      "category": "low_contrast",
+      "element": "a[href$=\"static\"] > span[itemprop=\"name\"]",
+      "description": "Page check: Elements must meet minimum color contrast ratio thresholds. 7 on this page, seen on 2 pages.",
+      "personas": [],
+      "severity": 3
+    }
+  ]
 }

@@ -4,25 +4,25 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 149,
-  "seconds": 214,
+  "test_run_id": 540,
+  "seconds": 108,
   "personas": [
     {
       "name": "Priya (first-year student)",
-      "outcome": "budget_exceeded",
-      "steps": 11,
-      "tokens": 14356,
-      "goal_reached": false
+      "outcome": "completed",
+      "steps": 5,
+      "tokens": 5533,
+      "goal_reached": true
     },
     {
       "name": "Dev (curious explorer)",
-      "outcome": "budget_exceeded",
-      "steps": 18,
-      "tokens": 27222,
-      "goal_reached": false
+      "outcome": "completed",
+      "steps": 7,
+      "tokens": 10345,
+      "goal_reached": true
     }
   ],
-  "tokens": 41578,
+  "tokens": 15878,
   "traits": [
     {
       "device": "desktop",
@@ -44,17 +44,5 @@
       "accessibility_needs": "none"
     }
   ],
-  "issues": [
-    {
-      "page": "/control/",
-      "category": "misleading_label",
-      "element": "button 'Subscribe to newsletter'",
-      "description": "Clicked the button, but the page did not change to the thanks page.",
-      "personas": [
-        "Dev (curious explorer)",
-        "Priya (first-year student)"
-      ],
-      "severity": 4
-    }
-  ]
+  "issues": []
 }

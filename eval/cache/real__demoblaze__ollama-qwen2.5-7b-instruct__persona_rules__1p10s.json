@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 115,
-  "seconds": 69,
+  "test_run_id": 553,
+  "seconds": 102,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 9896,
+      "tokens": 9319,
       "goal_reached": true
     }
   ],
-  "tokens": 9896,
+  "tokens": 9319,
   "traits": [
     {
       "device": "desktop",
@@ -39,14 +39,28 @@
       "severity": 3
     },
     {
-      "page": "/prod.html",
-      "category": "broken_navigation",
-      "element": "browser Back and tabs",
-      "description": "Going back changed the address but not the content on screen.",
-      "personas": [
-        "Priya (first-year student)"
-      ],
+      "page": "/",
+      "category": "low_contrast",
+      "element": ".col-md-6.mb-4.col-lg-4:nth-child(1) > .card.h-100 > .card-block > h5",
+      "description": "Page check: Elements must meet minimum color contrast ratio thresholds. 18 on this page, seen on 2 pages.",
+      "personas": [],
       "severity": 3
+    },
+    {
+      "page": "/",
+      "category": "broken_navigation",
+      "element": "link \"PRODUCT STORE\"",
+      "description": "Found by probe: after link \"PRODUCT STORE\", Back changed the address but not what is on screen.",
+      "personas": [],
+      "severity": 2
+    },
+    {
+      "page": "/",
+      "category": "missing_alt_text",
+      "element": "#nava > img[width=\"50\"][height=\"50\"][src=\"blazemeter-favicon-512x512.png\"]",
+      "description": "Page check: Images must have alternative text. 2 on this page, seen on 3 pages.",
+      "personas": [],
+      "severity": 2
     }
   ]
 }

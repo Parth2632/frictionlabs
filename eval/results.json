@@ -298,41 +298,6 @@
       "avg_tokens_per_persona": 22898,
       "ambiguous": [
         {
-          "bug": "checkout-02",
-          "page": "/checkout/shipping.html",
-          "category": "misleading_label",
-          "element": "button 'Continue to review'",
-          "judge_says_match": null
-        },
-        {
-          "bug": "checkout-06",
-          "page": "/checkout/gift.html",
-          "category": "dead_end",
-          "element": "page with no links, buttons or fields",
-          "judge_says_match": null
-        },
-        {
-          "bug": "checkout-05",
-          "page": "/checkout/gift.html",
-          "category": "data_loss",
-          "element": "control",
-          "judge_says_match": null
-        },
-        {
-          "bug": "checkout-02",
-          "page": "/checkout/shipping.html",
-          "category": "misleading_label",
-          "element": "button 'Continue to review'",
-          "judge_says_match": null
-        },
-        {
-          "bug": "checkout-04",
-          "page": "/checkout/shipping.html",
-          "category": "misleading_label",
-          "element": "button 'Continue to review'",
-          "judge_says_match": null
-        },
-        {
           "bug": "signup-04",
           "page": "/signup/profile.html",
           "category": "misleading_label",
@@ -366,18 +331,53 @@
           "category": "misleading_label",
           "element": "Finish button",
           "judge_says_match": null
+        },
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-06",
+          "page": "/checkout/gift.html",
+          "category": "dead_end",
+          "element": "page with no links, buttons or fields",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-05",
+          "page": "/checkout/gift.html",
+          "category": "data_loss",
+          "element": "control",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-02",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
+        },
+        {
+          "bug": "checkout-04",
+          "page": "/checkout/shipping.html",
+          "category": "misleading_label",
+          "element": "button 'Continue to review'",
+          "judge_says_match": null
         }
       ],
       "missed": {
+        "signup": [
+          "signup-03",
+          "signup-06"
+        ],
         "checkout": [
           "checkout-02",
           "checkout-03",
           "checkout-05",
           "checkout-06"
-        ],
-        "signup": [
-          "signup-03",
-          "signup-06"
         ]
       }
     },
@@ -691,18 +691,18 @@
         }
       ],
       "missed": {
-        "checkout": [
-          "checkout-02",
-          "checkout-03",
-          "checkout-05",
-          "checkout-06"
-        ],
         "signup": [
           "signup-02",
           "signup-03",
           "signup-04",
           "signup-05",
           "signup-06"
+        ],
+        "checkout": [
+          "checkout-02",
+          "checkout-03",
+          "checkout-05",
+          "checkout-06"
         ],
         "settings": [
           "settings-02",
@@ -785,60 +785,32 @@
         "signup"
       ],
       "bugs": 18,
-      "bugs_found": 7,
-      "recall": 0.389,
-      "precision": 0.636,
-      "findings": 11,
-      "true_positive_findings": 7,
-      "fp_rate": 1.0,
+      "bugs_found": 13,
+      "recall": 0.722,
+      "precision": 1.0,
+      "findings": 19,
+      "true_positive_findings": 19,
+      "fp_rate": 0.0,
       "per_persona_detection": {
-        "Dev (curious explorer)": 0.389,
+        "Dev (curious explorer)": 0.222,
         "Priya (first-year student)": 0.278
       },
-      "ambiguous_pairs": 3,
-      "completion_rate": 0.0,
-      "avg_steps": 14.5,
-      "avg_tokens_per_persona": 21296,
-      "ambiguous": [
-        {
-          "bug": "checkout-02",
-          "page": "/checkout/shipping.html",
-          "category": "misleading_label",
-          "element": "button 'Continue to review'",
-          "judge_says_match": null
-        },
-        {
-          "bug": "settings-02",
-          "page": "/settings/",
-          "category": "misleading_label",
-          "element": "button 'Save changes'",
-          "judge_says_match": null
-        },
-        {
-          "bug": "signup-04",
-          "page": "/signup/profile.html",
-          "category": "misleading_label",
-          "element": "button 'Finish'",
-          "judge_says_match": null
-        }
-      ],
+      "ambiguous_pairs": 0,
+      "completion_rate": 0.5,
+      "avg_steps": 9.5,
+      "avg_tokens_per_persona": 14100,
+      "ambiguous": [],
       "missed": {
         "checkout": [
           "checkout-02",
-          "checkout-03",
-          "checkout-05",
-          "checkout-06"
+          "checkout-03"
         ],
         "settings": [
-          "settings-02",
-          "settings-03",
-          "settings-04",
-          "settings-06"
+          "settings-01",
+          "settings-02"
         ],
         "signup": [
-          "signup-03",
-          "signup-04",
-          "signup-06"
+          "signup-04"
         ]
       }
     }
@@ -877,10 +849,10 @@
       "strategy": "persona_rules",
       "sites": 16,
       "site_errors": 2,
-      "completed": 6,
-      "completion_rate": 0.429,
-      "avg_steps": 6.0,
-      "avg_tokens": 12198,
+      "completed": 7,
+      "completion_rate": 0.5,
+      "avg_steps": 5.8,
+      "avg_tokens": 12181,
       "per_site": {
         "archive-org": "budget_exceeded",
         "automationexercise": "RobotsDisallowed: robots.txt disallows https://automationexercise.com/",
@@ -888,15 +860,15 @@
         "demoblaze": "ok",
         "example-com": "ok",
         "gov-uk": "ok",
-        "hacker-news": "budget_exceeded",
+        "hacker-news": "ok",
         "httpbin-form": "budget_exceeded",
         "mdn": "budget_exceeded",
         "openlibrary": "budget_exceeded",
         "pypi": "blocked",
-        "python-docs": "budget_exceeded",
+        "python-docs": "ok",
         "quotes-toscrape": "budget_exceeded",
         "the-internet": "ok",
-        "webscraper-ecommerce": "ok",
+        "webscraper-ecommerce": "budget_exceeded",
         "wikipedia": "RobotsDisallowed: robots.txt disallows https://en.wikipedia.org/wiki/Main_Page"
       }
     }
@@ -1055,30 +1027,30 @@
         "holdout_library"
       ],
       "bugs": 8,
-      "bugs_found": 0,
-      "recall": 0.0,
-      "precision": 0.0,
-      "findings": 2,
-      "true_positive_findings": 0,
+      "bugs_found": 3,
+      "recall": 0.375,
+      "precision": 0.875,
+      "findings": 8,
+      "true_positive_findings": 7,
       "fp_rate": null,
-      "per_persona_detection": {},
+      "per_persona_detection": {
+        "Dev (curious explorer)": 0.375,
+        "Priya (first-year student)": 0.375
+      },
       "ambiguous_pairs": 0,
       "completion_rate": 0.0,
       "avg_steps": 14.5,
-      "avg_tokens_per_persona": 23653,
+      "avg_tokens_per_persona": 24412,
       "ambiguous": [],
       "missed": {
         "holdout_clinic": [
           "holdout_clinic-back-skips-step",
           "holdout_clinic-newcomer-page-stuck",
-          "holdout_clinic-save-actually-books",
-          "holdout_clinic-unexplained-rejection"
+          "holdout_clinic-save-actually-books"
         ],
         "holdout_library": [
-          "holdout_library-address-wiped",
           "holdout_library-back-goes-home",
-          "holdout_library-bookmark-button",
-          "holdout_library-branch-tucked-away"
+          "holdout_library-bookmark-button"
         ]
       }
     }

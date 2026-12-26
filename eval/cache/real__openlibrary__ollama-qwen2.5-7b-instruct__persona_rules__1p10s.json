@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 122,
-  "seconds": 98,
+  "test_run_id": 560,
+  "seconds": 170,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 16131,
+      "tokens": 16417,
       "goal_reached": false
     }
   ],
-  "tokens": 16131,
+  "tokens": 16417,
   "traits": [
     {
       "device": "desktop",
@@ -40,12 +40,10 @@
     },
     {
       "page": "/",
-      "category": "unlabelled_control",
-      "element": "link with no accessible name near \"Donate\"",
-      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Donate\").",
-      "personas": [
-        "Priya (first-year student)"
-      ],
+      "category": "low_contrast",
+      "element": "#genre-featured-books-we-love > .carousel-skeleton > .carousel-section[aria-hidden=\"true\"] > .carousel-section-header--i",
+      "description": "Page check: Elements must meet minimum color contrast ratio thresholds. 3 on this page.",
+      "personas": [],
       "severity": 3
     }
   ]

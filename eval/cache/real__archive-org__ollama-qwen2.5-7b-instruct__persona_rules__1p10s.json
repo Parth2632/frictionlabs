@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 126,
-  "seconds": 54,
+  "test_run_id": 564,
+  "seconds": 52,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 7211,
+      "tokens": 7646,
       "goal_reached": false
     }
   ],
-  "tokens": 7211,
+  "tokens": 7646,
   "traits": [
     {
       "device": "desktop",
@@ -27,16 +27,5 @@
       "accessibility_needs": "none"
     }
   ],
-  "issues": [
-    {
-      "page": "/",
-      "category": "dead_end",
-      "element": "page with no links, buttons or fields",
-      "description": "The page has no links, buttons or fields, so there is no way forward or out except the browser's Back button.",
-      "personas": [
-        "Priya (first-year student)"
-      ],
-      "severity": 4
-    }
-  ]
+  "issues": []
 }

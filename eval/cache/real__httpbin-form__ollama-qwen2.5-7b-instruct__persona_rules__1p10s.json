@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 119,
-  "seconds": 58,
+  "test_run_id": 557,
+  "seconds": 49,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 7942,
+      "tokens": 8465,
       "goal_reached": false
     }
   ],
-  "tokens": 7942,
+  "tokens": 8465,
   "traits": [
     {
       "device": "desktop",
@@ -30,13 +30,19 @@
   "issues": [
     {
       "page": "/forms/post",
-      "category": "misleading_label",
-      "element": "the radio button 'Large'",
-      "description": "The label 'Large' was clicked three times, but the pizza size did not change and remained unselected.",
-      "personas": [
-        "Priya (first-year student)"
-      ],
-      "severity": 4
+      "category": "accessibility_rule",
+      "element": "html",
+      "description": "Page check: Documents must have <title> element to aid in navigation. 1 on this page.",
+      "personas": [],
+      "severity": 1
+    },
+    {
+      "page": "/forms/post",
+      "category": "accessibility_rule",
+      "element": "html",
+      "description": "Page check: <html> element must have a lang attribute. 1 on this page.",
+      "personas": [],
+      "severity": 1
     }
   ]
 }

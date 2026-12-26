@@ -4,25 +4,25 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 147,
-  "seconds": 236,
+  "test_run_id": 538,
+  "seconds": 274,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 11,
-      "tokens": 15145,
+      "tokens": 16084,
       "goal_reached": false
     },
     {
       "name": "Dev (curious explorer)",
       "outcome": "budget_exceeded",
       "steps": 18,
-      "tokens": 29706,
+      "tokens": 30569,
       "goal_reached": false
     }
   ],
-  "tokens": 44851,
+  "tokens": 46653,
   "traits": [
     {
       "device": "desktop",
@@ -46,17 +46,6 @@
   ],
   "issues": [
     {
-      "page": "/checkout/shipping.html",
-      "category": "misleading_label",
-      "element": "button 'Continue to review'",
-      "description": "The button promised to continue to the next step, but the page did not change.",
-      "personas": [
-        "Dev (curious explorer)",
-        "Priya (first-year student)"
-      ],
-      "severity": 4
-    },
-    {
       "page": "/checkout/",
       "category": "unlabelled_control",
       "element": "button with no accessible name near \"+\"",
@@ -77,6 +66,38 @@
         "Priya (first-year student)"
       ],
       "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "vague_error",
+      "element": "button \"Continue to review\"",
+      "description": "Found by probe: the only message is \"Invalid input.\", which does not say what is wrong.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "data_loss",
+      "element": "link \"ShopMini\"",
+      "description": "Found by probe: leaving by link \"ShopMini\" and coming back lost what was typed into Full name, Address, City, PIN code, Phone number.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "dead_end",
+      "element": "link \"Add gift options\"",
+      "description": "Found by probe: link \"Add gift options\" leads to a page with nothing to click.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "data_loss",
+      "element": "link \"Add gift options\"",
+      "description": "Found by probe: leaving by link \"Add gift options\" and coming back lost what was typed into Full name, Address, City, PIN code, Phone number.",
+      "personas": [],
+      "severity": 3
     }
   ]
 }

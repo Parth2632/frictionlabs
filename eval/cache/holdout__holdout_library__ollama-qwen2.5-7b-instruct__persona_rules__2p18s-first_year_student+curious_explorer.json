@@ -4,25 +4,25 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 150,
-  "seconds": 245,
+  "test_run_id": 534,
+  "seconds": 302,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 11,
-      "tokens": 16203,
+      "tokens": 17347,
       "goal_reached": false
     },
     {
       "name": "Dev (curious explorer)",
       "outcome": "budget_exceeded",
       "steps": 18,
-      "tokens": 30165,
+      "tokens": 30519,
       "goal_reached": false
     }
   ],
-  "tokens": 46368,
+  "tokens": 47866,
   "traits": [
     {
       "device": "desktop",
@@ -47,9 +47,50 @@
   "issues": [
     {
       "page": "/holdout_library/join.html",
-      "category": "misleading_label",
-      "element": "the button 'Create my membership'",
-      "description": "The button was clicked, but the page did not change as expected.",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Please pick a home branch before joining.\"",
+      "description": "The error \"Please pick a home branch before joining.\" mentions before, branch, home, joining, pick, which is not visible anywhere on the page.",
+      "personas": [
+        "Priya (first-year student)",
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "control",
+      "description": "Text typed into \"Street address\" was lost after using control; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "button \"Create my membership\"",
+      "description": "Text typed into \"Street address\" was lost after using button \"Create my membership\"; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "dropdown \"Membership type\"",
+      "description": "Text typed into \"Street address\" was lost after using dropdown \"Membership type\"; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "textbox \"Street address\"",
+      "description": "Text typed into \"Street address\" was lost after using textbox \"Street address\"; the persona had to type it again.",
       "personas": [
         "Priya (first-year student)"
       ],

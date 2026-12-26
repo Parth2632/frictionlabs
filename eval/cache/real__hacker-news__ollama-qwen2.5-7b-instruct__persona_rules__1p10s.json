@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 121,
-  "seconds": 85,
+  "test_run_id": 559,
+  "seconds": 150,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 16618,
-      "goal_reached": false
+      "tokens": 16902,
+      "goal_reached": true
     }
   ],
-  "tokens": 16618,
+  "tokens": 16902,
   "traits": [
     {
       "device": "desktop",
@@ -31,8 +31,8 @@
     {
       "page": "/",
       "category": "unlabelled_control",
-      "element": "14 links with no accessible name (near: \"1.\"; \"10.\"; \"11.\"; \"12.\")",
-      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"unknown position\").",
+      "element": "link with no accessible name",
+      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does.",
       "personas": [
         "Priya (first-year student)"
       ],
@@ -41,12 +41,28 @@
     {
       "page": "/newest",
       "category": "unlabelled_control",
-      "element": "11 links with no accessible name (near: \"1.\"; \"10.\"; \"2.\"; \"3.\")",
-      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"unknown position\").",
+      "element": "link with no accessible name",
+      "description": "A link has no name, so a screen reader or a text-only reader cannot tell what it does.",
       "personas": [
         "Priya (first-year student)"
       ],
       "severity": 3
+    },
+    {
+      "page": "/",
+      "category": "low_contrast",
+      "element": "td:nth-child(2) > .pagetop",
+      "description": "Page check: Elements must meet minimum color contrast ratio thresholds. 189 on this page, seen on 2 pages.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/",
+      "category": "missing_alt_text",
+      "element": "img[src$=\"y18t.svg\"]",
+      "description": "Page check: Images must have alternative text. 2 on this page, seen on 2 pages.",
+      "personas": [],
+      "severity": 2
     }
   ]
 }

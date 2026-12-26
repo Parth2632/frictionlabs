@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 111,
-  "seconds": 94,
+  "test_run_id": 549,
+  "seconds": 283,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 13745,
+      "tokens": 13872,
       "goal_reached": true
     }
   ],
-  "tokens": 13745,
+  "tokens": 13872,
   "traits": [
     {
       "device": "desktop",
@@ -27,5 +27,88 @@
       "accessibility_needs": "none"
     }
   ],
-  "issues": []
+  "issues": [
+    {
+      "page": "/",
+      "category": "code_error",
+      "element": "the page's script",
+      "description": "The page raised an error: Mixed Content: The page at 'https://books.toscrape.com/' was loaded over HTTPS, but requested an insecure script 'http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js'. This request has bee (seen around using link \"Books\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/",
+      "category": "code_error",
+      "element": "the page's script",
+      "description": "The page raised an error: Mixed Content: The page at 'https://books.toscrape.com/catalogue/category/books_1/index.html' was loaded over HTTPS, but requested an insecure script 'http://ajax.googleapis.com/ajax/libs/jquery/1.9.1 (seen around using link \"Books\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/catalogue/category/books_1/",
+      "category": "code_error",
+      "element": "the page's script",
+      "description": "The page raised an error: Mixed Content: The page at 'https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html' was loaded over HTTPS, but requested an insecure script 'http://ajax.googleapis.com/ajax/libs/jqu (seen around using link \"A Light in the Attic\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/catalogue/a-light-in-the-attic_1000/",
+      "category": "code_error",
+      "element": "the page's script",
+      "description": "The page raised an error: Mixed Content: The page at 'https://books.toscrape.com/catalogue/category/books/poetry_23/index.html' was loaded over HTTPS, but requested an insecure script 'http://ajax.googleapis.com/ajax/libs/jque (seen around using link \"Poetry\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/catalogue/a-light-in-the-attic_1000/",
+      "category": "code_error",
+      "element": "the page's script",
+      "description": "The page raised an error: Mixed Content: The page at 'https://books.toscrape.com/index.html' was loaded over HTTPS, but requested an insecure script 'http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js'. This reque (seen around using link \"Home\").",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/",
+      "category": "low_contrast",
+      "element": "small",
+      "description": "Page check: Elements must meet minimum color contrast ratio thresholds. 135 on this page, seen on 3 pages.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/",
+      "category": "code_error",
+      "element": "link \"Tipping the Velvet\"",
+      "description": "Found by probe: using link \"Tipping the Velvet\" raised a script error: Mixed Content: The page at 'https://books.toscrape.com/catalogue/tipping-the-velvet_999/index.html' was loaded over HTTPS, but requested an insecure script 'http://ajax.googleapis.com/ajax/libs/jquery.",
+      "personas": [],
+      "severity": 2
+    },
+    {
+      "page": "/",
+      "category": "code_error",
+      "element": "link \"Soumission\"",
+      "description": "Found by probe: using link \"Soumission\" raised a script error: Mixed Content: The page at 'https://books.toscrape.com/catalogue/soumission_998/index.html' was loaded over HTTPS, but requested an insecure script 'http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/j.",
+      "personas": [],
+      "severity": 2
+    },
+    {
+      "page": "/",
+      "category": "code_error",
+      "element": "link \"Sharp Objects\"",
+      "description": "Found by probe: using link \"Sharp Objects\" raised a script error: Mixed Content: The page at 'https://books.toscrape.com/catalogue/sharp-objects_997/index.html' was loaded over HTTPS, but requested an insecure script 'http://ajax.googleapis.com/ajax/libs/jquery/1.9..",
+      "personas": [],
+      "severity": 2
+    }
+  ]
 }

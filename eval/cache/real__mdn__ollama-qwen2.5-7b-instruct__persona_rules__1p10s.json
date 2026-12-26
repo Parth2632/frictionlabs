@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 124,
-  "seconds": 74,
+  "test_run_id": 562,
+  "seconds": 83,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 15993,
+      "tokens": 16616,
       "goal_reached": false
     }
   ],
-  "tokens": 15993,
+  "tokens": 16616,
   "traits": [
     {
       "device": "desktop",

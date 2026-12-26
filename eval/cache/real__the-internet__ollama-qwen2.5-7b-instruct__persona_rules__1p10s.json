@@ -4,18 +4,18 @@
   "model": "ollama:qwen2.5:7b-instruct",
   "strategy": "persona_rules",
   "vision": false,
-  "test_run_id": 113,
-  "seconds": 78,
+  "test_run_id": 551,
+  "seconds": 135,
   "personas": [
     {
       "name": "Priya (first-year student)",
       "outcome": "budget_exceeded",
       "steps": 6,
-      "tokens": 8785,
+      "tokens": 9204,
       "goal_reached": true
     }
   ],
-  "tokens": 8785,
+  "tokens": 9204,
   "traits": [
     {
       "device": "desktop",
@@ -30,22 +30,20 @@
   "issues": [
     {
       "page": "/checkboxes",
-      "category": "misleading_label",
-      "element": "checkbox",
-      "description": "The checkbox was clicked, but the page did not update to show the selection.",
-      "personas": [
-        "Priya (first-year student)"
-      ],
-      "severity": 4
-    },
-    {
-      "page": "/checkboxes",
       "category": "unlabelled_control",
       "element": "checkbox with no accessible name near \"Checkboxes\"",
       "description": "A checkbox has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"Checkboxes\").",
       "personas": [
         "Priya (first-year student)"
       ],
+      "severity": 3
+    },
+    {
+      "page": "/",
+      "category": "dead_end",
+      "element": "link \"Basic Auth\"",
+      "description": "Found by probe: link \"Basic Auth\" leads to a page with nothing to click.",
+      "personas": [],
       "severity": 3
     }
   ]
