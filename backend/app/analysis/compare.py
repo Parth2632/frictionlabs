@@ -104,6 +104,15 @@ def compare(expected: str, record: dict, control: str) -> Verdict | None:
     return None
 
 
+def control_name(target: dict) -> str:
+    """The control as a finding names it. One without a name is said to have none."""
+    role = target.get("role", "control")
+    if target.get("name"):
+        return f'{role} "{target["name"]}"'
+    near = f' near "{target["context"]}"' if target.get("context") else ""
+    return f"{role} with no accessible name{near}"
+
+
 def predicted_findings(db: Session, test_run_id: int) -> list[Finding]:
     """Findings from comparing predictions with records."""
     findings = []
@@ -117,7 +126,7 @@ def predicted_findings(db: Session, test_run_id: int) -> list[Finding]:
             if not clicked or expected not in EXPECTATIONS or not record:
                 continue
             target = signals.get("target") or {}
-            control = f'{target.get("role", "control")} "{target.get("name", "")}"'
+            control = control_name(target)
             if verdict := compare(expected, record, control):
                 findings.append(Finding(run_id, step.id, norm_page(step.url), verdict.category,
                                         control, verdict.description, control.lower()))

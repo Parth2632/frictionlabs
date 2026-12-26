@@ -1,6 +1,7 @@
 """The report marks the broken control on its screenshot, and its advice fits the fault."""
 
 from app.agent.perception import element_boxes, perceive
+from app.analysis.compare import control_name
 from app.analysis.fixes import suggested_fix
 from app.analysis.report import box_for
 
@@ -25,3 +26,23 @@ async def test_boxes_are_fractions_of_the_screen_and_find_their_finding(page):
     near = f' near "{unnamed["context"]}"' if unnamed["context"] else ""
     assert box_for(f"button with no accessible name{near}", boxes) == [0.5, 0.5, 0.1, 0.1]
     assert box_for('link "Elsewhere"', boxes) is None
+
+
+def test_nearby_words_do_not_put_the_box_on_the_neighbour():
+    field = {"role": "textbox", "name": "Password", "context": "", "box": [0.1, 0.1, 0.3, 0.1]}
+    eye = {"role": "button", "name": "", "context": "Password", "box": [0.5, 0.1, 0.1, 0.1]}
+    assert box_for('button with no accessible name near "Password"', [field, eye]) == eye["box"]
+    assert box_for('button with no accessible name near "Password"', [field]) is None
+
+
+def test_two_controls_with_one_name_are_told_apart_by_role_or_left_unmarked():
+    link = {"role": "link", "name": "Save", "context": "", "box": [0.1, 0.1, 0.1, 0.1]}
+    button = {"role": "button", "name": "Save", "context": "", "box": [0.5, 0.5, 0.1, 0.1]}
+    assert box_for('button "Save"', [link, button]) == button["box"]
+    assert box_for('"Save"', [link, button]) is None
+
+
+def test_a_control_without_a_name_is_not_written_as_empty_quotes():
+    assert control_name({"role": "button", "name": "", "context": "Password"}) == \
+        'button with no accessible name near "Password"'
+    assert control_name({"role": "button", "name": "Save"}) == 'button "Save"'

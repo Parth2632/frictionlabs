@@ -95,11 +95,12 @@ def stuck_note(steps: list) -> str:
 
 def box_for(element: str, boxes: list[dict]) -> list[float] | None:
     """Where the finding's control is on a screenshot, or None when that is not certain."""
-    for b in boxes:
-        quoted = f'"{b["name"]}"'
-        if quoted in element if b["name"] else element == unnamed_finding(b)[0]:
-            return b["box"]
-    return None
+    if "with no accessible name" in element:  # any quoted words are a neighbour's, not its own
+        found = [b for b in boxes if not b["name"] and element == unnamed_finding(b)[0]]
+    else:
+        found = [b for b in boxes if b["name"] and f'"{b["name"]}"' in element]
+        found = [b for b in found if b["role"] in element] or found
+    return found[0]["box"] if len(found) == 1 else None
 
 
 def covered_pages(urls: list[str]) -> list[str]:
