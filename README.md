@@ -104,9 +104,16 @@ shown, with the range.
 | | 18 planted bugs on 3 sites, plus a clean site | 8 planted bugs on 2 other demo sites |
 |---|---|---|
 | Bugs found | **13 (12 to 14), 72%** | 3 (3 to 4), 38% |
+| of those, found by the AI personas | 5 (5 to 6) | 3 (3 to 4) |
+| added only by code (prober and page checks) | 8 (7 to 8) | 0 (0 to 2) |
 | Findings that match a planted bug | 100% | 80 to 90% |
 | False alarms on the clean site | 0 | not applicable |
 | Testers who finished the task | 4 of 8 | 0 of 4 |
+
+**Who finds what matters.** On the sites it was built with, plain code finds more of the planted
+bugs than the AI does, although it only looks at pages the personas reached. On the unseen sites the
+personas found all 3 in the middle run. The three runs are saved in `eval/runs/2026-12-26/`;
+`python eval/score_runs.py 2026-12-26` prints these figures again with no model.
 
 On 14 public sites one tester finished 7 tasks (one run; two more sites refused automated visits in
 `robots.txt`).

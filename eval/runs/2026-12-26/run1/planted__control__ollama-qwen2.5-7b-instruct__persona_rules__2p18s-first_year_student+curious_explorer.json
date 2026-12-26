@@ -1,0 +1,48 @@
+{
+  "suite": "planted",
+  "site": "control",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 533,
+  "seconds": 103,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "completed",
+      "steps": 3,
+      "tokens": 2904,
+      "goal_reached": true
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "completed",
+      "steps": 7,
+      "tokens": 10080,
+      "goal_reached": true
+    }
+  ],
+  "tokens": 12984,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": []
+}

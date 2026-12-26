@@ -298,41 +298,6 @@
       "avg_tokens_per_persona": 22898,
       "ambiguous": [
         {
-          "bug": "signup-04",
-          "page": "/signup/profile.html",
-          "category": "misleading_label",
-          "element": "Finish button",
-          "judge_says_match": null
-        },
-        {
-          "bug": "signup-05",
-          "page": "/signup/",
-          "category": "data_loss",
-          "element": "link \"Acme Notes\"",
-          "judge_says_match": null
-        },
-        {
-          "bug": "signup-05",
-          "page": "/signup/",
-          "category": "data_loss",
-          "element": "button \"Create account\"",
-          "judge_says_match": null
-        },
-        {
-          "bug": "signup-04",
-          "page": "/signup/",
-          "category": "data_loss",
-          "element": "button \"Create account\"",
-          "judge_says_match": null
-        },
-        {
-          "bug": "signup-04",
-          "page": "/signup/profile.html",
-          "category": "misleading_label",
-          "element": "Finish button",
-          "judge_says_match": null
-        },
-        {
           "bug": "checkout-02",
           "page": "/checkout/shipping.html",
           "category": "misleading_label",
@@ -366,18 +331,53 @@
           "category": "misleading_label",
           "element": "button 'Continue to review'",
           "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/profile.html",
+          "category": "misleading_label",
+          "element": "Finish button",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "link \"Acme Notes\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/profile.html",
+          "category": "misleading_label",
+          "element": "Finish button",
+          "judge_says_match": null
         }
       ],
       "missed": {
-        "signup": [
-          "signup-03",
-          "signup-06"
-        ],
         "checkout": [
           "checkout-02",
           "checkout-03",
           "checkout-05",
           "checkout-06"
+        ],
+        "signup": [
+          "signup-03",
+          "signup-06"
         ]
       }
     },
@@ -641,20 +641,6 @@
       "avg_tokens_per_persona": 13565,
       "ambiguous": [
         {
-          "bug": "signup-05",
-          "page": "/signup/",
-          "category": "data_loss",
-          "element": "button \"Create account\"",
-          "judge_says_match": null
-        },
-        {
-          "bug": "signup-04",
-          "page": "/signup/",
-          "category": "data_loss",
-          "element": "button \"Create account\"",
-          "judge_says_match": null
-        },
-        {
           "bug": "settings-03",
           "page": "/settings/",
           "category": "hidden_required_field",
@@ -688,15 +674,26 @@
           "category": "hidden_required_field",
           "element": "required item named in the error \"Marketing emails: enabled\"",
           "judge_says_match": null
+        },
+        {
+          "bug": "signup-05",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
+        },
+        {
+          "bug": "signup-04",
+          "page": "/signup/",
+          "category": "data_loss",
+          "element": "button \"Create account\"",
+          "judge_says_match": null
         }
       ],
       "missed": {
-        "signup": [
-          "signup-02",
-          "signup-03",
-          "signup-04",
-          "signup-05",
-          "signup-06"
+        "settings": [
+          "settings-02",
+          "settings-06"
         ],
         "checkout": [
           "checkout-02",
@@ -704,9 +701,12 @@
           "checkout-05",
           "checkout-06"
         ],
-        "settings": [
-          "settings-02",
-          "settings-06"
+        "signup": [
+          "signup-02",
+          "signup-03",
+          "signup-04",
+          "signup-05",
+          "signup-06"
         ]
       }
     },

@@ -130,7 +130,7 @@ export default function NewTest() {
           </div>
           <p className="text-xs text-slate-500">
             A quick check has no testers. It reads up to 8 pages with code, in under a minute on a small demo site and 4 to 6 minutes on a larger public one. It found about
-            half of the bugs we planted on demo sites, against about seven in ten with testers.
+            half of the bugs we planted on demo sites, against about seven in ten with a full test, which adds testers.
           </p>
           <p className="text-xs text-slate-500">
             Only test sites you own or may test. Runs use fake data, and stop at card forms, login

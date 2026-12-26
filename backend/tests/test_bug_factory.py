@@ -1,5 +1,6 @@
 """The bug factory: break one thing on a working page, and keep it only if the break shows."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from bug_factory import (  # noqa: E402
     Bug,
     make,
     publish,
+    remove_random_label,
     shows_only_when_broken,
     split,
 )
@@ -25,14 +27,14 @@ def test_the_same_seed_makes_the_same_bug():
 
 
 async def test_each_break_shows_on_the_broken_copy_and_not_on_the_clean_one(page):
-    for kind in ("disabled_button", "hidden_error", "cleared_form"):
+    for kind in ("disabled_button", "hidden_error", "cleared_form", "missing_label"):
         bug = make(kind, PAGE, 1)
         assert bug is not None, kind
         assert await shows_only_when_broken(page, kind, PAGE, HTML, bug.html), kind
 
 
 async def test_an_unbroken_copy_is_rejected(page):
-    for kind in ("disabled_button", "hidden_error", "cleared_form"):
+    for kind in ("disabled_button", "hidden_error", "cleared_form", "missing_label"):
         assert not await shows_only_when_broken(page, kind, PAGE, HTML, HTML), kind
 
 
@@ -73,3 +75,28 @@ def test_a_published_copy_keeps_its_stylesheet(tmp_path):
             for link in re.findall(r'(?:href|src)="([^"#]*assets/[^"]*)"', page.read_text(encoding="utf-8")):
                 served_at = urljoin(f"http://x/factory/{site}-copy/{page.name}", link)
                 assert served_at.startswith("http://x/assets/"), (page.name, link)
+
+
+FORM = """<form>
+<label for="a">Email address</label><input id="a">
+<label for="b">First name</label><input id="b">
+</form>"""
+
+
+def test_exactly_one_label_goes_and_the_answer_says_which():
+    broken, removed = remove_random_label(FORM, 7)
+    assert removed in ("Email address", "First name")
+    assert len(re.findall("<label", broken)) == 1 and removed not in broken
+    assert broken.count("<input") == 2
+
+
+def test_the_same_seed_removes_the_same_label():
+    assert remove_random_label(FORM, 7) == remove_random_label(FORM, 7)
+
+
+def test_different_seeds_reach_every_label():
+    assert {remove_random_label(FORM, seed)[1] for seed in range(20)} == {"Email address", "First name"}
+
+
+def test_a_page_without_labels_gives_none():
+    assert remove_random_label("<p>nothing here</p>", 1) is None

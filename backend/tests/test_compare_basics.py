@@ -1,4 +1,4 @@
-"""Failing tests for your compare(). They are outside tests/ so the build stays green."""
+"""compare() on the plain cases, and the record the other compare tests are built from."""
 
 from app.analysis.compare import compare
 

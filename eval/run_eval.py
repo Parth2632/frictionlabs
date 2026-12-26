@@ -374,8 +374,8 @@ def personalization_rows(records) -> list[dict]:
 
 def holdout_table(rows) -> list[str]:
     md = ["", "## 5. Unseen sites (holdout)", "",
-          "Two sites with planted bugs, written by an author who had not seen the detectors, and not "
-          "used to tune anything.", "",
+          "Two sites with planted bugs, written by an author who had not seen the detectors. One later fix "
+          "(filler words read as a missing field) came from looking at them.", "",
           "| Model | Personas | Bugs found | Recall | Precision | Goal reached | Avg steps |",
           "|---|---|---|---|---|---|---|"]
     pct = lambda x: "n/a" if x is None else f"{x:.0%}"  # noqa: E731

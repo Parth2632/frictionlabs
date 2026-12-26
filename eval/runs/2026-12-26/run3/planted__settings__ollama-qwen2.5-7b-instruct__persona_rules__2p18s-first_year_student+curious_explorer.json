@@ -1,0 +1,105 @@
+{
+  "suite": "planted",
+  "site": "settings",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 545,
+  "seconds": 97,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "completed",
+      "steps": 3,
+      "tokens": 2956,
+      "goal_reached": true
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "completed",
+      "steps": 3,
+      "tokens": 3004,
+      "goal_reached": true
+    }
+  ],
+  "tokens": 5960,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/settings/",
+      "category": "vague_error",
+      "element": "button \"Save changes\"",
+      "description": "Found by probe: after a very long entry, the only message is \"Error 422\", which does not say what is wrong.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/settings/",
+      "category": "data_loss",
+      "element": "tab \"Profile\"",
+      "description": "Found by probe: leaving by tab \"Profile\" and coming back lost what was typed into Display name (max 20 characters), Email address.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/settings/",
+      "category": "data_loss",
+      "element": "tab \"Notifications\"",
+      "description": "Found by probe: leaving by tab \"Notifications\" and coming back lost what was typed into Display name (max 20 characters), Email address.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/settings/",
+      "category": "data_loss",
+      "element": "tab \"Your data\"",
+      "description": "Found by probe: leaving by tab \"Your data\" and coming back lost what was typed into Display name (max 20 characters), Email address.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/settings/",
+      "category": "dead_end",
+      "element": "link \"Export my data\"",
+      "description": "Found by probe: link \"Export my data\" leads to a page with nothing to click.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/settings/",
+      "category": "broken_navigation",
+      "element": "tab \"Notifications\"",
+      "description": "Found by probe: after tab \"Notifications\", Back changed the address but not what is on screen.",
+      "personas": [],
+      "severity": 2
+    },
+    {
+      "page": "/settings/",
+      "category": "broken_navigation",
+      "element": "tab \"Your data\"",
+      "description": "Found by probe: after tab \"Your data\", Back changed the address but not what is on screen.",
+      "personas": [],
+      "severity": 2
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 from app.agent.devtools import ErrorLog
 from app.analysis.compare import compare
-from exercises.test_compare import record
+from tests.test_compare_basics import record
 
 SAVE = 'button "Save"'
 

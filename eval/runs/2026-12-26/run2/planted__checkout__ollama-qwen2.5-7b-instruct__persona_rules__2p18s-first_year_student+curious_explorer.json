@@ -1,0 +1,103 @@
+{
+  "suite": "planted",
+  "site": "checkout",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 538,
+  "seconds": 274,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 16084,
+      "goal_reached": false
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 30569,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 46653,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/checkout/",
+      "category": "unlabelled_control",
+      "element": "button with no accessible name near \"+\"",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"+\").",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "vague_error",
+      "element": "error message \"Invalid input.\"",
+      "description": "The page says only \"Invalid input.\": it does not say which field is wrong or why.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "vague_error",
+      "element": "button \"Continue to review\"",
+      "description": "Found by probe: the only message is \"Invalid input.\", which does not say what is wrong.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "data_loss",
+      "element": "link \"ShopMini\"",
+      "description": "Found by probe: leaving by link \"ShopMini\" and coming back lost what was typed into Full name, Address, City, PIN code, Phone number.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "dead_end",
+      "element": "link \"Add gift options\"",
+      "description": "Found by probe: link \"Add gift options\" leads to a page with nothing to click.",
+      "personas": [],
+      "severity": 3
+    },
+    {
+      "page": "/checkout/shipping.html",
+      "category": "data_loss",
+      "element": "link \"Add gift options\"",
+      "description": "Found by probe: leaving by link \"Add gift options\" and coming back lost what was typed into Full name, Address, City, PIN code, Phone number.",
+      "personas": [],
+      "severity": 3
+    }
+  ]
+}

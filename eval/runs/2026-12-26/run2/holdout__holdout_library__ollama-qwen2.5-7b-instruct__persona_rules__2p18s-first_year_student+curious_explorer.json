@@ -1,0 +1,119 @@
+{
+  "suite": "holdout",
+  "site": "holdout_library",
+  "model": "ollama:qwen2.5:7b-instruct",
+  "strategy": "persona_rules",
+  "vision": false,
+  "test_run_id": 541,
+  "seconds": 288,
+  "personas": [
+    {
+      "name": "Priya (first-year student)",
+      "outcome": "budget_exceeded",
+      "steps": 11,
+      "tokens": 16323,
+      "goal_reached": false
+    },
+    {
+      "name": "Dev (curious explorer)",
+      "outcome": "budget_exceeded",
+      "steps": 18,
+      "tokens": 32037,
+      "goal_reached": false
+    }
+  ],
+  "tokens": 48360,
+  "traits": [
+    {
+      "device": "desktop",
+      "patience": 3,
+      "background": "A first-year college student. Comfortable with phone apps, but new to signing up for things on her own and impatient with long forms.",
+      "reading_style": "skims",
+      "tech_literacy": "medium",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    },
+    {
+      "device": "desktop",
+      "patience": 5,
+      "curiosity": "explorer",
+      "background": "A product-minded tester who likes poking at everything: edit buttons, tabs, odd links and the Back button. Never in a hurry.",
+      "reading_style": "reads_carefully",
+      "tech_literacy": "high",
+      "language_comfort": "native",
+      "accessibility_needs": "none"
+    }
+  ],
+  "issues": [
+    {
+      "page": "/holdout_library/join.html",
+      "category": "hidden_required_field",
+      "element": "required item named in the error \"Please pick a home branch before joining.\"",
+      "description": "The error \"Please pick a home branch before joining.\" mentions before, branch, home, joining, pick, which is not visible anywhere on the page.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "button \"Create my membership\"",
+      "description": "Text typed into \"Postcode\" was lost after using button \"Create my membership\"; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)",
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "textbox \"Street address\"",
+      "description": "Text typed into \"Street address\" was lost after using textbox \"Street address\"; the persona had to type it again.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "textbox \"Postcode\"",
+      "description": "Text typed into \"Street address\" was lost after using textbox \"Postcode\"; the persona had to type it again.",
+      "personas": [
+        "Priya (first-year student)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "control",
+      "description": "Text typed into \"Street address\" was lost after using control; the persona had to type it again.",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 4
+    },
+    {
+      "page": "/holdout_library/catalogue.html",
+      "category": "unlabelled_control",
+      "element": "3 buttons with no accessible name (near: \"A Field Guide to Small Gardens Priya Nand - 4 copi\"; \"Quiet Tides Daniel Okafor - 1 copy available\"; \"The Lantern Keeper's Atlas Mira Holloway - 2 copie\")",
+      "description": "A button has no name, so a screen reader or a text-only reader cannot tell what it does (it sits near: \"The Lantern Keeper's Atlas Mira Holloway - 2 copie\").",
+      "personas": [
+        "Dev (curious explorer)"
+      ],
+      "severity": 3
+    },
+    {
+      "page": "/holdout_library/join.html",
+      "category": "data_loss",
+      "element": "dropdown \"Membership type\"",
+      "description": "Found by probe: choosing from dropdown \"Membership type\" emptied what was typed into Street address, Postcode.",
+      "personas": [],
+      "severity": 3
+    }
+  ]
+}

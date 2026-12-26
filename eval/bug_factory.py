@@ -36,6 +36,8 @@ _CLEAR_ON_ERROR = """<script>document.addEventListener('submit', e => setTimeout
   if (shown) e.target.reset();
 }))</script>"""
 
+_LABEL = re.compile(r"<label\b[^>]*>(.*?)</label>", re.DOTALL)
+
 
 @dataclass(frozen=True)
 class Bug:
@@ -44,16 +46,14 @@ class Bug:
 
 
 def remove_random_label(html: str, seed: int) -> tuple[str, str] | None:
-    """YOUR EXERCISE. Remove one <label ...>text</label>, chosen by the seed.
-
-    Return (broken_html, the removed label's text), or None if the page has no label.
-    Hint 1: random.Random(seed) gives you a private generator that repeats itself. First collect
-    every label with a regular expression (re.finditer tells you where each one starts and ends),
-    then choose one and cut it out by slicing the string.
-
-    Tests:  python -m pytest exercises/test_bug_factory.py -q
-    """
-    raise NotImplementedError("remove_random_label() is your exercise")
+    """Remove one <label>, chosen by the seed. Returns the broken page and the label's words, or
+    None if the page has no label."""
+    labels = list(_LABEL.finditer(html))
+    if not labels:
+        return None
+    label = random.Random(seed).choice(labels)
+    text = " ".join(re.sub(r"<[^>]+>", " ", label[1]).split())
+    return html[: label.start()] + html[label.end():], text
 
 
 def _words(text: str) -> list[str]:
@@ -69,6 +69,13 @@ def _disabled_button(html: str, rng: random.Random):
     return broken, "dead_end", match.group(2)
 
 
+def _missing_label(html: str, rng: random.Random):
+    removed = remove_random_label(html, rng.randrange(1 << 30))
+    if removed is None:
+        return None
+    return removed[0], "unlabelled_control", removed[1]
+
+
 def _inject(html: str, extra: str, category: str):
     button = _SUBMIT.search(html)
     if not button or "</body>" not in html:
@@ -78,6 +85,7 @@ def _inject(html: str, extra: str, category: str):
 
 MUTATIONS = {
     "disabled_button": _disabled_button,
+    "missing_label": _missing_label,
     "hidden_error": lambda html, rng: _inject(html, _HIDE_ERRORS, "vague_error"),
     "cleared_form": lambda html, rng: _inject(html, _CLEAR_ON_ERROR, "data_loss"),
 }
@@ -105,6 +113,11 @@ async def _symptom(page: Page, kind: str) -> bool:
     button = page.locator("button[type=submit]").first
     if kind == "disabled_button":
         return await button.is_disabled()
+    if kind == "missing_label":  # a field that nothing names
+        return await page.evaluate("""() => [...document.querySelectorAll(
+            'input:not([type=hidden]),select,textarea')]
+            .some(e => !e.labels.length && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')
+                       && !e.title && !e.placeholder)""")
     field = page.locator("input:not([type=checkbox]):not([type=radio]):visible").first
     if kind == "cleared_form":
         if not await field.count():
