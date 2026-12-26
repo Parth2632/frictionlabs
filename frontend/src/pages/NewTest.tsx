@@ -3,6 +3,7 @@ import { api } from '../api'
 import EvalSection from '../components/EvalSection'
 import Pip from '../components/Pip'
 import StuckReplay from '../components/StuckReplay'
+import Typed from '../components/Typed'
 import { Button, Card, ErrorNote } from '../components/ui'
 import { prefersReducedMotion, useReveal } from '../motion'
 
@@ -82,7 +83,7 @@ export default function NewTest() {
         <div className="grid items-center gap-12 lg:grid-cols-2">
         <div className="text-center lg:text-left">
         <h1 data-reveal className="font-display text-5xl font-semibold leading-[1.04] sm:text-7xl lg:text-6xl xl:text-7xl">
-          See where visitors <span className="block text-indigo-500">get stuck.</span>
+          See where visitors <span className="block text-indigo-500"><Typed text="get stuck." /></span>
         </h1>
         <p data-reveal className="mx-auto mt-5 max-w-xl text-lg text-slate-500 lg:mx-0 xl:text-xl">
           AI personas try a task on your website in a real browser. You get a list of what tripped
@@ -97,7 +98,7 @@ export default function NewTest() {
           <StuckReplay />
         </div>
         </div>
-        <div className="mt-10"><Pip onGo={(to) => {
+        <div className="mt-2"><Pip onGo={(to) => {
           if (to === 'demo') { fillDemo(DEMOS[0]); scrollToForm() }
           else if (to === 'form') scrollToForm()
           else document.getElementById('examples')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
@@ -128,8 +129,8 @@ export default function NewTest() {
             {!ready && <span className="text-xs text-slate-500">Testers need all three fields. A quick check needs only the URL.</span>}
           </div>
           <p className="text-xs text-slate-500">
-            A quick check has no testers. It reads up to 8 pages with code in about a minute, and found about
-            half of the bugs we planted on demo sites, against about four in five with testers.
+            A quick check has no testers. It reads up to 8 pages with code, in under a minute on a small demo site and about 4 minutes on a larger public one. It found about
+            half of the bugs we planted on demo sites, against about seven in ten with testers.
           </p>
           <p className="text-xs text-slate-500">
             Only test sites you own or may test. Runs use fake data, and stop at card forms, login
@@ -157,10 +158,10 @@ export default function NewTest() {
         <h2 id="how" className="font-display text-3xl font-semibold">How it works</h2>
         <ol className="mt-5 grid gap-6 sm:grid-cols-3">
           {HOW.map(([title, text], i) => (
-            <li key={title} data-reveal className="rounded-2xl border border-slate-200 bg-white p-5">
+            <li key={title} data-reveal className="border-t border-slate-200 pt-4">
               <span className="text-sm font-semibold text-indigo-500">{i + 1}</span>
               <h3 className="mt-1 font-semibold">{title}</h3>
-              <p className="mt-1 text-sm text-slate-500">{text}</p>
+              <p className="mt-1 max-w-[45ch] text-sm text-slate-500">{text}</p>
             </li>
           ))}
         </ol>

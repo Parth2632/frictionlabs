@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { API, api, type LiveStep, type PersonaProgress, type Report } from '../api'
 import ReportView from '../components/Report'
-import { Card, ErrorNote, Hint, OutcomeBadge, Stepper } from '../components/ui'
+import { ErrorNote, Hint, OutcomeBadge, Stepper } from '../components/ui'
 import { useReveal } from '../motion'
 import { praise } from '../praise'
 
@@ -42,6 +42,13 @@ export default function RunPage({ id }: { id: number }) {
     return () => es.close()
   }, [id])
 
+  // Seen from another tab, so nobody has to keep coming back to look.
+  useEffect(() => {
+    if (status === 'queued' || status === 'running') document.title = 'Testing… · FrictionLabs'
+    else if (status === 'done') document.title = '✓ Report ready · FrictionLabs'
+    return () => { document.title = 'FrictionLabs' }
+  }, [status])
+
   const root = useReveal(steps.length)
 
   // A run that could not be loaded must not sit there looking "queued" forever.
@@ -58,7 +65,7 @@ export default function RunPage({ id }: { id: number }) {
   // A wait with no end in sight feels longer. Testers take about 2 minutes each on a local model
   // (measured), and the code checks that follow would otherwise look like a stall.
   const waiting = personas.filter((p) => !p.outcome).length
-  const left = !personas.length ? 'Checking pages with code. This usually takes about a minute.'
+  const left = !personas.length ? 'Checking pages with code. This can take a few minutes on a large site.'
     : waiting ? `About ${waiting * 2} minutes of testing left, often less on a faster model.`
       : 'Testers are done. Now the pages are being checked by code, usually under a minute.'
   return (
@@ -84,20 +91,18 @@ export default function RunPage({ id }: { id: number }) {
       <ErrorNote message={error} />
       {status === 'failed' && <ErrorNote message="This run failed (the model may have been unavailable). Partial steps are shown below." />}
 
-      <Card>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${live ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'}`}>
-            {live && <span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-sky-500" />}{status}
+      <div className="flex flex-wrap items-center gap-3">
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${live ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'}`}>
+          {live && <span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-sky-500" />}{status}
+        </span>
+        {personas.map((p) => (
+          <span key={p.persona_run_id} className="flex items-center gap-2 text-sm">
+            {p.name} <span className="text-slate-400">
+              {live && !p.outcome && p.step_limit ? `step ${p.steps} of up to ${p.step_limit}` : `${p.steps} steps`}
+            </span> <OutcomeBadge outcome={p.outcome} />
           </span>
-          {personas.map((p) => (
-            <span key={p.persona_run_id} className="flex items-center gap-2 text-sm">
-              {p.name} <span className="text-slate-400">
-                {live && !p.outcome && p.step_limit ? `step ${p.steps} of up to ${p.step_limit}` : `${p.steps} steps`}
-              </span> <OutcomeBadge outcome={p.outcome} />
-            </span>
-          ))}
-        </div>
-      </Card>
+        ))}
+      </div>
 
       {report ? <ReportView report={report} /> : (
         <div>

@@ -45,6 +45,10 @@
   --radius-lg: 8px;
   --radius-xl: 14px;
 
+  /* A stronger ease-out than the built-in one, so presses and hovers answer at once. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", sans-serif;
 }
@@ -63,6 +67,22 @@ html {
 
 h1, h2.font-display {
   letter-spacing: -0.02em;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* The parts the browser draws itself, in the same palette. */
+::selection {
+  background: var(--color-crimson-700);
+  color: var(--color-slate-900);
+}
+
+html {
+  scrollbar-color: var(--color-slate-300) var(--color-slate-50);
+  caret-color: var(--color-indigo-500);
+  accent-color: var(--color-indigo-500);
 }
 
 :focus-visible {

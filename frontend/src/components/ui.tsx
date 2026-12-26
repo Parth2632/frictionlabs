@@ -16,7 +16,7 @@ export function Button({
     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400'
   return (
     <button type={type} onClick={onClick} disabled={disabled}
-      className={`rounded-full px-6 py-3 text-sm font-semibold transition active:scale-[0.97] disabled:active:scale-100 ${style}`}>
+      className={`rounded-full px-6 py-3 text-sm font-semibold transition duration-150 active:scale-[0.97] disabled:active:scale-100 ${style}`}>
       {children}
     </button>
   )

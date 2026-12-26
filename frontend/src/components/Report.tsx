@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { API, type Friction, type Report, type TimelineStep } from '../api'
+import CopyButton from './CopyButton'
 import CountUp from './CountUp'
+import { findingIssue, fixPrompt, reportMarkdown } from '../share'
 import { Card, OutcomeBadge, SeverityBadge, label } from './ui'
 import { useReveal } from '../motion'
 
@@ -42,7 +44,7 @@ const SHELVES: { title: string; note: string; has: (f: Friction) => boolean }[] 
     has: (f) => DEV.includes(f.category) },
 ]
 
-function FrictionCard({ f, total }: { f: Friction; total: number }) {
+function FrictionCard({ f, total, url }: { f: Friction; total: number; url: string }) {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2">
@@ -73,7 +75,7 @@ function FrictionCard({ f, total }: { f: Friction; total: number }) {
         </span>
       </div>
       <p className="mt-2 text-sm"><b>Where:</b> {f.element}</p>
-      <p className="mt-1 text-sm text-slate-700">{f.description}</p>
+      <p className="mt-1 max-w-[75ch] text-sm text-slate-700">{f.description}</p>
       {f.fix && <p className="mt-1 text-sm"><b>Suggested fix:</b> {f.fix}</p>}
       <p className="mt-1 text-xs text-slate-500">
         {f.personas.join(', ')}{f.audience_note ? ` · ${f.audience_note}` : ''}
@@ -85,6 +87,10 @@ function FrictionCard({ f, total }: { f: Friction; total: number }) {
             <figcaption className="mt-1 max-w-44">{e.persona}, step {e.step_number}: {e.action.type}</figcaption>
           </figure>
         ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <CopyButton label="Copy as issue" text={() => findingIssue(f, url)} />
+        <CopyButton label="Copy fix prompt" text={() => fixPrompt(f, url)} />
       </div>
     </Card>
   )
@@ -113,11 +119,14 @@ function Timeline({ name, steps }: { name: string; steps: TimelineStep[] }) {
 
 export default function ReportView({ report }: { report: Report }) {
   const s = report.summary
-  const root = useReveal(report.test_run_id)
+  const [seriousOnly, setSeriousOnly] = useState(false)
+  const serious = report.friction.filter((f) => f.severity >= 3)
+  const shown = seriousOnly ? serious : report.friction
+  const root = useReveal(`${report.test_run_id}:${seriousOnly}`)
   const quick = s.personas === 0 // a quick check: no testers, so nothing to say about them
   return (
     <div ref={root} className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className={`grid gap-4 tabular-nums ${quick ? 'sm:grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'}`}>
         {[
           ['Completed the goal', quick ? 'not tried' : `${s.completed}/${s.personas}`],
           ['Friction points', String(s.friction_points)],
@@ -151,15 +160,31 @@ export default function ReportView({ report }: { report: Report }) {
       )}
 
       <div>
+        {report.friction.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            {serious.length > 0 && serious.length < report.friction.length && (
+              <div className="flex gap-2" role="group" aria-label="Which findings to show">
+                {([[false, `All (${report.friction.length})`], [true, `Blockers and major (${serious.length})`]] as const).map(([only, name]) => (
+                  <button key={name} type="button" aria-pressed={seriousOnly === only} onClick={() => setSeriousOnly(only)}
+                    className={`rounded-full border px-3.5 py-1.5 text-sm transition ${seriousOnly === only
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-500 hover:text-slate-800'}`}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
+            <span className="ml-auto"><CopyButton label="Copy whole report" text={() => reportMarkdown(report)} /></span>
+          </div>
+        )}
         {report.friction.length === 0 && <Card>No friction found. Either the site is clean, or the checks did not get far enough to see its problems.</Card>}
         {SHELVES.map(({ title, note, has }) => {
-          const found = report.friction.filter(has)
+          const found = shown.filter(has)
           return found.length > 0 && (
             <section key={title} className="mb-6">
               <h2 className="text-lg font-semibold">{title} ({found.length})</h2>
               <p className="mb-3 text-sm text-slate-500">{note}</p>
-              <div className="grid items-start gap-3 xl:grid-cols-2">
-                {found.map((f) => <FrictionCard key={f.id} f={f} total={s.personas} />)}
+              <div className={`grid items-start gap-3 ${found.length > 1 ? 'xl:grid-cols-2' : ''}`}>
+                {found.map((f) => <FrictionCard key={f.id} f={f} total={s.personas} url={report.url} />)}
               </div>
             </section>
           )
