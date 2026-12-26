@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **Full test:** AI testers try to reach your goal, and code then presses what they skipped.
 * **Quick check:** no model. Code reads up to 8 pages of your site and reports faults such as nameless controls, low contrast and dead ends. It took under a minute on a small demo site and 4 to 6 minutes on larger public ones.
 
-Reports can be copied as a GitHub issue, as a prompt for fixing the problem, or whole.
+Reports can be copied as a GitHub issue, as a prompt for fixing the problem, or whole. Each report also lists the pages that were checked, and shows findings proved by code before the leads you should check yourself.
 
 ## Engineering highlights
 
@@ -32,7 +32,7 @@ Reports can be copied as a GitHub issue, as a prompt for fixing the problem, or 
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 238 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 239 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
