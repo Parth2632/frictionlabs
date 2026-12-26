@@ -2,6 +2,7 @@
 
 from app.agent import netguard
 from app.agent.quick import crawl
+from app.analysis.report import covered_pages
 from app.models import FrictionPoint, Job, PersonaRun, RunStatus, TestRun
 from app.worker import claim_job, process_job
 
@@ -41,3 +42,10 @@ async def test_a_quick_run_finishes_with_findings_and_no_tester_or_model(
     assert {p.category for p in db.query(FrictionPoint)} >= {"unlabelled_control", "dead_end"}
     report = client.get(f"/test-runs/{run.id}/report").json()
     assert report["summary"]["personas"] == 0 and report["friction"]
+    assert report["coverage"] == {"pages": ["/", "/about.html", "/account/delete"], "steps": 0}
+
+
+def test_coverage_lists_each_page_once_and_never_a_query_string():
+    visited = ["http://x.test/", "http://x.test/find?email=a@b.c", "http://x.test/find?email=z",
+               "about:blank"]
+    assert covered_pages(visited) == ["/", "/find"]

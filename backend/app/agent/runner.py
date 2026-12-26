@@ -32,6 +32,7 @@ from app.core.config import Settings
 from app.llm.client import LLMClient
 from app.models import (
     FrictionPoint,
+    Job,
     Persona,
     PersonaOutcome,
     PersonaRun,
@@ -408,8 +409,12 @@ async def run_test(
 async def run_quick(db: Session, settings: Settings, test_run: TestRun, url: str) -> None:
     """The code checks alone: no tester, no model."""
     from app.analysis.aggregator import BASE_SEVERITY
+    from app.analysis.report import covered_pages
 
     pages, found = await crawl(url, settings)
+    job = db.scalar(select(Job).where(Job.test_run_id == test_run.id))
+    if job:  # the report says what was looked at
+        job.payload = {**(job.payload or {}), "pages": covered_pages(pages)}
     db.add_all([FrictionPoint(
         test_run_id=test_run.id, page_url=f["page"], element_desc=f["element"],
         category=f["category"], description=f["description"], persona_hits=0,

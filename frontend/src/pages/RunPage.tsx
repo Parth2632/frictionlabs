@@ -78,7 +78,7 @@ export default function RunPage({ id }: { id: number }) {
       <Stepper current={3} />
       {live && (
         <Hint>
-          <b>{left} </b>{personas.length > 0 && 'Testers browse one at a time and each step appears below.'}
+          <b>{left} </b>{personas.length > 0 && 'Testers browse one at a time and each step appears below. '}
           You can leave this page and come back from <b>Recent runs</b> on the home page.
         </Hint>
       )}

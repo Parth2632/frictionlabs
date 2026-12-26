@@ -16,6 +16,7 @@ from app.analysis.aggregator import (
 from app.analysis.fixes import suggested_fix
 from app.models import (
     FrictionPoint,
+    Job,
     Persona,
     PersonaOutcome,
     PersonaRun,
@@ -91,6 +92,11 @@ def stuck_note(steps: list) -> str:
     return f'Stopped on {page} after {verb} "{name}" {times} times.'
 
 
+def covered_pages(urls: list[str]) -> list[str]:
+    """The pages that were looked at, once each. Paths only: query strings can hold private data."""
+    return list(dict.fromkeys(norm_page(u) for u in urls if u.startswith("http")))
+
+
 def build_report(db: Session, test_run_id: int) -> dict:
     run = db.get(TestRun, test_run_id)
     project = db.get(Project, run.project_id)
@@ -141,7 +147,13 @@ def build_report(db: Session, test_run_id: int) -> dict:
 
     n = len(persona_rows)
     completed = sum(1 for r in persona_rows if r["outcome"] == "completed")
+    # A quick check has no steps, so its pages are noted on its job.
+    job = db.scalar(select(Job).where(Job.test_run_id == test_run_id))
+    visited = [s.url for steps in steps_by_run.values() for s in steps]
+    coverage = {"pages": covered_pages(visited) or ((job and job.payload) or {}).get("pages", []),
+                "steps": sum(r["steps"] or 0 for r in persona_rows)}
     return {
+        "coverage": coverage,
         "test_run_id": run.id, "goal": run.goal, "url": project.base_url, "model": run.model,
         "strategy": run.prompt_strategy, "status": run.status.value,
         "total_tokens": run.total_tokens, "cost_usd": float(run.cost_usd),

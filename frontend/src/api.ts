@@ -40,6 +40,7 @@ export interface Report {
   }
   personas: { name: string; outcome: string | null; steps: number; tokens: number; traits: Traits; stuck_note: string | null }[]
   friction: Friction[]
+  coverage: { pages: string[]; steps: number }
   timeline: Record<string, TimelineStep[]>
 }
 export interface LiveStep {

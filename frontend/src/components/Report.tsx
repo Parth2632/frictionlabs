@@ -35,10 +35,12 @@ function Shot({ url, caption }: { url: string | null; caption?: string }) {
 const DEV = ['code_error', 'failed_request']
 const proved = (f: Friction) => !!f.replay && !f.replay.startsWith('0/')
 
+const LEADS = 'Check these yourself'
+
 const SHELVES: { title: string; note: string; has: (f: Friction) => boolean }[] = [
   { title: 'Confirmed by code', note: 'Seen again on a fresh load or by replaying the steps.',
     has: (f) => proved(f) && !DEV.includes(f.category) },
-  { title: 'Check these yourself', note: 'Seen once, or a judgement. Some will be wrong.',
+  { title: LEADS, note: 'Seen once, or a judgement. Some will be wrong.',
     has: (f) => !proved(f) && !DEV.includes(f.category) },
   { title: 'Browser errors, for developers', note: 'Real errors the browser logged. Visitors may not notice them.',
     has: (f) => DEV.includes(f.category) },
@@ -117,6 +119,28 @@ function Timeline({ name, steps }: { name: string; steps: TimelineStep[] }) {
   )
 }
 
+function Coverage({ pages, steps, testers }: { pages: string[]; steps: number; testers: number }) {
+  const count = pages.length === 1 ? '1 page' : `${pages.length} pages`
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">What was checked</h2>
+      <p className="mt-1 max-w-[75ch] text-sm text-slate-500">
+        {testers ? `${testers} ${testers === 1 ? 'tester' : 'testers'} took ${steps} steps over ${count}.`
+          : `Code read ${count}. No tester tried the task.`} Pages not listed were not looked at, and no
+        finding on a listed page does not mean it has no bugs.
+      </p>
+      {pages.length > 0 && (
+        <details className="mt-2 text-sm">
+          <summary className="w-fit cursor-pointer text-slate-500">Show the {count}</summary>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {pages.map((p) => <li key={p} className="rounded border border-slate-200 bg-white px-2 py-1"><code>{p}</code></li>)}
+          </ul>
+        </details>
+      )}
+    </section>
+  )
+}
+
 export default function ReportView({ report }: { report: Report }) {
   const s = report.summary
   const [seriousOnly, setSeriousOnly] = useState(false)
@@ -179,17 +203,32 @@ export default function ReportView({ report }: { report: Report }) {
         {report.friction.length === 0 && <Card>No friction found. Either the site is clean, or the checks did not get far enough to see its problems.</Card>}
         {SHELVES.map(({ title, note, has }) => {
           const found = shown.filter(has)
+          const heading = `${title} (${found.length})`
+          const cards = (
+            <div className={`grid items-start gap-3 ${found.length > 1 ? 'xl:grid-cols-2' : ''}`}>
+              {found.map((f) => <FrictionCard key={f.id} f={f} total={s.personas} url={report.url} />)}
+            </div>
+          )
+          // Unproved leads start closed, so proven findings are read first. With nothing proven they
+          // stay open: a closed list would look like an empty report.
+          if (title === LEADS && shown.some(SHELVES[0].has)) return found.length > 0 && (
+            <details key={title} className="mb-6">
+              <summary className="cursor-pointer text-lg font-semibold">{heading}</summary>
+              <p className="mb-3 mt-1 text-sm text-slate-500">{note}</p>
+              {cards}
+            </details>
+          )
           return found.length > 0 && (
             <section key={title} className="mb-6">
-              <h2 className="text-lg font-semibold">{title} ({found.length})</h2>
+              <h2 className="text-lg font-semibold">{heading}</h2>
               <p className="mb-3 text-sm text-slate-500">{note}</p>
-              <div className={`grid items-start gap-3 ${found.length > 1 ? 'xl:grid-cols-2' : ''}`}>
-                {found.map((f) => <FrictionCard key={f.id} f={f} total={s.personas} url={report.url} />)}
-              </div>
+              {cards}
             </section>
           )
         })}
       </div>
+
+      <Coverage pages={report.coverage.pages} steps={report.coverage.steps} testers={s.personas} />
 
       {!quick && <div>
         <h2 className="mb-3 text-lg font-semibold">Step-by-step timelines</h2>
