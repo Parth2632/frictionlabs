@@ -32,7 +32,7 @@ Reports can be copied as a GitHub issue, as a prompt for fixing the problem, or 
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 256 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 268 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -215,7 +215,7 @@ frontend/               dashboard
 eval/                   demo sites, answer keys, scoring
 ```
 
-Tests: `cd backend && pytest` (needs the database running). Deployment files: `render.yaml` and `frontend/vercel.json`.
+Tests: `cd backend && pytest` (needs the database running).
 
 ## GitHub Action (experimental)
 
@@ -230,8 +230,8 @@ a chosen severity. It has not yet been run on a real pull request. See [examples
   before the model sees the page. Card fields inside third-party frames are not read, and the agent
   cannot type into them.
 * The card check looks at fields, not buttons: do not point it at a site where one click can buy something.
-* On a public deployment set `ALLOW_PRIVATE_TARGETS=false`. The browser then refuses requests to private
-  addresses, redirects included. DNS rebinding is not covered, so block private ranges in the firewall too.
+* Built to run on your own machine: it has no login, its ports listen only on your computer, and the
+  API refuses other host names. Do not put it on the public internet as it is.
 * **Only test sites you own or have permission to test.**
 
 ## License
