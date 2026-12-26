@@ -14,6 +14,13 @@ who it affected, and the screenshots that show it. There is no site-specific cod
 
 https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 
+## Two ways to test
+
+* **Full test:** AI testers try to reach your goal, and code then presses what they skipped.
+* **Quick check:** no model. Code reads up to 8 pages of your site and reports faults such as nameless controls, low contrast and dead ends. It took under a minute on a small demo site and 4 to 6 minutes on larger public ones.
+
+Reports can be copied as a GitHub issue, as a prompt for fixing the problem, or whole.
+
 ## Engineering highlights
 
 * **An agent with guard rails.** A LangGraph loop picks from a closed, validated set of actions. Loop detection is plain code: after a persona retyped one field eleven times with slightly different text, a rule now blocks the third retype.
@@ -25,7 +32,7 @@ https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 199 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 238 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
@@ -89,32 +96,29 @@ site's own script errors and failed requests, with the control that was in use. 
 
 ## How well it works
 
-Measured with a 7B model (`qwen2.5:7b-instruct`) on a laptop, against demo sites with known planted
-bugs. Three runs each; the average is shown, with the range. The **prober** is plain code that
-afterwards presses buttons, tabs and dropdowns and uses Back on the pages the personas reached.
+Measured on 26 December 2026 with a 7B model (`qwen2.5:7b-instruct`) on a laptop, against demo sites
+with known planted bugs: two testers, 18 steps each, with the **prober** (plain code that afterwards
+presses buttons, tabs and dropdowns and uses Back) and replay on. Three runs; the middle result is
+shown, with the range.
 
-| 18 planted bugs on 3 sites, plus a clean site | Personas only | Personas and prober |
+| | 18 planted bugs on 3 sites, plus a clean site | 8 planted bugs on 2 other demo sites |
 |---|---|---|
-| Bugs found | 5.7 (5 to 7), 31% | **11.7 (11 to 13), 65%** |
-| Findings that match a planted bug | 94% | 98% |
-| False alarms on the clean site | 0 | 0 |
+| Bugs found | **13 (12 to 14), 72%** | 3 (3 to 4), 38% |
+| Findings that match a planted bug | 100% | 80 to 90% |
+| False alarms on the clean site | 0 | not applicable |
+| Testers who finished the task | 4 of 8 | 0 of 4 |
 
-| 8 planted bugs on 2 other demo sites | Personas only | Personas and prober |
-|---|---|---|
-| Bugs found | 2.3 (2 to 3), 29% | 3.3 (3 to 4), 42% |
-| Findings that match a planted bug | 63% | 65% |
+On 14 public sites one tester finished 7 tasks (one run; two more sites refused automated visits in
+`robots.txt`).
 
-Personas finished the task in 2 of 24 demo-site visits. On 14 real public sites the tester ended on
-the right page on 5 (one run).
-
-**Read these with care.** The samples are small and the model is not deterministic. All these demo
+**Read these with care.** The samples are small and the model is not deterministic. The first column's
 sites were used while building the tool, and the prober was improved by looking at what it missed on
-the 3 main ones, so **65% is not what to expect on a site it has never seen**. The second table is
-closer to that, though one later fix (filler words such as "sorry" read as a missing field) came
-from looking at it. A bug counts only if the finding
-names both the right control and what is wrong with it. Older runs with other models are in
-[eval/results.md](eval/results.md); they were made while the prompts still named some planted
-controls, so treat them as inflated.
+them, so **72% is not what to expect on a site it has never seen**. The second column is closer to
+that, though one earlier fix (filler words such as "sorry" read as a missing field) came from looking
+at it. A bug counts only if the finding names both the right control and what is wrong with it. These
+runs were made before the latest false-alarm fixes; the code-only checks give identical results on the
+demo pages before and after. Older runs with other models are in [eval/results.md](eval/results.md);
+they were made while the prompts still named some planted controls, so treat them as inflated.
 
 **Final test on three sites never tried before** (postgresql.org, sqlite.org and W3C's
 [inaccessible demo](https://www.w3.org/WAI/demos/bad/); one tester, one run, read-only tasks). The
@@ -123,6 +127,12 @@ tester reports held up when checked in Chrome (nameless links, dropdowns, radio 
 fields, and a missing analytics script that two of them describe), but it missed that page's other
 documented barriers. The prober added about 27 reports there that were all that one script error,
 once per link. That repeat was fixed after the test; the numbers here are from before the fix.
+
+**Quick check on 12 public sites** (read-only). The doubtful findings were checked by hand, and the
+false ones led to fixes: a header control reported once per page, and "dead ends" that were really
+login walls, data feeds, pages still loading or a bot check. Findings went from 25 to 13 on debian.org,
+10 to 3 on Hacker News and 6 to 1 on PyPI. Not every remaining finding has been checked, so there is no
+accuracy figure for real sites.
 
 **Which reports to believe.** The report has three lists: **confirmed by code** (seen again on a
 fresh, read-only load of the page, or by replaying the steps), **check these yourself**, and **browser
@@ -139,9 +149,9 @@ phone persona finds those bugs and a desktop persona cannot.
 
 ## Limitations
 
-* It misses about a third of the planted problems on the sites it was built with, and most of them on others. **Treat each finding as a lead to check, not a verdict.**
-* Personas usually run out of steps before finishing a task.
-* On real public sites most findings were false alarms when checked by hand.
+* It misses over a quarter of the planted problems on the sites it was built with, and more than half on others. **Treat each finding as a lead to check, not a verdict.**
+* Personas often run out of steps before finishing a task, and finished none on the two unseen demo sites.
+* It has not been tried by outside users, and its accuracy on real public sites has not been measured.
 * Simulated visitors do not replace watching real people.
 * Vision mode has not yet shown a benefit. With the local `qwen2.5vl:3b` on the visual demo site (one run,
   3 planted bugs), it found 1 bug with screenshots and the same 1 without, using over twice the tokens.
