@@ -32,7 +32,7 @@ Reports can be copied as a GitHub issue, as a prompt for fixing the problem, or 
 * **Measured, not assumed.** Demo sites with planted bugs and an answer key, a clean control site for false alarms, and a resumable evaluation harness.
 * **A job queue without extra infrastructure.** Workers claim jobs from Postgres with `FOR UPDATE SKIP LOCKED`, and the dashboard streams each step live.
 * **Survives free-tier limits.** One model client handles rate limits, invalid JSON replies and a local Ollama fallback.
-* **Tested.** 239 backend tests, run with lint and a frontend build on every push.
+* **Tested.** 256 backend tests, run with lint and a frontend build on every push.
 
 ## Screenshots
 
