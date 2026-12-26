@@ -15,6 +15,7 @@ from playwright.async_api import Page
 SCRIPT_ERROR, FAILED_REQUEST = "script", "request"
 MAX_PER_STEP = 5
 # 401/403 are usually a login wall or bot protection doing its job, so they are left out.
+WALLED = (401, 403)
 _BROKEN = lambda status: status in (404, 410) or status >= 500  # noqa: E731
 _TYPES = {"document", "xhr", "fetch", "script", "stylesheet"}
 _URL = re.compile(r"https?://[^\s)'\"]+")

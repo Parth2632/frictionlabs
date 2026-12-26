@@ -17,7 +17,7 @@ from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Page
 
 from app.agent.browser import BrowserSession, robots_allows
-from app.agent.devtools import _safe_path
+from app.agent.devtools import WALLED, _safe_path, _same_site
 from app.agent.netguard import may_press
 from app.agent.perception import Element, perceive
 
@@ -34,6 +34,8 @@ _DANGEROUS = re.compile(
     r"basket|join|apply|vote|like", re.IGNORECASE)
 
 # What is on screen, and what each named text field holds. Values are only ever the probe's own.
+SETTLE_SECONDS = 3  # how long a page with nothing on it gets to finish drawing
+
 _STATE_JS = """
 () => ({
   url: location.href,
@@ -46,6 +48,7 @@ _STATE_JS = """
   names: [...document.querySelectorAll('input,select,textarea')]
     .map(e => (e.getAttribute('aria-label') || e.placeholder || '')).filter(Boolean),
   controls: document.querySelectorAll('a[href],button,input,select,textarea,summary').length,
+  kind: document.contentType,
 })
 """
 
@@ -63,13 +66,15 @@ def safe_to_follow(element: Element, href: str, url: str) -> bool:
 class Prober:
     def __init__(self, browser: BrowserSession, safe_hosts: list[str] | None = None):
         self.safe_hosts = safe_hosts or []
+        self.held = 0  # requests of the site's own that we would not send
         self.page: Page = browser.page
         self._log = browser.errors
         self.records: list[dict] = []
         self._tab: Element | None = None  # opened again after every reload
 
     async def _open(self, url: str) -> list[Element]:
-        await self.page.goto(url, wait_until="load", timeout=15000)
+        answer = await self.page.goto(url, wait_until="load", timeout=15000)
+        self._walled = bool(answer) and answer.status in WALLED
         self._log.drain()
         elements = (await perceive(self.page)).elements
         if self._tab is None:
@@ -121,6 +126,12 @@ class Prober:
             return False
         return not await link.evaluate("e => e.hasAttribute('onclick') || !!e.dataset.method")
 
+    def on_held(self, request) -> None:
+        """Whatever goes wrong on this page now may be our doing."""
+        if _same_site(request.url, self.page.url):
+            self.held += 1
+            self._log.mute(self.page.url)
+
     def _add(self, kind: str, url: str, element: Element | None, **facts) -> None:
         control = f'{element.role} "{element.name}"' if element else "the page"
         self.records.append({"probe": kind, "page": _safe_path(url), "control": control,
@@ -129,6 +140,8 @@ class Prober:
     async def probe_page(self, url: str) -> None:
         self._tab = None
         first = await self._open(url)
+        if self._walled:
+            return
         await self._probe_view(url, first)
         if not may_press(url, self.safe_hosts):
             return
@@ -235,12 +248,20 @@ class Prober:
             start = await self._state()
             # A form that was sent ought to be empty afterwards, so note it before clicking.
             sends = await self._locate(fresh).evaluate("e => !!e.form && e.type === 'submit'")
+            held = self.held
             change = await self._click(fresh)
             if change is None:
                 continue
             away = await self._state()
             if away.get("url", "").startswith("chrome-error:"):
                 continue  # it did not load: nothing about the page can be said
+            if not away.get("controls") and any(r["status"] in WALLED for r in change.get("requests", [])):
+                continue  # a login wall, not a page with no way on
+            if not away.get("controls"):  # perhaps still drawing: look again before calling it empty
+                await asyncio.sleep(SETTLE_SECONDS)
+                away = await self._state()
+            if not away.get("controls") and self.held > held:
+                continue  # it is blank because we held back what it needed
             if away.get("url") == start.get("url") and away.get("lines") == start.get("lines"):
                 continue  # it did not take us anywhere
             back = back_again = None
@@ -262,11 +283,13 @@ class Prober:
                       after=away, back=back, returned=back_again)
 
 
-def block_remote_writes(safe_hosts: list[str]):
+def block_remote_writes(safe_hosts: list[str], on_held=None):
     """The last line of defence: nothing but reading leaves for a host that is not safe to press."""
     async def handle(route) -> None:
         if (route.request.method not in ("GET", "HEAD", "OPTIONS")
                 and not may_press(route.request.url, safe_hosts)):
+            if on_held:
+                on_held(route.request)
             await route.abort()
         else:
             await route.fallback()
@@ -288,8 +311,8 @@ async def probe(urls: list[str], *, headless: bool = True, allow_private: bool =
                 safe_hosts: list[str] | None = None) -> list[dict]:
     """Probe each page once, in a fresh browser. Returns plain records for the checks."""
     async with BrowserSession(headless=headless, allow_private=allow_private) as browser:
-        await browser.page.route("**/*", block_remote_writes(safe_hosts or []))
         prober = Prober(browser, safe_hosts)
+        await browser.page.route("**/*", block_remote_writes(safe_hosts or [], prober.on_held))
         for url in pages_to_probe(urls, safe_hosts):
             if not await robots_allows(url):
                 continue

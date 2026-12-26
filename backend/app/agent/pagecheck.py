@@ -11,7 +11,7 @@ from pathlib import Path
 from playwright.async_api import Error as PlaywrightError
 
 from app.agent.browser import BrowserSession, robots_allows
-from app.agent.devtools import _safe_path
+from app.agent.devtools import WALLED, _safe_path
 from app.agent.prober import block_remote_writes, pages_to_probe
 
 AXE = Path(__file__).resolve().parents[1] / "vendor" / "axe" / "axe.min.js"
@@ -42,7 +42,9 @@ async def page_checks(urls: list[str], *, allow_private: bool = True,
             if not await robots_allows(url):
                 continue
             try:
-                await browser.page.goto(url, wait_until="load", timeout=15000)
+                answer = await browser.page.goto(url, wait_until="load", timeout=15000)
+                if answer and answer.status in WALLED:
+                    continue
                 await browser.page.wait_for_timeout(1000)
                 await browser.page.evaluate(source)  # evaluate is not stopped by the page's CSP
                 violations = await browser.page.evaluate(_RUN, list(RULES))

@@ -1,5 +1,7 @@
 """What the prober's records show. Pure functions: no browser, no model."""
 
+import re
+
 from app.agent.devtools import SCRIPT_ERROR
 from app.agent.prober import PROBE_VALUES
 from app.analysis.aggregator import (
@@ -66,7 +68,8 @@ def _check(record: dict) -> list[tuple[str, str]]:
                     f"{', '.join(lost)}"))
 
     if kind == "navigate":
-        if after.get("controls") == 0:
+        # A feed or a plain file has nothing to click by nature.
+        if after.get("controls") == 0 and after.get("kind", "text/html") == "text/html":
             out.append((DEAD_END, f"{control} leads to a page with nothing to click"))
         back = record.get("back")
         if back:
@@ -87,6 +90,12 @@ def _check(record: dict) -> list[tuple[str, str]]:
     return out
 
 
+def _fault(error: str) -> str:
+    """The error without the address of the page that happened to load it, so that one broken
+    script counts once. Stored text is cut at a fixed length, so only its start is compared."""
+    return re.sub(r"The page at '[^']*' ", "", error)[:90]
+
+
 def probe_findings(records: list[dict], already: list[str] | None = None,
                    reported: list[tuple[str, str, str]] | None = None) -> list[dict]:
     """One finding per (page, category, control), labelled as coming from the prober. A script
@@ -101,9 +110,10 @@ def probe_findings(records: list[dict], already: list[str] | None = None,
             key = (page, category, record["control"])
             if category == CODE_ERROR:
                 error = text.split(" raised a script error: ", 1)[-1]
-                if any(error in said for said in already or []):
+                if any(_fault(error) in _fault(said.split(" raised a script error: ", 1)[-1])
+                       for said in already or []):
                     continue
-                key = ("", category, error)
+                key = ("", category, _fault(error))
             found.setdefault(key, {"page": page, "category": category,
                                    "element": record["control"],
                                    "description": PREFIX + text + "."})

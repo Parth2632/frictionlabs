@@ -42,3 +42,17 @@ def test_back_to_the_same_screen_with_another_map_position_is_back():
     assert probe_findings([record("http://s/d#map=5/2", ["Directions"])]) == []
     assert probe_findings([record("http://s/d#step2", ["Something else"])])
     assert probe_findings([record("http://s/elsewhere", ["Directions"])])
+
+
+def test_one_blocked_script_is_one_finding_however_many_pages_load_it():
+    def mixed(page: str, control: str) -> dict:
+        # The browser names the loading page, and the text is cut at 200 characters.
+        text = (f"Mixed Content: The page at 'https://shop.test{page}' was loaded over HTTPS, "
+                "but requested an insecure script 'http://cdn.test/jquery.min.js'. "
+                "This request has been blocked; the content must be served over HTTPS.")[:200]
+        return {"probe": "back", "page": "/", "control": control,
+                "errors": [{"kind": "script", "text": text}]}
+
+    found = probe_findings([mixed("/", 'link "Home"'), mixed("/catalogue/a-very-long-book-name/index.html",
+                                                             'link "A book"')])
+    assert len(found) == 1
