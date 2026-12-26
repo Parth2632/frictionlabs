@@ -8,9 +8,11 @@ LOCKED` lets any number of workers pull jobs without two of them taking the same
 
 import asyncio
 import logging
+import threading
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.agent.runner import finish_test_run, run_quick, run_test
@@ -36,6 +38,35 @@ def claim_job(db: Session) -> Job | None:
     job.attempts += 1
     db.commit()  # commit releases the row lock; status=running now keeps others away
     return job
+
+
+def beat(db: Session, job_id: int) -> None:
+    """Says this job's worker is still alive. locked_at is the time of the last such signal."""
+    db.execute(update(Job).where(Job.id == job_id, Job.status == RunStatus.running)
+               .values(locked_at=datetime.now(UTC)))
+    db.commit()
+
+
+@contextmanager
+def alive(job_id: int, every: float, sessions=None):
+    """Beats from a thread of its own, so slow work on the event loop cannot silence it."""
+    stop = threading.Event()
+
+    def signal() -> None:
+        while not stop.wait(every):
+            try:
+                with (sessions or _session_factory())() as db:
+                    beat(db, job_id)
+            except Exception:  # a database hiccup must not end the run; the next beat retries
+                log.warning("could not signal that job %s is alive", job_id, exc_info=True)
+
+    thread = threading.Thread(target=signal, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join()
 
 
 def requeue_stale_jobs(db: Session, older_than_seconds: int) -> int:
@@ -66,14 +97,15 @@ async def process_job(db: Session, job: Job, settings: Settings) -> None:
     db.commit()
     llm = LLMClient(settings)
     try:
-        if payload.get("quick"):
-            await run_quick(db, settings, test_run, project.base_url)
-        else:
-            await run_test(
-                db, llm, settings, project, personas, url=project.base_url, goal=test_run.goal,
-                strategy=test_run.prompt_strategy, max_steps=payload.get("max_steps"),
-                test_run=test_run, vision=bool(payload.get("vision")),
-            )
+        with alive(job.id, settings.heartbeat_seconds):
+            if payload.get("quick"):
+                await run_quick(db, settings, test_run, project.base_url)
+            else:
+                await run_test(
+                    db, llm, settings, project, personas, url=project.base_url, goal=test_run.goal,
+                    strategy=test_run.prompt_strategy, max_steps=payload.get("max_steps"),
+                    test_run=test_run, vision=bool(payload.get("vision")),
+                )
         job.status = RunStatus.done
         if llm.models_used:
             test_run.model = ", ".join(llm.models_used)[:100]

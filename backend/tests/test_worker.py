@@ -121,3 +121,42 @@ async def test_a_retried_job_does_not_keep_the_crashed_attempts_visits(db, site_
     monkeypatch.setattr(worker, "LLMClient", lambda settings: _Client([give_up("nope")]))
     await worker.process_job(db, worker.claim_job(db), agent_settings)
     assert db.query(PersonaRun).filter_by(test_run_id=job.test_run_id).one().outcome is not None
+
+
+def test_a_beat_marks_only_a_running_job_as_alive(db):
+    from datetime import UTC, datetime, timedelta
+
+    (job,) = queue(db)
+    old = datetime.now(UTC) - timedelta(hours=1)
+    job.status, job.locked_at = RunStatus.running, old
+    db.commit()
+    worker.beat(db, job.id)
+    db.refresh(job)
+    assert job.locked_at > old and worker.requeue_stale_jobs(db, 120) == 0
+
+    job.status, job.locked_at = RunStatus.failed, old
+    db.commit()
+    worker.beat(db, job.id)
+    db.refresh(job)
+    assert job.locked_at == old
+
+
+def test_the_signal_continues_while_the_run_blocks_and_stops_with_it(monkeypatch):
+    import time
+    from contextlib import nullcontext
+
+    beats = []
+    monkeypatch.setattr(worker, "beat", lambda db, job_id: beats.append(job_id))
+    with worker.alive(7, every=0.02, sessions=lambda: nullcontext()):
+        time.sleep(0.3)  # blocks this thread, as slow page work would
+    seen = len(beats)
+    time.sleep(0.1)
+    assert seen >= 3 and len(beats) == seen and set(beats) == {7}
+
+
+def test_a_dead_run_is_noticed_within_minutes_not_half_an_hour():
+    from app.core.config import Settings
+
+    settings = Settings()
+    assert settings.stale_job_seconds <= 180
+    assert settings.stale_job_seconds >= 4 * settings.heartbeat_seconds

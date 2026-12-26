@@ -77,8 +77,10 @@ class Settings(BaseSettings):
     # What the dashboard's "try a demo site" buttons point at (differs inside docker).
     benchmark_base_url: str = "http://localhost:8080"
     worker_poll_seconds: float = 2.0
-    # A job "running" for longer than this has a dead worker; it is requeued once, then failed.
-    stale_job_seconds: int = 1800
+    # A worker signals this often while it runs a job. A "running" job silent for stale_job_seconds
+    # has a dead worker; it is requeued once, then failed.
+    heartbeat_seconds: float = 15.0
+    stale_job_seconds: int = 120
 
 
 @lru_cache
