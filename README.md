@@ -10,9 +10,9 @@ audience ("first-time online shoppers, mostly over 40"). It creates personas tha
 sends each one through your site in a real browser, and writes a friction report: what went wrong,
 who it affected, and the screenshots that show it. There is no site-specific code.
 
-## Demo (4 minutes)
+## Demo (1 minute)
 
-https://github.com/user-attachments/assets/d511e03a-1224-4846-b962-602a86c38b13
+https://github.com/user-attachments/assets/0028b54e-a330-4e5b-93bf-659d86bb7296
 
 ## Two ways to test
 
