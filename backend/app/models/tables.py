@@ -21,11 +21,13 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    event,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.redact import scrub
 from app.db.base import Base
 from app.models.enums import EvalSuite, PersonaOutcome, PersonaSource, RunStatus
 
@@ -189,3 +191,18 @@ class EvalResult(Base):
     avg_cost: Mapped[float | None] = mapped_column(Float)
     avg_steps: Mapped[float | None] = mapped_column(Float)
     created_at: Mapped[datetime] = created_at_col()
+
+
+def _scrub_addresses(mapper, connection, row) -> None:
+    """Every way of saving these rows goes through here, so no query string is stored."""
+    for column in mapper.columns:
+        value = getattr(row, column.key)
+        if isinstance(value, str | dict | list):
+            clean = scrub(value)
+            if clean != value:
+                setattr(row, column.key, clean)
+
+
+for _model in (Step, FrictionPoint, Job):
+    event.listen(_model, "before_insert", _scrub_addresses)
+    event.listen(_model, "before_update", _scrub_addresses)

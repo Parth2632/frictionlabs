@@ -73,6 +73,9 @@ class Settings(BaseSettings):
     probe_pages: bool = False  # after the personas, try each page they reached (no model)
     replay_findings: bool = False  # replay the steps and drop what does not happen again
     replay_safe_hosts: list[str] = []  # besides localhost, hosts whose owner allows replay
+    # Host names the API answers to. Refusing the rest stops a web page from reaching it by
+    # pointing its own domain at this computer (DNS rebinding).
+    allowed_hosts: list[str] = ["localhost", "127.0.0.1"]
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
     # What the dashboard's "try a demo site" buttons point at (differs inside docker).
     benchmark_base_url: str = "http://localhost:8080"

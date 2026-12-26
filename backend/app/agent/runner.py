@@ -29,6 +29,7 @@ from app.agent.quick import crawl
 from app.agent.recheck import CHECKED, proof_of
 from app.agent.replay import may_replay, replay
 from app.core.config import Settings
+from app.core.redact import real_url
 from app.llm.client import LLMClient
 from app.models import (
     FrictionPoint,
@@ -178,7 +179,7 @@ async def recheck_points(db: Session, settings: Settings, test_run: TestRun, url
     pages = []
     for p in points:  # the recorded address keeps what the short page name drops
         step = db.get(Step, p.evidence_step_ids[0]) if p.evidence_step_ids else None
-        pages.append((p.category, step.url if step else urljoin(url, p.page_url), p.element_desc))
+        pages.append((p.category, real_url(step.url) if step else urljoin(url, p.page_url), p.element_desc))
     for point, proof in zip(points, await proof_of(
             pages, allow_private=settings.allow_private_targets), strict=True):
         point.replay = proof or point.replay
@@ -188,7 +189,7 @@ async def recheck_points(db: Session, settings: Settings, test_run: TestRun, url
 def _pages_seen(db: Session, test_run: TestRun) -> list[str]:
     query = (select(Step.url).join(PersonaRun, PersonaRun.id == Step.persona_run_id)
              .where(PersonaRun.test_run_id == test_run.id).order_by(Step.id))
-    return [url.split("#")[0] for url in db.scalars(query)]
+    return [real_url(url).split("#")[0] for url in db.scalars(query)]
 
 
 async def add_page_checks(db: Session, settings: Settings, test_run: TestRun,

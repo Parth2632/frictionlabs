@@ -11,6 +11,8 @@ TEST_DATABASE_URL = os.getenv(
 # Must happen BEFORE app modules are imported: settings are cached on first use, and tests
 # must never touch the development database.
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+# The test client calls itself "testserver".
+os.environ["ALLOWED_HOSTS"] = '["localhost", "127.0.0.1", "testserver"]'
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402
