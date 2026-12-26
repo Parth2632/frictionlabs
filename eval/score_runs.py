@@ -17,7 +17,8 @@ for run in sorted((Path(__file__).parent / "runs" / sys.argv[1]).glob("run*")):
     for suite in ("planted", "holdout"):
         rows = [r for r in records if r["suite"] == suite]
         whole = planted_rows(rows, suite)[0]
-        alone = planted_rows([{**r, "issues": [i for i in r["issues"] if i["personas"]]} for r in rows], suite)[0]
+        seen = [{**r, "issues": [i for i in r["issues"] if i["personas"]]} for r in rows]
+        alone = planted_rows(seen, suite)[0]
         print(f"{run.name} {suite:8} found {whole['bugs_found']:2} of {whole['bugs']}: "
               f"personas {alone['bugs_found']}, only code {whole['bugs_found'] - alone['bugs_found']}, "
               f"precision {whole['precision']:.0%}")

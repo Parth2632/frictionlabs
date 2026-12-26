@@ -540,7 +540,7 @@ export default function Pip({ onGo }: { onGo: (to: PipTarget) => void }) {
           </span>
         )}
       </div>
-      <p className="mt-1 text-right text-xs text-slate-500">Rub me to pet me. Drag the aphid to feed me.</p>
+      <p className="mt-1 pr-12 text-right text-xs text-slate-500">Rub me to pet me. Drag the aphid to feed me.</p>
       <div aria-live="polite" className="mt-3 flex min-h-14 flex-col items-center justify-center gap-2 text-sm text-slate-600">
         <p>{help ? help.say : line}</p>
         {help && (

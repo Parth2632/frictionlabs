@@ -371,3 +371,21 @@ async def perceive(page: Page) -> Observation:
         viewport_w=raw["viewport_w"],
         card_field=raw["card_field"], shadow_ui=raw["shadow_ui"],
     )
+
+
+async def element_boxes(page: Page, obs: "Observation") -> list[dict]:
+    """Where each listed control sits on the screen, as fractions of it, so a report can mark it
+    on the screenshot. Controls off screen are left out: they are not in the picture."""
+    found = await page.evaluate("""() => [...document.querySelectorAll('[data-fl-id]')].map(e => {
+        const r = e.getBoundingClientRect();
+        return [Number(e.getAttribute('data-fl-id')),
+                [r.left / innerWidth, r.top / innerHeight, r.width / innerWidth, r.height / innerHeight]];
+    })""")
+    boxes = []
+    for element_id, box in found:
+        element = obs.element(element_id)
+        x, y, w, h = box
+        if element and w > 0 and h > 0 and x >= 0 and y >= 0 and x + w <= 1.001 and y + h <= 1.001:
+            boxes.append({"role": element.role, "name": element.name, "context": element.context,
+                          "box": [round(v, 4) for v in box]})
+    return boxes

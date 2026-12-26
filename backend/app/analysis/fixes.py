@@ -26,5 +26,10 @@ _FIXES = {
 }
 
 
-def suggested_fix(category: str) -> str | None:
+_NO_WAY_ON = ("nothing to click", "no links, buttons or fields")
+
+
+def suggested_fix(category: str, description: str = "") -> str | None:
+    if category == "dead_end" and any(said in description for said in _NO_WAY_ON):
+        return "Add a link back or a next step, so visitors are not left with only the Back button."
     return _FIXES.get(category)

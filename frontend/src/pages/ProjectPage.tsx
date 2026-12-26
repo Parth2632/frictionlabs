@@ -134,7 +134,7 @@ export default function ProjectPage({ id, initialGoal }: { id: number; initialGo
     <div ref={root} className="space-y-6">
       <div>
         <a href="#/" className="text-sm text-indigo-600 hover:underline">← New test</a>
-        <h1 className="mt-1 text-2xl font-bold">{project?.name ?? '…'}</h1>
+        <h1 className="mt-1 text-2xl font-bold">Choose who tests this site</h1>
         <p className="text-sm text-slate-500">{project?.base_url}</p>
         <p className="mt-2 text-sm text-slate-700"><b>Audience:</b> {project?.audience_description}</p>
       </div>

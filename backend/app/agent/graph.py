@@ -27,7 +27,7 @@ from app.agent.actions import ActionResult, execute, form_result
 from app.agent.blockers import detect_blocker, dismiss_overlay
 from app.agent.devtools import ErrorLog
 from app.agent.memory import Memory
-from app.agent.perception import Observation, perceive
+from app.agent.perception import Observation, element_boxes, perceive
 from app.core.config import Settings
 from app.llm.client import LLMClient, LLMError, LLMResponse, LLMValidationError
 from app.schemas.actions import (
@@ -93,6 +93,7 @@ class AgentState(TypedDict, total=False):
     memory: Memory
     observation: Observation
     previous: Observation | None  # the page before the last action
+    boxes: list[dict]
     screenshot_path: str | None
     decision: Decision | None
     decision_error: str | None
@@ -312,6 +313,7 @@ def build_graph(deps: AgentDeps):
             dismissed = await dismiss_overlay(deps.page)
             overlays += 1 if dismissed else 0
         obs = await perceive(deps.page)
+        boxes = await element_boxes(deps.page, obs)  # measured with the screenshot, before acting
         state["memory"].observe(obs)
         idx = state["step_count"]
         shot = None
@@ -325,6 +327,7 @@ def build_graph(deps: AgentDeps):
             "previous": state.get("observation"),
             "observation": obs,
             "screenshot_path": shot,
+            "boxes": boxes,
             "cycle_start": time.monotonic(),
             "cycle_tokens": 0,
             "overlays": overlays,
@@ -492,7 +495,8 @@ def build_graph(deps: AgentDeps):
                 tokens=tokens_this_cycle,
                 latency_ms=int((time.monotonic() - state["cycle_start"]) * 1000),
                 signals=obs.signals(_target(decision, obs))
-                | {"fields": _form_fields(decision, obs, result),
+                | {"boxes": state.get("boxes", []),
+                   "fields": _form_fields(decision, obs, result),
                    "dismissed_overlay": state.get("dismissed_overlay"),
                    "errors": deps.drain_errors(),
                    "devtools": state.get("devtools", {}),

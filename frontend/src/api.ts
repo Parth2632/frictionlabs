@@ -19,7 +19,7 @@ export interface TestRun {
 }
 export interface Evidence {
   step_id: number; persona: string; step_number: number; url: string
-  action: { type: string }; outcome: string; screenshot_url: string | null
+  action: { type: string }; outcome: string; screenshot_url: string | null; box?: number[] | null
 }
 export interface Friction {
   id: number; page: string; element: string; category: string; severity: number

@@ -14,7 +14,7 @@ export default function CopyButton({ label, text }: { label: string; text: () =>
   }
   return (
     <button type="button" onClick={copy} aria-live="polite"
-      className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 transition hover:border-indigo-400 hover:text-slate-900 active:scale-95">
+      className="rounded-full border border-slate-300 px-3 py-2.5 text-xs sm:py-1 font-medium text-slate-600 transition hover:border-indigo-400 hover:text-slate-900 active:scale-95">
       {said ?? label}
     </button>
   )

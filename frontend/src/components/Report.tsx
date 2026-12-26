@@ -6,7 +6,15 @@ import { findingIssue, fixPrompt, reportMarkdown } from '../share'
 import { Card, OutcomeBadge, SeverityBadge, label } from './ui'
 import { useReveal } from '../motion'
 
-function Shot({ url, caption }: { url: string | null; caption?: string }) {
+// Marks the control the finding is about. The box is in fractions of the picture.
+function Mark({ box }: { box?: number[] | null }) {
+  if (!box) return null
+  const [x, y, w, h] = box.map((v) => `${v * 100}%`)
+  return <span aria-hidden="true" className="pointer-events-none absolute rounded border-[3px] border-[#ff3b4e] shadow-[0_0_0_2px_rgba(0,0,0,0.55)]"
+    style={{ left: x, top: y, width: w, height: h }} />
+}
+
+function Shot({ url, caption, box, small }: { url: string | null; caption?: string; box?: number[] | null; small?: boolean }) {
   const [open, setOpen] = useState(false)
   const thumb = useRef<HTMLButtonElement>(null)
   if (!url) return null
@@ -15,16 +23,22 @@ function Shot({ url, caption }: { url: string | null; caption?: string }) {
     <>
       <button type="button" ref={thumb} onClick={() => setOpen(true)} aria-label={`Enlarge ${caption ?? 'screenshot'}`}
         className="block cursor-zoom-in rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
-        <img src={API + url} alt={caption ?? 'screenshot'} loading="lazy"
-          className="h-28 w-44 rounded border border-slate-200 object-cover object-top"
-          // Screenshots can be gone (cleaned up, or taken on another machine): hide, don't break.
-          onError={(e) => { e.currentTarget.parentElement!.style.display = 'none' }} />
+        <span className="relative block">
+          <img src={API + url} alt={`${caption ?? 'screenshot'}${box ? ', with the control marked' : ''}`} loading="lazy"
+            className={`rounded border border-slate-200 ${small ? 'h-28 w-44 object-cover object-top' : 'h-auto max-h-80 w-auto max-w-full'}`}
+            // Screenshots can be gone (cleaned up, or taken on another machine): hide, don't break.
+            onError={(e) => { e.currentTarget.closest('button')!.style.display = 'none' }} />
+          <Mark box={box} />
+        </span>
       </button>
       {open && (
         <button type="button" autoFocus onClick={close} aria-label="Close screenshot"
           onKeyDown={(e) => { if (e.key === 'Escape') close(); if (e.key === 'Tab') e.preventDefault() }}
           className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 p-6">
-          <img src={API + url} alt={caption ?? 'screenshot'} className="max-h-full max-w-full rounded shadow-xl" />
+          <span className="relative block">
+            <img src={API + url} alt={caption ?? 'screenshot'} className="max-h-[90vh] max-w-full rounded shadow-xl" />
+            <Mark box={box} />
+          </span>
         </button>
       )}
     </>
@@ -72,7 +86,7 @@ function FrictionCard({ f, total, url }: { f: Friction; total: number; url: stri
             Model’s judgement: check this
           </span>
         )}
-        <span className="ml-auto rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+        <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
           {f.persona_hits ? `hit ${f.persona_hits} of ${total} personas` : f.description.startsWith('Page check:') ? 'found by page check' : 'found by probe'}
         </span>
       </div>
@@ -84,9 +98,9 @@ function FrictionCard({ f, total, url }: { f: Friction; total: number; url: stri
       </p>
       <div className="mt-3 flex flex-wrap gap-3">
         {f.evidence.map((e) => (
-          <figure key={e.step_id} className="text-xs text-slate-500">
-            <Shot url={e.screenshot_url} caption={`${e.persona} step ${e.step_number}`} />
-            <figcaption className="mt-1 max-w-44">{e.persona}, step {e.step_number}: {e.action.type}</figcaption>
+          <figure key={e.step_id} className="max-w-md text-xs text-slate-500">
+            <Shot url={e.screenshot_url} box={e.box} caption={`${e.persona} step ${e.step_number}`} />
+            <figcaption className="mt-1">{e.persona}, step {e.step_number}: {e.action.type}</figcaption>
           </figure>
         ))}
       </div>
@@ -111,7 +125,7 @@ function Timeline({ name, steps }: { name: string; steps: TimelineStep[] }) {
               <p className={s.outcome?.startsWith('ok') ? 'text-slate-500' : 'text-red-600'}>{s.outcome}</p>
               <p className="truncate text-xs text-slate-400">{s.url}</p>
             </div>
-            <Shot url={s.screenshot_url} caption={`${name} step ${s.step}`} />
+            <Shot url={s.screenshot_url} caption={`${name} step ${s.step}`} small />
           </li>
         ))}
       </ol>
@@ -154,10 +168,11 @@ export default function ReportView({ report }: { report: Report }) {
         {[
           ['Completed the goal', quick ? 'not tried' : `${s.completed}/${s.personas}`],
           ['Friction points', String(s.friction_points)],
-          ['Blockers + major', String((s.by_severity['4'] ?? 0) + (s.by_severity['3'] ?? 0))],
+          ['Confirmed by code', String(report.friction.filter(proved).length)],
           ['Avg steps', quick ? '0' : String(s.avg_steps)],
         ].filter(([k]) => !quick || (k !== 'Completed the goal' && k !== 'Avg steps')).map(([k, v]) => (
-          <Card key={k}><p className="text-sm text-slate-500">{k}</p><p className="font-display text-4xl font-semibold"><CountUp value={v} /></p></Card>
+          <Card key={k}><p className="text-sm text-slate-500">{k}</p><p className="font-display text-4xl font-semibold"><CountUp value={v} /></p>
+            {k === 'Confirmed by code' && <p className="text-sm text-slate-500">and {report.friction.filter((f) => !proved(f)).length} to check yourself</p>}</Card>
         ))}
       </div>
 

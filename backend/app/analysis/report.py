@@ -12,6 +12,7 @@ from app.analysis.aggregator import (
     MISLEADING,
     OBSCURED,
     norm_page,
+    unnamed_finding,
 )
 from app.analysis.fixes import suggested_fix
 from app.models import (
@@ -92,6 +93,15 @@ def stuck_note(steps: list) -> str:
     return f'Stopped on {page} after {verb} "{name}" {times} times.'
 
 
+def box_for(element: str, boxes: list[dict]) -> list[float] | None:
+    """Where the finding's control is on a screenshot, or None when that is not certain."""
+    for b in boxes:
+        quoted = f'"{b["name"]}"'
+        if quoted in element if b["name"] else element == unnamed_finding(b)[0]:
+            return b["box"]
+    return None
+
+
 def covered_pages(urls: list[str]) -> list[str]:
     """The pages that were looked at, once each. Paths only: query strings can hold private data."""
     return list(dict.fromkeys(norm_page(u) for u in urls if u.startswith("http")))
@@ -135,6 +145,7 @@ def build_report(db: Session, test_run_id: int) -> dict:
                 "step_id": s.id, "persona": by_run[pr.id]["name"], "step_number": s.idx + 1,
                 "url": s.url, "action": s.action, "outcome": s.outcome,
                 "screenshot_path": s.screenshot_path, "screenshot_url": _shot_url(s),
+                "box": box_for(p.element_desc, (s.signals or {}).get("boxes", [])),
             })
         friction.append({
             "id": p.id, "page": p.page_url, "element": p.element_desc, "category": p.category,
@@ -142,7 +153,7 @@ def build_report(db: Session, test_run_id: int) -> dict:
             "personas": [h["name"] for h in hitters],
             "audience_note": _trait_note(hitters, persona_rows), "evidence": evidence,
             "judged_by_model": _judged_by_model(p.category, evidence, p.description),
-            "fix": suggested_fix(p.category), "replay": p.replay,
+            "fix": suggested_fix(p.category, p.description), "replay": p.replay,
         })
 
     n = len(persona_rows)

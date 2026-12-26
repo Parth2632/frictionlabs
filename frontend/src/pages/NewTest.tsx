@@ -98,11 +98,6 @@ export default function NewTest() {
           <StuckReplay />
         </div>
         </div>
-        <div className="mt-2"><Pip onGo={(to) => {
-          if (to === 'demo') { fillDemo(DEMOS[0]); scrollToForm() }
-          else if (to === 'form') scrollToForm()
-          else document.getElementById('examples')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-        }} /></div>
       </section>
 
       <section id="start" className="grid scroll-mt-20 gap-6 lg:grid-cols-[3fr_2fr]">
@@ -153,6 +148,12 @@ export default function NewTest() {
           </div>
         </div>
       </section>
+
+      <div><Pip onGo={(to) => {
+        if (to === 'demo') { fillDemo(DEMOS[0]); scrollToForm() }
+        else if (to === 'form') scrollToForm()
+        else document.getElementById('examples')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      }} /></div>
 
       <section aria-labelledby="how">
         <h2 id="how" className="font-display text-3xl font-semibold">How it works</h2>
